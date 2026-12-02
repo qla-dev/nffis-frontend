@@ -53,7 +53,7 @@ samo kad korisnik nije prijavljen — što je ispravno ponašanje.
 
 | Task | Zašto |
 |---|---|
-| B19 (uloge) | moduli `pdr-reports` i `pdr-methodology` **ne postoje** u `modules`; ni jedna uloga nema PDR pravo. Nema ni `qa.*` naloga — samo 11 naloga po ulogama. |
+| B19 (uloge) | ~~moduli ne postoje~~ **riješeno 02.12.** (vidi §8); ostaje da nema `qa.*` naloga — testira se postojećim ulogama |
 | B17 (Brčko) | modul `bd` ne postoji na udaljenoj; postoje samo `fbih` i `rs` |
 | B3 (CLC) | `pdr_clc_2018` ima 0 redova |
 | B5 (ceste, objekti) | `pdr_osm_roads` i `pdr_osm_buildings` imaju 0 redova |
@@ -80,7 +80,7 @@ samo kad korisnik nije prijavljen — što je ispravno ponašanje.
 **Nalozi (11, svi aktivni):** `qla.dev` (super-admin), `jica`, `ministry-of-security`,
 `editor`, `civil-protection`, `hydrometeorological-institute`, `forestry-service`,
 `emergency-services`, `public`, `ministry-of-fbih`, `ministry-of-rs`.
-Svaka uloga ima 16 prava i ni jedno od njih nije PDR pravo.
+Svaka uloga je imala 16 prava, ni jedno PDR; od 02.12. ih ima 18 (vidi §8).
 
 **Slojevi:** `bih_administrative_boundaries` 142 reda (osnova za planirani autofill
 općina i kantona), sve `pdr_*` analitičke tabele 0 redova.
@@ -236,3 +236,30 @@ Tri zapažanja iz probe:
 **Počišćeno:** probni izvještaj i nacrt koeficijenata (`PROBA 02.12. — ilustrativne stope`)
 su obrisani uz provjeru po id-u i nazivu. Baza je vraćena na zatečeno stanje: tri nacrta,
 nula setova koeficijenata, dashboard na nuli. Postojeća tri izvještaja nisu dirana.
+
+## 8. PDR moduli i prava dodani na udaljenu bazu (02.12.2026.)
+
+Odluka je da se **sve testira na udaljenoj bazi**, pa je nedostatak PDR prava postao
+prepreka: bez njih je modul vidio samo super-admin, a uloge, ekran verifikacije i pravilo
+četiri oka nisu se mogli provjeriti ni na koji način.
+
+U `modules` su dodana dva reda — `pdr-reports` (#17) i `pdr-methodology` (#18), grupa PDR — i
+22 reda u `role_permissions`, po dva za svaku od 11 uloga. Matrica je **prepisana iz
+`RoleAndModuleSeeder::defaultPermissions()`**, dakle iz vašeg vlastitog raspored po CRD-u;
+sam seeder **nije** pokrenut jer usput prepisuje `jurisdiction` svim redovima u
+`nffis_dataset_layers`.
+
+| Uloga | `pdr-reports` | `pdr-methodology` |
+|---|---|---|
+| `civil-protection`, `emergency-services` | pregled, kreiranje, izmjena, brisanje | — |
+| `editor`, `forestry-service` | pregled, kreiranje, izmjena, brisanje | pregled i izmjena (odobravanje) |
+| `jica`, `ministry-of-security`, `ministry-of-fbih`, `ministry-of-rs` | samo pregled | — |
+| `hydrometeorological-institute`, `public` | — | — |
+| `super-admin` | sve | sve |
+
+Provjereno poslije upisa: svaka uloga ima 18 prava umjesto 16; PDR modul može otvoriti devet
+uloga, a odobravati `editor`, `forestry-service` i super-admin. Postojeća prava nisu dirana —
+skripta dodaje samo ono čega nema.
+
+**Posljedica za tim:** PDR modul se od sada vidi i ostalim nalozima na toj bazi, ne samo
+`qla.dev`. Ako treba vratiti, briše se 22 reda iz `role_permissions` i dva iz `modules`.
