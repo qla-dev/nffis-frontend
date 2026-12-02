@@ -64,7 +64,36 @@ const FWI_OVERLAY_PANE = 'fwi-overlay-pane';
 const METEOBLUE_OVERLAY_PANE = 'meteoblue-overlay-pane';
 const DATASET_LAYER_PANE = 'dataset-layer-pane';
 const FOREST_RASTER_PANE = 'forest-raster-pane';
-const WORLD_COUNTRIES_SERVICE_URL = 'https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/World_Countries/FeatureServer/0/query';
+
+/**
+ * Creates the custom panes the map layers draw into.
+ *
+ * This must run before any child layer mounts. React flushes child effects
+ * before the parent's, so creating the panes in a parent effect left dataset
+ * layers calling `map.getPane(DATASET_LAYER_PANE)` on a pane that did not exist
+ * yet: on a first visit the features were still loading and the pane won the
+ * race, but on a return to the map the cached features mounted immediately and
+ * Leaflet crashed in `_initContainer` (appendChild of undefined), blanking the
+ * whole app. The map ref callback runs in the commit phase, before those
+ * effects, so the panes are always there.
+ */
+const ensureMapPanes = (map: L.Map) => {
+  const ensurePane = (name: string, zIndex: number, pointerEvents = 'none') => {
+    const pane = map.getPane(name) ?? map.createPane(name);
+    pane.style.zIndex = `${zIndex}`;
+    pane.style.pointerEvents = pointerEvents;
+  };
+
+  // Interactive database vectors must remain above analytical heat/raster panes.
+  // The former firefighter-density GeoJSON used Leaflet's overlay pane (z-index
+  // 400); placing migrated dataset polygons below FWI made them appear missing.
+  ensurePane(DATASET_LAYER_PANE, 410, 'auto');
+  ensurePane(FOREST_RASTER_PANE, 350);
+  ensurePane(FWI_OVERLAY_PANE, 360);
+  ensurePane(METEOBLUE_OVERLAY_PANE, 380);
+};
+
+const WORLD_COUNTRIES_SERVICE_URL ='https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/World_Countries/FeatureServer/0/query';
 
 const CountryBorderReference: React.FC<{ visible: boolean }> = ({ visible }) => {
   const map = useMap();
@@ -252,9 +281,6 @@ interface ForestFireIndexSnapshot {
   id: string;
   lat: number;
   lng: number;
-  angstrom: number;
-  gfi: number;
-  kbdi: number;
   fwiBosnian: number;
   isi?: number;
   bui?: number;
@@ -303,6 +329,13 @@ export const GISMap: React.FC<GISMapProps> = ({
   onDatasetEditorLoadError,
 }) => {
   const [map, setMap] = useState<L.Map | null>(null);
+  // Panes are created here, not in an effect: see ensureMapPanes.
+  const handleMapRef = useCallback((instance: L.Map | null) => {
+    if (instance) {
+      ensureMapPanes(instance);
+    }
+    setMap(instance);
+  }, []);
   const focusedDatasetLayerIdsRef = useRef<Set<number>>(new Set());
   const mapMetricsStartRef = useRef(performance.now());
   const t = TRANSLATIONS[language];
@@ -418,55 +451,27 @@ export const GISMap: React.FC<GISMapProps> = ({
   // -- FIRE INDEX CALCULATIONS --
   const computeFireIndexMetrics = (weather: FireIndexWeatherData, hourIdx: number) => {
     const safeHourIdx = hourIdx >= 0 ? hourIdx : 0;
-    const hourly = weather.hourly || {};
-    const daily = weather.daily || {};
-    
+    const hourly: Partial<FireIndexWeatherData['hourly']> = weather.hourly ?? {};
+    const daily: Partial<FireIndexWeatherData['daily']> = weather.daily ?? {};
+
     const temp = hourly.temperature_2m?.[safeHourIdx] ?? 0;
     const humidity = hourly.relative_humidity_2m?.[safeHourIdx] ?? 0;
     const windKmh = hourly.wind_speed_10m?.[safeHourIdx] ?? 0;
-    const rain = daily.precipitation_sum?.[0] ?? 0;
-    
-    const ai = (humidity / 20 + (27 - temp) / 10);
     const dryDays = daily.precipitation_sum?.filter((p) => p < 2.0).length ?? 0;
-    const zoneFactor = 1.2;
-    const gfi =
-      (Math.max(0, temp) * (100 - Math.min(100, humidity)) * windKmh / 1000) *
-      (1 + dryDays / 20) *
-      zoneFactor;
-    let kbdi = (Math.max(0, temp) * 10) - (rain * 50);
-    if (kbdi < 0) kbdi = 0;
-    kbdi = Math.min(800, kbdi + (dryDays * 50));
-    
+
+    // Angström, GFDI and KBDI are server products; the published equations live
+    // in lib/fwi/supplementaryCalculations.ts and are shown in the FWI
+    // calculation sidebar and the map rasters, not recomputed here.
     const original = calculateBosnianFwi({ temperatureC: temp, humidityPct: humidity, windKmh, dryDays });
     const isi = original?.isi ?? 0;
     const bui = original?.bui ?? 0;
     const fwiBosnian = original?.fwi ?? 0;
 
-    return { ai, gfi, kbdi, fwiBosnian, isi, bui };
+    return { fwiBosnian, isi, bui };
   };
 
   const calculateFireIndices = (weather: FireIndexWeatherData, hourIdx: number) => {
-    const { ai, gfi, kbdi, fwiBosnian } = computeFireIndexMetrics(weather, hourIdx);
-
-    let aiRisk = t.riskLevels.low;
-    let aiColor = "text-emerald-500";
-    if (ai < 2.0) { aiRisk = t.riskLevels.extreme; aiColor = "text-purple-500"; }
-    else if (ai < 2.5) { aiRisk = t.riskLevels.veryHigh; aiColor = "text-red-600"; }
-    else if (ai < 3.0) { aiRisk = t.riskLevels.high; aiColor = "text-orange-500"; }
-    else if (ai < 4.0) { aiRisk = t.riskLevels.moderate; aiColor = "text-yellow-500"; }
-
-    let gfiRisk = t.riskLevels.low;
-    let gfiColor = "text-emerald-500";
-    if (gfi > 15) { gfiRisk = t.riskLevels.extreme; gfiColor = "text-purple-500"; }
-    else if (gfi > 9) { gfiRisk = t.riskLevels.veryHigh; gfiColor = "text-red-600"; }
-    else if (gfi > 5) { gfiRisk = t.riskLevels.high; gfiColor = "text-orange-500"; }
-    else if (gfi > 2) { gfiRisk = t.riskLevels.moderate; gfiColor = "text-yellow-500"; }
-
-    let kbdiRisk = t.riskLevels.low;
-    let kbdiColor = "text-emerald-500";
-    if (kbdi > 600) { kbdiRisk = t.riskLevels.extreme; kbdiColor = "text-purple-500"; }
-    else if (kbdi > 400) { kbdiRisk = t.riskLevels.high; kbdiColor = "text-red-600"; }
-    else if (kbdi > 200) { kbdiRisk = t.riskLevels.moderate; kbdiColor = "text-orange-500"; }
+    const { fwiBosnian } = computeFireIndexMetrics(weather, hourIdx);
 
     const fwiClass = classifyEffisFwi(fwiBosnian);
     const fwiRisk = fwiClass.label;
@@ -475,7 +480,7 @@ export const GISMap: React.FC<GISMapProps> = ({
       very_high: 'text-red-500', extreme: 'text-red-800', very_extreme: 'text-purple-600',
     }[fwiClass.key];
 
-    return { ai, aiRisk, aiColor, gfi, gfiRisk, gfiColor, kbdi, kbdiRisk, kbdiColor, fwiBosnian, fwiRisk, fwiColor };
+    return { fwiBosnian, fwiRisk, fwiColor };
   };
 
   const buildFallbackFwiSnapshot = (forest: ForestRegion): ForestFireIndexSnapshot => {
@@ -492,9 +497,6 @@ export const GISMap: React.FC<GISMapProps> = ({
       id: forest.id,
       lat: forest.coordinates[0],
       lng: forest.coordinates[1],
-      angstrom: 5.8 - (intensity * 3.8),
-      gfi: 1 + (intensity * 11),
-      kbdi: 90 + (intensity * 520),
       fwiBosnian: intensity * 80,
     };
   };
@@ -723,7 +725,9 @@ export const GISMap: React.FC<GISMapProps> = ({
         max: EFFIS_FWI_DISPLAY_MAX,
         gradient: BH_FWI_CSS_GRADIENT,
         iconGradient: BH_FWI_CSS_GRADIENT,
-        currentValue: forestFwiData.length ? forestFwiData.reduce((sum, point) => sum + point.fwiBosnian, 0) / forestFwiData.length : activeFwiValue
+        currentValue: forestFwiData.length ? forestFwiData.reduce((sum, point) => sum + point.fwiBosnian, 0) / forestFwiData.length : activeFwiValue,
+        // Supplies ticks and valueLabel; without them the legend crashes the map.
+        ...FWI_LEGEND_SCALE,
       };
     }
     if (activeLayers.has(MapLayer.FIRE_INTELLIGENCE_FWI)) {
@@ -827,24 +831,11 @@ export const GISMap: React.FC<GISMapProps> = ({
     onToggleLayer(MapLayer.METEOBLUE);
   }, [isMeteoblueActive, isMeteoblueUnavailable, onToggleLayer]);
 
+  // Kept as a safety net for a map instance that arrives without the ref callback.
   useEffect(() => {
-    if (!map) {
-      return;
+    if (map) {
+      ensureMapPanes(map);
     }
-
-    const ensurePane = (name: string, zIndex: number, pointerEvents = 'none') => {
-      const pane = map.getPane(name) ?? map.createPane(name);
-      pane.style.zIndex = `${zIndex}`;
-      pane.style.pointerEvents = pointerEvents;
-    };
-
-    // Interactive database vectors must remain above analytical heat/raster panes.
-    // The former firefighter-density GeoJSON used Leaflet's overlay pane (z-index
-    // 400); placing migrated dataset polygons below FWI made them appear missing.
-    ensurePane(DATASET_LAYER_PANE, 410, 'auto');
-    ensurePane(FOREST_RASTER_PANE, 350);
-    ensurePane(FWI_OVERLAY_PANE, 360);
-    ensurePane(METEOBLUE_OVERLAY_PANE, 380);
   }, [map]);
 
   // Fetch Weather from Open-Meteo with Advanced Params
@@ -1070,9 +1061,6 @@ export const GISMap: React.FC<GISMapProps> = ({
     fetchBosnianFwiSurface(fwiDate ?? sarajevoDate()).then(points => {
       if (alive) setForestFwiData(points.map(point => ({
         ...point, fwiBosnian: point.fwi,
-        angstrom: point.humidityPct / 20 + (27 - point.temperatureC) / 10,
-        gfi: Math.max(0, point.temperatureC) * (100 - point.humidityPct) * point.windKmh / 1000 * (1 + point.dryDays / 20) * 1.2,
-        kbdi: Math.min(800, Math.max(0, point.temperatureC * 10) + point.dryDays * 50),
       })));
     }).catch(error => { if (alive) console.error('Bosnian FWI inputs unavailable', error); })
       .finally(() => { if (alive) setIsLoadingFwi(false); });
@@ -1258,7 +1246,7 @@ export const GISMap: React.FC<GISMapProps> = ({
         crs={L.CRS.EPSG3857}
         className="w-full h-full"
         style={{ background: isDarkMode ? '#0f172a' : '#f8fafc' }}
-        ref={setMap}
+        ref={handleMapRef}
         zoomControl={false}
         zoomSnap={1}
         zoomDelta={1}
@@ -2073,12 +2061,13 @@ export const GISMap: React.FC<GISMapProps> = ({
                 )}
                 <div className="relative h-4 w-full overflow-hidden rounded-full border border-white/10 shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]" style={{ background: activeFwiLayerInfo.gradient }}>
                   <div className="absolute inset-0 flex justify-between px-[1px]">
-                    {activeFwiLayerInfo.ticks.map(tick => <div key={tick.value} className="absolute h-full w-px bg-slate-950/30"
+                    {(activeFwiLayerInfo.ticks ?? []).map(tick => <div key={tick.value} className="absolute h-full w-px bg-slate-950/30"
                       style={{ left: `${tick.position * 100}%` }} />)}
                   </div>
                 </div>
               </div>
-              {activeFwiLayerInfo.valueLabel === 'FWI' ? <FwiScaleLabels /> : <IndexScaleLabels ticks={activeFwiLayerInfo.ticks} label={activeFwiLayerInfo.title} />}
+              {/* A legend without ticks should lose its labels, never blank the map. */}
+              {activeFwiLayerInfo.valueLabel === 'FWI' ? <FwiScaleLabels /> : <IndexScaleLabels ticks={activeFwiLayerInfo.ticks ?? []} label={activeFwiLayerInfo.title} />}
             </div>
 
           </div>

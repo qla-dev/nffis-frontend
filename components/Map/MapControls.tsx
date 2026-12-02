@@ -389,6 +389,12 @@ export const MapControls: React.FC<MapControlsProps> = ({
                 { id: null, label: 'Off', icon: X, color: 'text-slate-400' },
                 { id: MapLayer.FWI_BOSNIAN, label: 'Bosnian NFFIS FWI (original)', icon: Flame, color: 'text-purple-500' },
                 { id: MapLayer.FIRE_INTELLIGENCE_FWI, label: 'Canadian FWI COG (EFFIS scale)', icon: Flame, color: 'text-orange-500' },
+                // Server-side daily index products (B13/F7). The merge in 22b5bd6 kept the
+                // SUPPLEMENTARY_INDICES import but dropped these three rows, so the layers
+                // existed with no way to switch them on.
+                { id: MapLayer.FWI_ANGSTROM, label: SUPPLEMENTARY_INDICES.ANGSTROM.label[language === Language.BS ? 'bs' : 'en'], icon: Flame, color: 'text-red-400' },
+                { id: MapLayer.FWI_GFI, label: SUPPLEMENTARY_INDICES.GFDI.label[language === Language.BS ? 'bs' : 'en'], icon: Flame, color: 'text-amber-400' },
+                { id: MapLayer.FWI_KBDI, label: SUPPLEMENTARY_INDICES.KBDI.label[language === Language.BS ? 'bs' : 'en'], icon: Flame, color: 'text-yellow-600' },
               ].map((layer) => (
                 <button
                   key={layer.id ?? 'fwi-off'}
