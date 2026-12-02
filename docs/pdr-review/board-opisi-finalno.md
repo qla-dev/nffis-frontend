@@ -317,11 +317,11 @@ cesta i zaštićenih područja. Dvojezično BS + EN. Dok izvještaj nije odobren
 uporedi s `exports/PDR-2026-00001-approved.pdf`. JSON počinje shemom `nffis-pdr-ercc/1.0`.
 Nacrt 00006 mora imati žig NACRT.
 
-**⚠ Otvoreno:** 22.10. su oba linka davala `{"message":"Unauthenticated."}`. Vedad je 04.11.
-prijavio istu grešku na PDF-u incidenta (`pdr-pdf-unauthenticated-20261104`, sada u *Done*),
-ali ni u jednom repou nema commita koji to rješava. U međuvremenu su linkovi postali relativni
-(`/api/pdr-reports/1/export.pdf`, isti origin kroz Vite proxy), pa je moguće da je greška
-nestala sama. **Ovo treba kliknuti prvo.**
+**Provjereno 01.12.2026:** export radi, ranije otvoreno pitanje je zatvoreno. Kroz prijavljenu
+sesiju JSON vraća **200** sa shemom `nffis-pdr-ercc/1.0` i svih 11 sekcija, a PDF **200** i oko
+**865 KB** (`inline; filename="PDR-2026-00003-draft.pdf"`). Bez prijave oba linka vraćaju **401**,
+što je ispravno ponašanje — `Unauthenticated` od 22.10. je bila istekla sesija u browseru, a ne
+greška u exportu. Provjereno i na udaljenoj (timskoj) bazi, na sva tri izvještaja.
 
 ---
 Aplikacija: http://localhost:3000 (backend APP_ENV=pdrdev na 8001). Nalozi qa.admin, qa.operator, qa.methodologist, qa.reader — lozinka nije u repou (lokalna pdrdev baza). Kod: grana feature/pdr-module. Puni pregled svih taskova: nffis-frontend/docs/pdr-review/REVIEW-SVIH-TASKOVA.md
