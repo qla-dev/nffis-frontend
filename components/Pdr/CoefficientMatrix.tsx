@@ -7,6 +7,8 @@ import {
 } from '../../services/pdrService';
 import { bilingual, pdrText } from '../../lib/pdr/i18n';
 import { ErrorBox, errorText } from './PdrReportPage';
+// DEMO-FILL — ukloniti poslije prezentacije (vidi DemoFill.tsx)
+import { DemoFillButton, DEMO_COEFFICIENT_NOTE, demoCoefficients } from './DemoFill';
 
 type Coefficients = CoefficientSet['coefficients'];
 
@@ -104,6 +106,8 @@ export function CoefficientMatrix({ language, isDarkMode, canEdit }: { language:
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={busy} onClick={() => run(async () => { await updateCoefficientSet(selected.id, { name, notes, coefficients: draft }); await load(selected.id); })} className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white"><Save size={15} />{t.save}</button>
               <button type="button" disabled={busy} onClick={() => run(async () => { await updateCoefficientSet(selected.id, { name, notes, coefficients: draft }); await approveCoefficientSet(selected.id); await load(selected.id); })} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white"><CheckCircle2 size={15} />{t.approveVersion}</button>
+              {/* DEMO-FILL — ukloniti poslije prezentacije */}
+              <DemoFillButton label="Demo stope" onFill={() => { setDraft(current => current ? demoCoefficients(current) : current); setNotes(DEMO_COEFFICIENT_NOTE); }} />
             </div>
           )}
         </div>
