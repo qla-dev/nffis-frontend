@@ -242,8 +242,43 @@ function PerimeterStep({ t, panel, report, language, onSaved }: { t: ReturnType<
   );
 }
 
+/** Local `YYYY-MM-DDTHH:mm`, the only shape a datetime-local min/max accepts. */
+function localDateTime(date: Date): string {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+/**
+ * A stored timestamp as `YYYY-MM-DDTHH:mm`, or '' when it is not one.
+ *
+ * Seconds, fractions and a trailing Z are dropped; a space separator is accepted.
+ * The previous one-line strip (`/:\d{2}(\.\d+)?Z?$/`) ate the minutes of a value
+ * that carried no seconds, so a saved "2026-11-25T13:00" came back as
+ * "2026-11-25T13", which a datetime-local input rejects — the field then rendered
+ * empty and the operator saw their times as lost.
+ */
+function toDateTimeInput(value: unknown): string {
+  const match = String(value ?? '').trim().match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/);
+  return match ? `${match[1]}T${match[2]}` : '';
+}
+
 function MetadataStep({ t, panel, busy, report, onSave }: { t: ReturnType<typeof pdrText>; panel: string; busy: boolean; report: PdrReport; onSave: (metadata: PdrMetadata) => void }) {
-  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(Object.entries(report.metadata || {}).map(([key, value]) => [key, value === null || value === undefined ? '' : String(value).replace(/:\d{2}(\.\d+)?Z?$/, '').replace(/Z$/, '')])));
+  const [values, setValues] = useState<Record<string, string>>(() => {
+    const types = new Map(METADATA_GROUPS.flatMap(group => group.fields).map(field => [String(field.name), field.type]));
+    return Object.fromEntries(Object.entries(report.metadata || {}).map(([key, value]) => {
+      if (value === null || value === undefined) return [key, ''];
+      return [key, types.get(key) === 'datetime-local' ? toDateTimeInput(value) : String(value)];
+    }));
+  });
+  // A fire cannot start, be detected or be contained in the future, and the three
+  // moments only run forwards. The bounds also grey the impossible days out in the
+  // native picker, so the wrong date cannot be chosen in the first place.
+  const now = localDateTime(new Date());
+  const timingBounds = (name: string): { min?: string; max?: string } => {
+    if (name === 'started_at') return { max: values.detected_at || values.contained_at || now };
+    if (name === 'detected_at') return { min: values.started_at || undefined, max: values.contained_at || now };
+    if (name === 'contained_at') return { min: values.detected_at || values.started_at || undefined, max: now };
+    return {};
+  };
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     const metadata: Record<string, unknown> = {};
@@ -263,7 +298,15 @@ function MetadataStep({ t, panel, busy, report, onSave }: { t: ReturnType<typeof
               <Field key={name} label={t.metadata[name]} wide={type === 'textarea'}>
                 {type === 'textarea'
                   ? <textarea name={name} rows={2} value={values[name] || ''} onChange={event => setValues(current => ({ ...current, [name]: event.target.value }))} className="pdr-input" />
-                  : <input name={name} type={type} min={type === 'number' ? 0 : undefined} value={values[name] || ''} onChange={event => setValues(current => ({ ...current, [name]: event.target.value }))} className="pdr-input" />}
+                  : <input
+                      name={name}
+                      type={type}
+                      min={type === 'number' ? 0 : timingBounds(name).min}
+                      max={type === 'datetime-local' ? timingBounds(name).max : undefined}
+                      value={values[name] || ''}
+                      onChange={event => setValues(current => ({ ...current, [name]: event.target.value }))}
+                      className="pdr-input"
+                    />}
               </Field>
             ))}
           </div>
