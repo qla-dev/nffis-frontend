@@ -144,12 +144,24 @@ export function PdrResultsView({ results, language, isDarkMode }: Props) {
   );
 }
 
-function Card({ icon: Icon, color, label, value, hint, panel, muted }: { icon: React.ComponentType<{ size?: number; className?: string }>; color: string; label: string; value: string; hint?: string; panel: string; muted: string }) {
+function Card({ icon: Icon, color, label, value, hint, panel, muted }: { icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>; color: string; label: string; value: string; hint?: string; panel: string; muted: string }) {
   return (
-    <div className={`rounded-xl border p-4 ${panel}`}>
-      <div className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${muted}`}><Icon size={14} className={color} />{label}</div>
-      <div className="mt-1 text-2xl font-black tabular-nums">{value}</div>
-      {hint && <div className={`text-xs ${muted}`}>{hint}</div>}
+    // The grid gives every card the same box. Pinning the value block to the
+    // bottom and always reserving the hint line keeps the four numbers on one
+    // line however many lines a label wraps to.
+    <div className={`flex h-full flex-col rounded-xl border p-4 ${panel}`}>
+      <div className={`flex items-start gap-2 text-xs font-bold uppercase tracking-wider ${muted}`}>
+        {/* A fixed square box and one stroke width, so a busier glyph such as
+            Coins or Users does not read heavier than Flame. */}
+        <span className="flex h-4 w-4 shrink-0 items-center justify-center">
+          <Icon size={14} strokeWidth={1.75} className={color} />
+        </span>
+        {label}
+      </div>
+      <div className="mt-auto pt-1">
+        <div className="text-2xl font-black tabular-nums">{value}</div>
+        <div className={`min-h-[1rem] text-xs ${muted}`}>{hint ?? ''}</div>
+      </div>
     </div>
   );
 }

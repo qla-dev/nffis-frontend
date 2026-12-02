@@ -468,6 +468,7 @@ export const TRANSLATIONS = {
       rainProb: '降水確率 (12時間)',
       fireRisk: '火災リスク分析',
       aws: 'AWS',
+      fwiBosnian: 'BH FWI',
       angstrom: 'オングストローム指数',
       gfi: 'GFI (森林火災)',
       kbdi: 'KBDI (干ばつ)',

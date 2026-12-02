@@ -48,14 +48,16 @@ export function DataSyncStatus({ language, isDarkMode }: { language: Language; i
           <thead className="text-xs uppercase text-slate-500"><tr><th className="px-4 py-2">{t.source}</th><th>{t.statusLabel}</th><th>{t.started}</th><th className="text-right">{t.duration}</th><th className="text-right">{t.fetched}</th><th className="text-right">{t.stored}</th><th className="px-4">{t.details}</th></tr></thead>
           <tbody>
             {overview.data.map(run => (
-              <tr key={run.id} className="border-t border-slate-500/15 align-top">
+              // Every cell carries its own vertical padding and centres on the row,
+              // so a short value does not ride the top of a taller neighbour.
+              <tr key={run.id} className="border-t border-slate-500/15 align-middle">
                 <td className="px-4 py-2 font-mono text-xs">{run.source}</td>
-                <td><span className={`rounded-full px-2 py-0.5 text-xs font-bold ${run.status === 'success' ? 'bg-emerald-500/15 text-emerald-600' : run.status === 'failed' ? 'bg-red-500/15 text-red-600' : 'bg-amber-500/15 text-amber-600'}`}>{run.status}</span></td>
-                <td className="text-xs">{new Date(run.started_at).toLocaleString()}</td>
-                <td className="text-right text-xs tabular-nums">{run.duration_ms !== null ? `${formatNumber(run.duration_ms / 1000, 1, language)} s` : '—'}</td>
-                <td className="text-right tabular-nums">{formatNumber(run.records_fetched, 0, language)}</td>
-                <td className="text-right tabular-nums">{formatNumber(run.records_stored, 0, language)}</td>
-                <td className="max-w-md px-4 text-xs text-slate-500">{run.error ? <span className="text-red-500">{run.error}</span> : run.summary ? JSON.stringify(run.summary) : ''}</td>
+                <td className="py-2"><span className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold leading-4 ${run.status === 'success' ? 'bg-emerald-500/15 text-emerald-600' : run.status === 'failed' ? 'bg-red-500/15 text-red-600' : 'bg-amber-500/15 text-amber-600'}`}>{run.status}</span></td>
+                <td className="py-2 text-xs">{new Date(run.started_at).toLocaleString()}</td>
+                <td className="py-2 text-right text-xs tabular-nums">{run.duration_ms !== null ? `${formatNumber(run.duration_ms / 1000, 1, language)} s` : '—'}</td>
+                <td className="py-2 text-right tabular-nums">{formatNumber(run.records_fetched, 0, language)}</td>
+                <td className="py-2 text-right tabular-nums">{formatNumber(run.records_stored, 0, language)}</td>
+                <td className="max-w-md px-4 py-2 text-xs text-slate-500">{run.error ? <span className="text-red-500">{run.error}</span> : run.summary ? JSON.stringify(run.summary) : ''}</td>
               </tr>
             ))}
           </tbody>
