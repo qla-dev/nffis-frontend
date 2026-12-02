@@ -7,6 +7,9 @@ Aplikacija: <http://localhost:3000> · lozinka za sve naloge je ista i nije u re
 
 **Zatečeno stanje prije demoa:** 5 izvještaja — 3 odobrena (866,8 ha, €4.086.430) i 2 nacrta.
 
+**Brojevi koje ćeš izgovarati** — površina, šteta i razrada iznosa do zadnje stavke — su u
+[PREZENTACIJA-BROJEVI.md](PREZENTACIJA-BROJEVI.md), provjereni u bazi 02.12.2026.
+
 ---
 
 ## Blok 1 — `qa.operator` · nastanak izvještaja (10 taskova, ~10 min)

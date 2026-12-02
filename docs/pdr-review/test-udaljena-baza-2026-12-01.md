@@ -191,3 +191,48 @@ ne učita**: `Uncaught TypeError: Cannot read properties of undefined (reading '
 `GISMap.tsx`. To je tačno onaj bijeli ekran zbog izgubljenog `FWI_LEGEND_SCALE`. Znači
 svako ko danas povuče `main` s GitHuba dobije mapu koja ne radi. Izmjene su vraćene
 (`git stash pop`), radno stablo je u istom stanju kao prije testa.
+
+## 7. Proba cijelog toka na udaljenoj bazi (02.12.2026.)
+
+Prošli smo cijeli put kojim ide prezentacija, klikom kroz aplikaciju, prijavljeni kao
+`qla.dev`. **Mehanika radi od početka do kraja, bez ijedne greške.**
+
+| Korak | Rezultat |
+|---|---|
+| Novi izvještaj (`#/pdr/new`) | kreiran **PDR-2026-00004**, FBiH, DRAFT; numeracija se nastavila na postojeća tri |
+| Upload perimetra | `trebevic-perimeter.geojson` kroz input komponente → *Geometry is valid and inside Bosnia and Herzegovina.* **288,94 ha · 10 vrhova** |
+| Spremanje perimetra | zaglavlje prešlo na „FBiH · 288.94 ha"; korak 4 zapisao izvor `upload_geojson · trebevic-perimeter.geojson · v1` |
+| Metapodaci | svih 19 polja primljeno i sačuvano; korak 6 ih prikazuje |
+| Proračun | izvršen za **0,6 s** |
+| Matrica koeficijenata | *New draft version* otvara uređivač s **39 polja** u četiri sekcije; snimanje radi |
+| Predaja | status **AWAITING VERIFICATION**, pojavio se panel verifikacije |
+| Verifikacija | **Approve** i **Reject** zaključani dok je napomena prazna, otključaju se čim se upiše |
+| Odobravanje | status **APPROVED**, nestala sva dugmad za izmjenu |
+| Export odobrenog | PDF **200**, ime `PDR-2026-00004-approved.pdf` (bez „draft"); JSON **200**, shema `nffis-pdr-ercc/1.0`, status `approved` |
+| Dashboard | odmah pokazao 1 odobren izvještaj i 288,94 ha |
+
+**Ali brojeva nema.** Čim je proračun pokrenut, ekran je ispisao četiri reda:
+
+> CORINE Land Cover 2018: izvor podataka je prazan; rezultat nije dostupan.
+> Road network: izvor podataka je prazan; rezultat nije dostupan.
+> Buildings: izvor podataka je prazan; rezultat nije dostupan.
+> Protected areas: izvor podataka je prazan; rezultat nije dostupan.
+
+Ispod toga 288,94 ha i svuda crtica — ceste, objekti, stanovništvo, zaštićena područja i
+šteta. Dashboard je pokazao **€0**. PDF odobrenog izvještaja ima **31 KB** umjesto 865 KB
+kao onaj Vedadov, jer karta nema šta da iscrta. Zaključak: za prezentaciju treba lokalna
+baza (CLC, ceste, objekti, odobrena matrica v3), a udaljena služi kao dokaz da modul radi
+i nad timskim podacima.
+
+Tri zapažanja iz probe:
+
+1. Poruke o praznim izvorima dolaze sa servera **na bosanskom** iako je UI na engleskom.
+2. Odobravanje je prošlo jer je `qla.dev` super-admin — **pravilo četiri oka se tako
+   zaobilazi**. Za demo tog pravila treba drugi nalog s `pdr-methodology` pravom, kojeg na
+   ovoj bazi nema.
+3. Odobren izvještaj se **ne može obrisati kroz aplikaciju** (`destroy` dozvoljava samo
+   nacrte), pa čišćenje ide direktno u bazi.
+
+**Počišćeno:** probni izvještaj i nacrt koeficijenata (`PROBA 02.12. — ilustrativne stope`)
+su obrisani uz provjeru po id-u i nazivu. Baza je vraćena na zatečeno stanje: tri nacrta,
+nula setova koeficijenata, dashboard na nuli. Postojeća tri izvještaja nisu dirana.
