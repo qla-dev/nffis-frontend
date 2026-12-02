@@ -10,6 +10,11 @@ Aplikacija: <http://localhost:3000> · lozinka za sve naloge je ista i nije u re
 **Brojevi koje ćeš izgovarati** — površina, šteta i razrada iznosa do zadnje stavke — su u
 [PREZENTACIJA-BROJEVI.md](PREZENTACIJA-BROJEVI.md), provjereni u bazi 02.12.2026.
 
+**Demo podaci:** na formama stoji žuto iscrtkano dugme **Demo podaci** koje ih popuni jednim
+klikom — naslov i entitet (korak 1), Trebević perimetar (korak 2), svih 19 metapodataka
+(korak 3), napomena verifikacije i stope u matrici. Privremeno je, vidi se samo u dev modu i
+briše se poslije prezentacije.
+
 ---
 
 ## Blok 1 — `qa.operator` · nastanak izvještaja (10 taskova, ~10 min)
