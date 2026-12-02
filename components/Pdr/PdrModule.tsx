@@ -40,11 +40,17 @@ export default function PdrModule({ language, isDarkMode, canCreate, canReview, 
   return (
     <div className={isDarkMode ? 'pdr-dark text-slate-100' : 'text-slate-900'} data-testid="pdr-module">
       <style>{`
-        .pdr-input { border-radius: 0.5rem; border: 1px solid rgb(148 163 184 / 0.45); background: #fff; padding: 0.5rem 0.75rem; font-size: 0.875rem; color: #0f172a; }
+        /* color-scheme must match the background: the app root is dark, so a white
+           input was getting Chrome's dark calendar and spinner widgets — a white
+           icon on white, which made the date pickers look like plain text boxes. */
+        .pdr-input { color-scheme: light; border-radius: 0.5rem; border: 1px solid rgb(148 163 184 / 0.45); background: #fff; padding: 0.5rem 0.75rem; font-size: 0.875rem; color: #0f172a; }
         .pdr-input:not(.w-auto) { width: 100%; }
         .pdr-input.pl-9 { padding-left: 2.25rem; }
         .pdr-input:disabled { opacity: 0.7; }
-        .pdr-dark .pdr-input { background: rgb(15 23 42); color: #e2e8f0; border-color: rgb(51 65 85); }
+        .pdr-dark .pdr-input { color-scheme: dark; background: rgb(15 23 42); color: #e2e8f0; border-color: rgb(51 65 85); }
+        /* Make the native picker button an obvious target. */
+        .pdr-input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.65; padding: 0.15rem; margin-left: 0.25rem; }
+        .pdr-input::-webkit-calendar-picker-indicator:hover { opacity: 1; }
       `}</style>
       <p className="-mt-6 mb-5 text-sm text-slate-500">{t.subtitle}</p>
       <nav className="mb-6 flex flex-wrap gap-2" aria-label={t.module}>
