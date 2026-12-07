@@ -2072,7 +2072,8 @@ export const GISMap: React.FC<GISMapProps> = ({
 
           </div>
           {activeLayers.has(MapLayer.FWI_BOSNIAN) && <BosnianFwiDateControls date={fwiDate} onChange={onFwiDateChange} language={language} />}
-          {activeLayers.has(MapLayer.FIRE_INTELLIGENCE_FWI) && <div className="mt-3 border-t border-slate-800 pt-3">
+          {/* Every daily index (FWI COG, Angström, GFDI, KBDI) gets the date timeline; Bosnian FWI has its own date controls. */}
+          {dailyIndexType && <div className="mt-3 border-t border-slate-800 pt-3">
             <div className="mb-2 flex items-center gap-3">
               <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">
                 {language === Language.BS ? `Historijski ${dailyIndexName}` : `Historical ${dailyIndexName}`}
