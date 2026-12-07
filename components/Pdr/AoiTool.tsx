@@ -16,7 +16,10 @@ export function AoiTool({ language, isDarkMode }: { language: Language; isDarkMo
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const geometry = drawingToGeometry(points);
-  const run = async (input: Parameters<typeof aoiStatistics>[0]) => {
+  // An uploaded area has no drawn points, so the counter, Clear and Calculate read it instead.
+  const vertexCount = points.length || countVertices(fileGeometry);
+  const target = geometry ?? fileGeometry;
+  const run =async (input: Parameters<typeof aoiStatistics>[0]) => {
     setBusy(true); setError('');
     try { const response = (await aoiStatistics(input)).data; setResults(response.results); if (input.file) setFileGeometry(response.geometry); } catch (reason) { setError(errorText(reason)); } finally { setBusy(false); }
   };
@@ -25,10 +28,10 @@ export function AoiTool({ language, isDarkMode }: { language: Language; isDarkMo
     <div className="space-y-4" data-testid="pdr-aoi">
       <p className="text-sm text-slate-500">{t.aoiHelp}</p>
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="font-bold">{points.length} {t.vertices}</span>
+        <span className="font-bold" data-testid="aoi-vertex-count">{vertexCount} {t.vertices}</span>
         <button type="button" onClick={() => setPoints(current => current.slice(0, -1))} disabled={!points.length} className="inline-flex items-center gap-1 rounded bg-slate-500/10 px-2 py-1 text-xs font-bold disabled:opacity-50"><Undo2 size={13} />{t.undoVertex}</button>
-        <button type="button" onClick={() => { setPoints([]); setResults(null); }} disabled={!points.length} className="rounded bg-slate-500/10 px-2 py-1 text-xs font-bold disabled:opacity-50">{t.clearDrawing}</button>
-        <button type="button" disabled={busy || !geometry} onClick={() => { setFileGeometry(null); void run({ geometry: geometry! }); }} className="inline-flex items-center gap-1 rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{busy && <Loader2 size={14} className="animate-spin" />}{t.runAoi}</button>
+        <button type="button" onClick={() => { setPoints([]); setFileGeometry(null); setResults(null); setError(''); }} disabled={!points.length && !fileGeometry} className="rounded bg-slate-500/10 px-2 py-1 text-xs font-bold disabled:opacity-50">{t.clearDrawing}</button>
+        <button type="button" disabled={busy || !target} onClick={() => { void run({ geometry: target! }); }} className="inline-flex items-center gap-1 rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{busy && <Loader2 size={14} className="animate-spin" />}{t.runAoi}</button>
         <label className="ml-auto inline-flex cursor-pointer items-center gap-2 rounded-lg bg-slate-500/10 px-3 py-2 text-xs font-bold">
           {t.uploadFile}
           <input type="file" accept=".zip,.kml,.kmz,.geojson,.json" className="hidden" data-testid="aoi-file" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) { setPoints([]); void run({ file }); } }} />
@@ -39,4 +42,10 @@ export function AoiTool({ language, isDarkMode }: { language: Language; isDarkMo
       {results && <PdrResultsView results={results} language={language} isDarkMode={isDarkMode} />}
     </div>
   );
+}
+
+/** Counts every ring position, as PerimeterValidator does, so an upload shows the server's vertex count. */
+export function countVertices(geometry: MultiPolygon | null): number {
+  if (!geometry) return 0;
+  return geometry.coordinates.reduce((total, polygon) => total + polygon.reduce((sum, ring) => sum + ring.length, 0), 0);
 }

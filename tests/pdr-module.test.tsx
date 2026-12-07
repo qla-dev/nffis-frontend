@@ -5,6 +5,7 @@ import { parsePdrHash } from '../components/Pdr/pdrRoute';
 import { formatMetadataValue } from '../components/Pdr/PdrReportPage';
 import { PdrResultsView } from '../components/Pdr/PdrResultsView';
 import { drawingToGeometry } from '../components/Pdr/PerimeterMap';
+import { countVertices } from '../components/Pdr/AoiTool';
 import type { PdrResults } from '../services/pdrService';
 
 const results: PdrResults = {
@@ -51,6 +52,12 @@ describe('PDR helpers', () => {
   it('closes drawn rings and needs three vertices', () => {
     expect(drawingToGeometry([[18.4, 43.8], [18.5, 43.8]])).toBeNull();
     expect(drawingToGeometry([[18.4, 43.8], [18.5, 43.8], [18.5, 43.9]])?.coordinates[0][0]).toEqual([[18.4, 43.8], [18.5, 43.8], [18.5, 43.9], [18.4, 43.8]]);
+  });
+
+  it('counts the vertices of an uploaded area the same way as the server', () => {
+    expect(countVertices(null)).toBe(0);
+    const square: [number, number][] = [[18.4, 43.8], [18.5, 43.8], [18.5, 43.9], [18.4, 43.9], [18.4, 43.8]];
+    expect(countVertices({ type: 'MultiPolygon', coordinates: [[square], [square.slice(0, 4)]] })).toBe(9);
   });
 
   it('formats only ISO datetimes and keeps other text intact', () => {
