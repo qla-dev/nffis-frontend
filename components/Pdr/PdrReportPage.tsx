@@ -14,8 +14,6 @@ import { PdrResultsView } from './PdrResultsView';
 import { StatusBadge } from './PdrReportList';
 import { navigatePdr } from './pdrRoute';
 import { AuthenticatedExport } from './AuthenticatedExport';
-// DEMO-FILL — ukloniti poslije prezentacije (vidi DemoFill.tsx)
-import { DemoFillButton, DEMO_INCIDENT, DEMO_PERIMETER, DEMO_REVIEW_NOTE, demoMetadata } from './DemoFill';
 
 interface Props { reportId: number | 'new'; step?: number; language: Language; isDarkMode: boolean }
 
@@ -207,8 +205,6 @@ function IncidentStep({ language, t, panel, busy, error, onSave, initialTitle = 
       </Field>
       <div className="flex items-center gap-2">
         <button type="submit" disabled={busy || !title.trim()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60">{initialTitle ? t.next : t.createDraft}</button>
-        {/* DEMO-FILL — ukloniti poslije prezentacije */}
-        <DemoFillButton onFill={() => { setTitle(DEMO_INCIDENT.title); setJurisdiction(DEMO_INCIDENT.jurisdiction); }} />
       </div>
     </form>
   );
@@ -232,8 +228,6 @@ function PerimeterStep({ t, panel, report, language, onSaved }: { t: ReturnType<
       <div className="flex gap-2">
         <button type="button" onClick={() => { setMode('upload'); setPreview(null); }} className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-bold ${mode === 'upload' ? 'bg-blue-600 text-white' : 'bg-slate-500/10'}`}><FileUp size={15} />{t.uploadFile}</button>
         <button type="button" onClick={() => { setMode('draw'); setPreview(null); }} className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-bold ${mode === 'draw' ? 'bg-blue-600 text-white' : 'bg-slate-500/10'}`}><PenLine size={15} />{t.drawOnMap}</button>
-        {/* DEMO-FILL — ukloniti poslije prezentacije */}
-        <DemoFillButton label="Demo perimetar" onFill={() => { setMode('draw'); setPreview(null); setPoints(DEMO_PERIMETER); }} />
       </div>
       {mode === 'upload' ? (
         <div className="grid gap-3 sm:grid-cols-[1fr_260px]">
@@ -381,8 +375,6 @@ function MetadataStep({ t, panel, busy, report, onSave }: { t: ReturnType<typeof
       ))}
       <div className="flex items-center gap-2">
         <button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60">{busy ? t.saving : t.next}</button>
-        {/* DEMO-FILL — ukloniti poslije prezentacije */}
-        <DemoFillButton onFill={() => setValues(current => ({ ...current, ...demoMetadata() }))} />
       </div>
     </form>
   );
@@ -413,8 +405,6 @@ function ReviewPanel({ report, permissions, t, panel, busy, onReview }: { report
       {permissions.review ? (
         <>
           <textarea rows={4} value={note} onChange={event => setNote(event.target.value)} placeholder={t.reviewNote} className="pdr-input" name="review-note" />
-          {/* DEMO-FILL — ukloniti poslije prezentacije */}
-          <DemoFillButton label="Demo napomena" onFill={() => setNote(DEMO_REVIEW_NOTE)} />
           <div className="flex flex-col gap-2">
             <button type="button" disabled={busy || note.trim().length < 3} onClick={() => onReview('approved', note.trim())} className="inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white disabled:opacity-50"><CheckCircle2 size={15} />{t.approve}</button>
             <button type="button" disabled={busy || note.trim().length < 3} onClick={() => onReview('rejected', note.trim())} className="inline-flex items-center justify-center gap-1 rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white disabled:opacity-50"><XCircle size={15} />{t.reject}</button>
