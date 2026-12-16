@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useState, type FormEvent } from 'react';
 import { Loader2, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { login, type AuthUser } from '@/lib/auth/session';
@@ -9,6 +10,7 @@ interface SessionLoginGateProps {
 }
 
 export const SessionLoginGate: React.FC<SessionLoginGateProps> = ({ user, checking, onAuthenticated }) => {
+  const tr = useTr();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,23 +48,17 @@ export const SessionLoginGate: React.FC<SessionLoginGateProps> = ({ user, checki
             {checking ? <Loader2 size={22} className="animate-spin" /> : <LockKeyhole size={22} />}
           </div>
           <div className="flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-blue-400">
-            <ShieldCheck size={13} />
-            NFFIS secure session
-          </div>
+            <ShieldCheck size={13} />{tr("NFFIS secure session ")}</div>
           <h2 className="mt-3 text-2xl font-black tracking-tight text-white">
-            {checking ? 'Checking session' : 'Login required'}
+            {checking ? tr("Checking session") : tr("Login required")}
           </h2>
-          <p className="mt-2 text-sm leading-6 text-slate-400">
-            Use your NFFIS username or e-mail address and password.
-          </p>
+          <p className="mt-2 text-sm leading-6 text-slate-400">{tr("Use your NFFIS username or e-mail address and password. ")}</p>
         </div>
 
         {!checking && (
           <form className="space-y-4 px-6 py-6" onSubmit={handleSubmit}>
             <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-[0.16em] text-slate-500" htmlFor="session-username">
-                Username or e-mail
-              </label>
+              <label className="block text-xs font-bold uppercase tracking-[0.16em] text-slate-500" htmlFor="session-username">{tr("Username or e-mail ")}</label>
               <input
                 id="session-username"
                 autoComplete="username"
@@ -70,14 +66,12 @@ export const SessionLoginGate: React.FC<SessionLoginGateProps> = ({ user, checki
                 required
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
-                placeholder="Enter username or e-mail"
+                placeholder={tr("Enter username or e-mail")}
                 className="h-12 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 text-sm text-white outline-none transition-colors placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-[0.16em] text-slate-500" htmlFor="session-password">
-                Password
-              </label>
+              <label className="block text-xs font-bold uppercase tracking-[0.16em] text-slate-500" htmlFor="session-password">{tr("Password ")}</label>
               <input
                 id="session-password"
                 type="password"
@@ -85,14 +79,14 @@ export const SessionLoginGate: React.FC<SessionLoginGateProps> = ({ user, checki
                 required
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Enter password"
+                placeholder={tr("Enter password")}
                 className="h-12 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 text-sm text-white outline-none transition-colors placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               />
             </div>
 
             {errorMessage && (
               <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm font-medium text-red-300">
-                {errorMessage}
+                {tr(errorMessage)}
               </p>
             )}
 
@@ -101,7 +95,7 @@ export const SessionLoginGate: React.FC<SessionLoginGateProps> = ({ user, checki
               className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-bold uppercase tracking-[0.12em] text-white shadow-lg shadow-blue-950/30 transition-colors hover:bg-blue-500 disabled:cursor-wait disabled:opacity-60"
             >
               {isSubmitting ? <Loader2 size={17} className="animate-spin" /> : <ShieldCheck size={17} />}
-              {isSubmitting ? 'Signing in...' : 'Sign in'}
+              {isSubmitting ? tr("Signing in...") : tr("Sign in")}
             </button>
           </form>
         )}

@@ -1,0 +1,134 @@
+{
+  "checks": [
+    "bs: ndvi real raster and legend",
+    "bs: ndii real raster and legend",
+    "bs: real gap-fill age {'newest': 4, 'oldest': 45} visible",
+    "bs: vegetation-dryness real raster and legend",
+    "bs: fwi real raster and legend",
+    "bs: angstrom real raster and legend",
+    "bs: gfdi real raster and legend",
+    "bs: kbdi real raster and legend",
+    "bs: missing-raster error localized and legend hidden",
+    "bs: mobile legend fits viewport",
+    "bs: simulated coverage rejection explains retention without technical traceback",
+    "en: ndvi real raster and legend",
+    "en: ndii real raster and legend",
+    "en: real gap-fill age {'newest': 4, 'oldest': 45} visible",
+    "en: vegetation-dryness real raster and legend",
+    "en: fwi real raster and legend",
+    "en: angstrom real raster and legend",
+    "en: gfdi real raster and legend",
+    "en: kbdi real raster and legend",
+    "en: missing-raster error localized and legend hidden",
+    "en: mobile legend fits viewport",
+    "en: simulated coverage rejection explains retention without technical traceback",
+    "ja: ndvi real raster and legend",
+    "ja: ndii real raster and legend",
+    "ja: real gap-fill age {'newest': 4, 'oldest': 45} visible",
+    "ja: vegetation-dryness real raster and legend",
+    "ja: fwi real raster and legend",
+    "ja: angstrom real raster and legend",
+    "ja: gfdi real raster and legend",
+    "ja: kbdi real raster and legend",
+    "ja: missing-raster error localized and legend hidden",
+    "ja: mobile legend fits viewport",
+    "ja: simulated coverage rejection explains retention without technical traceback",
+    "Japanese language persisted after reload"
+  ],
+  "errors": [],
+  "latest_vegetation": {
+    "vegetation-dryness": {
+      "date": "2026-11-09",
+      "title": "BiH vegetation dryness (2026-09-26–2026-11-09)",
+      "acquisition_date_range": [
+        "2026-09-26",
+        "2026-11-09"
+      ],
+      "source": "Element 84 Earth Search Sentinel-2 L2A",
+      "freshness": {
+        "newest_age_days": 1,
+        "oldest_age_days": 45,
+        "state": "recent",
+        "stale_after_days": 14
+      },
+      "quality": {
+        "vegetation_coverage_fraction": 0.9103925943618142,
+        "minimum_coverage_fraction": 0.1,
+        "maximum_coverage_drop": 0.05,
+        "fallback_vegetation_pixels": 4680411,
+        "fallback_fraction": 0.3289374146102856,
+        "selection": "latest_three_then_older_clear_gap_fill",
+        "search_window_days": 45,
+        "cloud_mask": "Sentinel-2 SCL=4",
+        "max_scene_cloud_cover_pct": 65,
+        "fallback_age_days": {
+          "newest": 4,
+          "oldest": 45
+        }
+      },
+      "relative_dryness": true
+    },
+    "ndvi": {
+      "date": "2026-11-09",
+      "title": "BiH NDVI vegetation greenness (2026-09-26–2026-11-09)",
+      "acquisition_date_range": [
+        "2026-09-26",
+        "2026-11-09"
+      ],
+      "source": "Element 84 Earth Search Sentinel-2 L2A",
+      "freshness": {
+        "newest_age_days": 1,
+        "oldest_age_days": 45,
+        "state": "recent",
+        "stale_after_days": 14
+      },
+      "quality": {
+        "vegetation_coverage_fraction": 0.9103925943618142,
+        "minimum_coverage_fraction": 0.1,
+        "maximum_coverage_drop": 0.05,
+        "fallback_vegetation_pixels": 4680411,
+        "fallback_fraction": 0.3289374146102856,
+        "selection": "latest_three_then_older_clear_gap_fill",
+        "search_window_days": 45,
+        "cloud_mask": "Sentinel-2 SCL=4",
+        "max_scene_cloud_cover_pct": 65,
+        "fallback_age_days": {
+          "newest": 4,
+          "oldest": 45
+        }
+      },
+      "relative_dryness": false
+    },
+    "ndii": {
+      "date": "2026-11-09",
+      "title": "BiH NDII vegetation moisture (2026-09-26–2026-11-09)",
+      "acquisition_date_range": [
+        "2026-09-26",
+        "2026-11-09"
+      ],
+      "source": "Element 84 Earth Search Sentinel-2 L2A",
+      "freshness": {
+        "newest_age_days": 1,
+        "oldest_age_days": 45,
+        "state": "recent",
+        "stale_after_days": 14
+      },
+      "quality": {
+        "vegetation_coverage_fraction": 0.9103925943618142,
+        "minimum_coverage_fraction": 0.1,
+        "maximum_coverage_drop": 0.05,
+        "fallback_vegetation_pixels": 4680411,
+        "fallback_fraction": 0.3289374146102856,
+        "selection": "latest_three_then_older_clear_gap_fill",
+        "search_window_days": 45,
+        "cloud_mask": "Sentinel-2 SCL=4",
+        "max_scene_cloud_cover_pct": 65,
+        "fallback_age_days": {
+          "newest": 4,
+          "oldest": 45
+        }
+      },
+      "relative_dryness": false
+    }
+  }
+}

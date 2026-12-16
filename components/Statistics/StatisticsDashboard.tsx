@@ -1,3 +1,7 @@
+import { LocalizedDateInput } from '../LocalizedDateInput';
+import { formatUiDate } from '../../lib/i18n/uiText';
+import {tr, useTr, translate } from '../../lib/i18n/uiText';
+import { TRANSLATIONS } from '../../constants';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
@@ -54,6 +58,7 @@ function countFor(items: StatisticsCountItem[], aliases: string[]): number {
 }
 
 const StatisticsDashboard: React.FC<StatisticsDashboardProps> = ({ language, isDarkMode }) => {
+  const tr = useTr();
   const copy = COPY[language];
   const [statistics, setStatistics] = useState<ReportStatistics | null>(null);
   const [firewatchStatistics, setFirewatchStatistics] = useState<FireStatistics | null>(null);
@@ -117,7 +122,7 @@ const StatisticsDashboard: React.FC<StatisticsDashboardProps> = ({ language, isD
 
   if (isLoading && !statistics) {
     return (
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4" aria-label="Loading statistics">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4" aria-label={tr("Loading statistics")}>
         {[0, 1, 2, 3].map((item) => <div key={item} className={`${cardClass} h-32 animate-pulse`} />)}
       </div>
     );
@@ -127,7 +132,7 @@ const StatisticsDashboard: React.FC<StatisticsDashboardProps> = ({ language, isD
     return (
       <div className={`${cardClass} flex min-h-72 flex-col items-center justify-center p-8 text-center`}>
         <AlertCircle className="mb-4 text-red-500" size={36} />
-        <p className={`mb-5 text-sm ${mutedText}`}>{error}</p>
+        <p className={`mb-5 text-sm ${mutedText}`}>{tr(error)}</p>
         <button type="button" onClick={() => setRefreshKey((value) => value + 1)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">
           {copy.retry}
         </button>
@@ -142,11 +147,11 @@ const StatisticsDashboard: React.FC<StatisticsDashboardProps> = ({ language, isD
       <form onSubmit={applyFilters} className={`${cardClass} flex flex-wrap items-end gap-3 p-4`}>
         <label className={`flex flex-col gap-1.5 text-xs font-semibold ${mutedText}`}>
           {copy.from}
-          <input type="date" value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} className={inputClass} />
+          <LocalizedDateInput type="date" value={from} max={to || undefined} onValueChange={setFrom} className={inputClass} />
         </label>
         <label className={`flex flex-col gap-1.5 text-xs font-semibold ${mutedText}`}>
           {copy.to}
-          <input type="date" value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} className={inputClass} />
+          <LocalizedDateInput type="date" value={to} min={from || undefined} onValueChange={setTo} className={inputClass} />
         </label>
         <button type="submit" disabled={isLoading} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50">
           {copy.apply}
@@ -156,8 +161,8 @@ const StatisticsDashboard: React.FC<StatisticsDashboardProps> = ({ language, isD
             {copy.reset}
           </button>
         )}
-        <button type="button" title={copy.refresh} aria-label={copy.refresh} onClick={() => setRefreshKey((value) => value + 1)} disabled={isLoading} className={`ml-auto rounded-lg border p-2.5 transition ${isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-300 text-slate-600 hover:bg-slate-100'}`}>
-          <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
+        <button type="button" title={copy.refresh} aria-label={copy.refresh} onClick={() => setRefreshKey((value) => value + 1)} disabled={isLoading} className={`ml-auto rounded-lg border p-2.5 transition ${isDarkMode ? "border-slate-700 text-slate-300 hover:bg-slate-800" : "border-slate-300 text-slate-600 hover:bg-slate-100"}`}>
+          <RefreshCw size={16} className={isLoading ? "animate-spin" : ''} />
         </button>
       </form>
 
@@ -169,15 +174,15 @@ const StatisticsDashboard: React.FC<StatisticsDashboardProps> = ({ language, isD
       </div>
 
       <section className={`${cardClass} p-5`}>
-        <SectionHeading title="FireWatch live monitoring" hint="Satellite fire events are shown separately from incident reports; linked reports are not added to these counts." icon={<Flame size={18} />} isDarkMode={isDarkMode} />
+        <SectionHeading title={tr("FireWatch live monitoring")} hint={tr("Satellite fire events are shown separately from incident reports; linked reports are not added to these counts.")} icon={<Flame size={18} />} isDarkMode={isDarkMode} />
         {firewatchStatistics ? (
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <MetricCard icon={<Flame size={20} />} label="Active FireWatch events" value={firewatchStatistics.active_events} color="red" isDarkMode={isDarkMode} />
-            <MetricCard icon={<AlertCircle size={20} />} label="High-priority events" value={firewatchStatistics.high_priority} color="violet" isDarkMode={isDarkMode} />
-            <MetricCard icon={<CalendarDays size={20} />} label="New in 24 hours" value={firewatchStatistics.new_last_24h} color="blue" isDarkMode={isDarkMode} />
-            <MetricCard icon={<BarChart3 size={20} />} label="Highest current FRP (MW)" value={firewatchStatistics.highest_current_frp} color="cyan" isDarkMode={isDarkMode} />
+            <MetricCard icon={<Flame size={20} />} label={tr("Active FireWatch events")} value={firewatchStatistics.active_events} color="red" isDarkMode={isDarkMode} />
+            <MetricCard icon={<AlertCircle size={20} />} label={tr("High-priority events")} value={firewatchStatistics.high_priority} color="violet" isDarkMode={isDarkMode} />
+            <MetricCard icon={<CalendarDays size={20} />} label={tr("New in 24 hours")} value={firewatchStatistics.new_last_24h} color="blue" isDarkMode={isDarkMode} />
+            <MetricCard icon={<BarChart3 size={20} />} label={tr("Highest current FRP (MW)")} value={firewatchStatistics.highest_current_frp} color="cyan" isDarkMode={isDarkMode} />
           </div>
-        ) : <p className={`text-sm ${mutedText}`}>FireWatch statistics are currently unavailable.</p>}
+        ) : <p className={`text-sm ${mutedText}`}>{tr("FireWatch statistics are currently unavailable.")}</p>}
       </section>
 
       {data.total === 0 ? (
@@ -193,11 +198,11 @@ const StatisticsDashboard: React.FC<StatisticsDashboardProps> = ({ language, isD
           </section>
           <section className={`${cardClass} p-5`}>
             <SectionHeading title={copy.types} isDarkMode={isDarkMode} />
-            <DistributionList items={data.by_incident_type} total={data.total} colors={TYPE_COLORS} isDarkMode={isDarkMode} />
+            <DistributionList items={data.by_incident_type} total={data.total} colors={TYPE_COLORS} isDarkMode={isDarkMode} language={language} labelKind="incident" />
           </section>
           <section className={`${cardClass} p-5 xl:col-span-3`}>
             <SectionHeading title={copy.weather} hint={copy.weatherHint} icon={<CloudSun size={18} />} isDarkMode={isDarkMode} />
-            <DistributionList items={data.by_weather_condition} total={data.total} colors={['#0ea5e9', '#14b8a6', '#6366f1', '#f59e0b', '#64748b']} isDarkMode={isDarkMode} columns />
+            <DistributionList items={data.by_weather_condition} total={data.total} colors={['#0ea5e9', '#14b8a6', '#6366f1', '#f59e0b', '#64748b']} isDarkMode={isDarkMode} language={language} labelKind="weather" columns />
           </section>
         </div>
       )}
@@ -206,15 +211,16 @@ const StatisticsDashboard: React.FC<StatisticsDashboardProps> = ({ language, isD
 };
 
 const MetricCard: React.FC<{ icon: React.ReactNode; label: string; value: number; color: 'blue' | 'red' | 'cyan' | 'violet'; isDarkMode: boolean }> = ({ icon, label, value, color, isDarkMode }) => {
+  const tr = useTr();
   const colors = {
     blue: 'bg-blue-500/10 text-blue-500', red: 'bg-red-500/10 text-red-500',
     cyan: 'bg-cyan-500/10 text-cyan-500', violet: 'bg-violet-500/10 text-violet-500',
   };
   return (
-    <div className={`rounded-2xl border p-5 shadow-sm ${isDarkMode ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white'}`}>
+    <div className={`rounded-2xl border p-5 shadow-sm ${isDarkMode ? "border-slate-800 bg-slate-900" : "border-slate-200 bg-white"}`}>
       <div className={`mb-4 inline-flex rounded-xl p-2.5 ${colors[color]}`}>{icon}</div>
       <div className={`text-3xl font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{value.toLocaleString()}</div>
-      <div className={`mt-1 text-xs font-semibold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{label}</div>
+      <div className={`mt-1 text-xs font-semibold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{tr(label)}</div>
     </div>
   );
 };
@@ -223,24 +229,42 @@ const SectionHeading: React.FC<{ title: string; hint?: string; icon?: React.Reac
   <div className="mb-5 flex items-start gap-2">
     {icon && <span className="mt-0.5 text-blue-500">{icon}</span>}
     <div>
-      <h2 className={`font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{title}</h2>
-      {hint && <p className={`mt-1 text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{hint}</p>}
+      <h2 className={`font-bold ${isDarkMode ? "text-white" : "text-slate-900"}`}>{tr(title)}</h2>
+      {hint && <p className={`mt-1 text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{tr(hint)}</p>}
     </div>
   </div>
 );
 
-const DistributionList: React.FC<{ items: StatisticsCountItem[]; total: number; colors: string[]; isDarkMode: boolean; columns?: boolean }> = ({ items, total, colors, isDarkMode, columns }) => (
-  <div className={columns ? 'grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2' : 'space-y-5'}>
+function statisticLabel(label: string, kind: 'incident' | 'weather', language: Language): string {
+  const normalized = label.trim().toLowerCase();
+  if (kind === 'incident') {
+    const name = normalized === 'fire' ? 'Fire' : normalized === 'flood' ? 'Flood' : null;
+    return name ? translate(name, language) : label;
+  }
+  // Reports can retain a weather description in the language used when filed.
+  // Resolve only known WMO descriptions, preserving any free-form source text.
+  for (const key of Object.keys(TRANSLATIONS[Language.EN].weather)) {
+    const code = Number(key) as keyof typeof TRANSLATIONS[Language.EN]['weather'];
+    if (Object.values(Language).some(source =>
+      TRANSLATIONS[source].weather[code].toLowerCase() === normalized)) {
+      return TRANSLATIONS[language].weather[code];
+    }
+  }
+  return normalized === 'rain' ? translate('Rain', language) : label;
+}
+
+const DistributionList: React.FC<{ items: StatisticsCountItem[]; total: number; colors: string[]; isDarkMode: boolean; language: Language; labelKind: 'incident' | 'weather'; columns?: boolean }> = ({ items, total, colors, isDarkMode, language, labelKind, columns }) => (
+  <div className={columns ? "grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2" : "space-y-5"}>
     {items.map((item, index) => {
       const percentage = total > 0 ? Math.round((item.count / total) * 100) : 0;
       const color = colors[index % colors.length];
       return (
         <div key={`${item.label}-${index}`}>
           <div className="mb-2 flex items-center justify-between gap-3 text-sm">
-            <span className={`truncate font-medium ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>{item.label}</span>
-            <span className={`shrink-0 font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{item.count} <span className={`ml-1 text-xs font-normal ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>({percentage}%)</span></span>
+            <span className={`truncate font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>{statisticLabel(item.label, labelKind, language)}</span>
+            <span className={`shrink-0 font-bold ${isDarkMode ? "text-white" : "text-slate-900"}`}>{item.count} <span className={`ml-1 text-xs font-normal ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>({percentage}%)</span></span>
           </div>
-          <div className={`h-2 overflow-hidden rounded-full ${isDarkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
+          <div className={`h-2 overflow-hidden rounded-full ${isDarkMode ? "bg-slate-800" : "bg-slate-100"}`}>
             <div className="h-full rounded-full transition-all" style={{ width: `${percentage}%`, backgroundColor: color }} />
           </div>
         </div>
@@ -250,6 +274,7 @@ const DistributionList: React.FC<{ items: StatisticsCountItem[]; total: number; 
 );
 
 const DailyTrendChart: React.FC<{ daily: ReportStatistics['daily']; isDarkMode: boolean; language: Language }> = ({ daily, isDarkMode, language }) => {
+  const tr = useTr();
   const width = 760;
   const height = 260;
   const padding = { top: 20, right: 20, bottom: 42, left: 42 };
@@ -266,7 +291,7 @@ const DailyTrendChart: React.FC<{ daily: ReportStatistics['daily']; isDarkMode: 
 
   return (
     <div className="w-full overflow-x-auto">
-      <svg viewBox={`0 0 ${width} ${height}`} className="min-w-[620px] w-full" role="img" aria-label="Incident reports by day">
+      <svg viewBox={`0 0 ${width} ${height}`} className="min-w-[620px] w-full" role="img" aria-label={tr("Incident reports by day")}>
         {[0, 1, 2, 3, 4].map((step) => {
           const y = padding.top + (step / 4) * plotHeight;
           const value = Math.round(maxCount - (step / 4) * maxCount);
@@ -285,7 +310,7 @@ const DailyTrendChart: React.FC<{ daily: ReportStatistics['daily']; isDarkMode: 
             </circle>
             {labelIndexes.has(index) && (
               <text x={point.x} y={height - 13} textAnchor="middle" fontSize="11" fill={isDarkMode ? '#94a3b8' : '#64748b'}>
-                {new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short' }).format(new Date(`${point.date}T00:00:00`))}
+                {formatUiDate(new Date(`${point.date}T00:00:00`), undefined, { day: '2-digit', month: 'short' })}
               </text>
             )}
           </g>

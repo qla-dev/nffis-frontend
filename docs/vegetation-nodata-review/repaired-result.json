@@ -1,0 +1,45 @@
+{
+  "coverage_pct": 91.03925943618141,
+  "acquisition_date_range": [
+    "2026-09-26",
+    "2026-11-09"
+  ],
+  "quality": {
+    "vegetation_coverage_fraction": 0.9103925943618142,
+    "minimum_coverage_fraction": 0.1,
+    "maximum_coverage_drop": 0.05,
+    "fallback_vegetation_pixels": 4680411,
+    "fallback_fraction": 0.3289374146102856,
+    "selection": "latest_three_then_older_clear_gap_fill",
+    "search_window_days": 45,
+    "cloud_mask": "Sentinel-2 SCL=4",
+    "max_scene_cloud_cover_pct": 65
+  },
+  "compared_to_original": {
+    "2026-09-30": {
+      "restored_pixels": 657027,
+      "lost_pixels": 441,
+      "retained_pixels": 13571853
+    },
+    "2026-11-07": {
+      "restored_pixels": 3782606,
+      "lost_pixels": 138,
+      "retained_pixels": 10446274
+    }
+  },
+  "restored_sample": {
+    "lon": 18.042123492370116,
+    "lat": 43.936107566437094,
+    "value": 0.09510895609855652,
+    "source": {
+      "value": 195,
+      "id": "S2A_T33TYJ_20261027T094330_L2A",
+      "acquired_at": "2026-10-27T09:48:38.251000Z",
+      "fallback": true,
+      "vdm_pixels": 462326
+    }
+  },
+  "source_index_checked_pixels": 14228880,
+  "registered_provenance_artifact": "time-series/vegetation-provenance/2411a5a965c7c8aeebf784c9117367a06f35c217d0ea05565d13406e3c3b54ff/bih-source-scene.tif",
+  "original_archive_paths_unchanged": true
+}

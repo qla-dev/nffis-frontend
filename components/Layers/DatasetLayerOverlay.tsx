@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ChevronDown,
@@ -151,19 +152,18 @@ function FacetChip({
   checked: boolean;
   onClick: () => void;
 }) {
+  const tr = useTr();
   return (
     <button
       type="button"
       aria-pressed={checked}
       onClick={onClick}
-      className={`flex items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] font-black uppercase tracking-[0.1em] transition-colors ${
-        checked
+      className={`flex items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] font-black uppercase tracking-[0.1em] transition-colors ${checked
           ? 'border-blue-500/60 bg-blue-600/15 text-blue-100'
-          : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-white'
-      }`}
+          : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-white'}`}
     >
-      {label}
-      <span className={checked ? 'text-blue-300' : 'text-slate-600'}>{count}</span>
+      {tr(label)}
+      <span className={checked ? "text-blue-300" : "text-slate-600"}>{count}</span>
     </button>
   );
 }
@@ -171,10 +171,10 @@ function FacetChip({
 function Toggle({ checked }: { checked: boolean }) {
   return (
     <span
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-all ${checked ? 'border-blue-400 bg-blue-600 shadow-sm shadow-blue-500/30' : 'border-slate-600 bg-slate-800'}`}
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-all ${checked ? "border-blue-400 bg-blue-600 shadow-sm shadow-blue-500/30" : "border-slate-600 bg-slate-800"}`}
     >
       <span
-        className={`absolute h-4 w-4 rounded-full bg-white shadow transition-all ${checked ? 'translate-x-6' : 'translate-x-1'}`}
+        className={`absolute h-4 w-4 rounded-full bg-white shadow transition-all ${checked ? "translate-x-6" : "translate-x-1"}`}
       />
     </span>
   );
@@ -212,17 +212,16 @@ function LayerCatalogRow({
   onSelect: () => void;
   onToggle: () => void;
 }) {
+  const tr = useTr();
   const color = layer.style.markerColor || layer.style.color || layer.style.fillColor || '#60a5fa';
 
   return (
     <div
-      className={`group flex w-full items-center gap-3 rounded-md border px-2 py-2 text-left transition-all ${
-        selected
+      className={`group flex w-full items-center gap-3 rounded-md border px-2 py-2 text-left transition-all ${selected
           ? 'border-blue-500/60 bg-blue-600/10'
           : active
             ? 'border-slate-700 bg-slate-900/80'
-            : 'border-transparent bg-transparent hover:border-slate-800 hover:bg-slate-900/70'
-      }`}
+            : 'border-transparent bg-transparent hover:border-slate-800 hover:bg-slate-900/70'}`}
     >
       <GeometryIcon family={layer.geometry_family} color={color} />
       <button type="button" onClick={onSelect} className="min-w-0 flex-1 text-left">
@@ -232,7 +231,7 @@ function LayerCatalogRow({
         <div className="flex min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-600">
           <span>{layer.geometry_family}</span>
           <span>{layer.feature_count.toLocaleString()}</span>
-          {appliedFilterCount > 0 && <span className="text-blue-400">{appliedFilterCount} filters</span>}
+          {appliedFilterCount > 0 && <span className="text-blue-400">{appliedFilterCount}{tr(" filters")}</span>}
         </div>
       </button>
       <button
@@ -243,9 +242,9 @@ function LayerCatalogRow({
         }}
         disabled={loading}
         aria-pressed={active}
-        aria-label={loading ? `Loading ${layer.display_name}` : undefined}
-        className={`shrink-0 ${loading ? 'cursor-wait' : ''}`}
-        title={loading ? 'Loading layer data...' : active ? 'Hide layer' : 'Show layer'}
+        aria-label={loading ? tr("Loading {0}", [layer.display_name]) : undefined}
+        className={`shrink-0 ${loading ? "cursor-wait" : ''}`}
+        title={loading ? tr("Loading layer data...") : active ? tr("Hide layer") : tr("Show layer")}
       >
         {loading
           ? <Loader2 size={18} className="animate-spin text-blue-400" />
@@ -311,6 +310,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
   onGeoEditorSave,
   onGeoEditorReset,
 }) => {
+  const tr = useTr();
   const [search, setSearch] = useState('');
   const [showLayerFilters, setShowLayerFilters] = useState(false);
   const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
@@ -455,9 +455,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
     <div className="fixed inset-y-0 left-0 right-0 z-[3600] pointer-events-none md:left-14">
       <div className="absolute inset-y-0 left-0 right-0 flex pointer-events-none">
         <div
-          className={`h-full border-r border-slate-800 bg-slate-900 text-slate-100 shadow-2xl shadow-black/50 transition-all duration-200 pointer-events-auto ${
-            showCatalog ? 'w-full max-w-[440px]' : 'w-12'
-          }`}
+          className={`h-full border-r border-slate-800 bg-slate-900 text-slate-100 shadow-2xl shadow-black/50 transition-all duration-200 pointer-events-auto ${showCatalog ? "w-full max-w-[440px]" : 'w-12'}`}
         >
           {showCatalog ? (
             <div className="flex h-full flex-col">
@@ -467,10 +465,9 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                     <Layers size={17} />
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-black text-white">GIS Layers</div>
+                    <div className="truncate text-sm font-black text-white">{tr("GIS Layers")}</div>
                     <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                      {activeCount} active / {layers.length} total
-                    </div>
+                      {activeCount}{tr(" active / ")}{layers.length}{tr(" total ")}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
@@ -479,15 +476,15 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                     disabled={activeCount === 0 && !bulkActivationProgress}
                     onClick={() => onSetCategoryLayersActive(Array.from(activeLayerIds), false)}
                     className="rounded-md border border-slate-800 px-2 py-1.5 text-[9px] font-black uppercase tracking-[0.08em] text-blue-400 transition-colors hover:border-blue-500/50 hover:bg-blue-600/10 disabled:cursor-not-allowed disabled:opacity-40"
-                    title="Hide all active layers and clear the map view"
+                    title={tr("Hide all active layers and clear the map view")}
                   >
-                    {bulkActivationProgress ? 'Cancel loading' : 'Clear view'}
+                    {bulkActivationProgress ? tr("Cancel loading") : tr("Clear view")}
                   </button>
                   <button
                     type="button"
                     className="rounded-md p-2 text-slate-500 transition-colors hover:bg-slate-900 hover:text-white"
                     onClick={() => setShowCatalog(false)}
-                    title="Collapse layers"
+                    title={tr("Collapse layers")}
                   >
                     <PanelLeftClose size={17} />
                   </button>
@@ -495,7 +492,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                     type="button"
                     className="rounded-md p-2 text-slate-500 transition-colors hover:bg-slate-900 hover:text-white"
                     onClick={onClose}
-                    title="Close"
+                    title={tr("Close")}
                   >
                     <X size={18} />
                   </button>
@@ -504,8 +501,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
 
               <div className="border-b border-slate-800 p-3">
                 {bulkActivationProgress && (
-                  <div className="mb-3 rounded-md border border-blue-500/30 bg-blue-600/10 px-3 py-2 text-[11px] font-bold text-blue-200" role="status">
-                    Loading layers in safe batches: {Math.max(0, bulkActivationProgress.completed)} / {bulkActivationProgress.total}
+                  <div className="mb-3 rounded-md border border-blue-500/30 bg-blue-600/10 px-3 py-2 text-[11px] font-bold text-blue-200" role="status">{tr("Loading layers in safe batches: ")}{Math.max(0, bulkActivationProgress.completed)} / {bulkActivationProgress.total}
                   </div>
                 )}
                 <div className="flex h-10 items-center gap-2 rounded-md border border-slate-800 bg-slate-900 px-3 text-slate-400 focus-within:border-blue-500/70">
@@ -514,7 +510,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     className="h-full min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-slate-600"
-                    placeholder="Search layers"
+                    placeholder={tr("Search layers")}
                   />
                 </div>
 
@@ -527,10 +523,10 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                         aria-controls="layer-catalog-filters"
                         onClick={() => setShowLayerFilters((previous) => !previous)}
                         className="flex min-w-0 flex-1 items-center gap-1.5 rounded-sm text-left text-[10px] font-black uppercase tracking-[0.16em] text-slate-500 transition-colors hover:text-slate-300"
-                        title={showLayerFilters ? 'Hide layer filters' : 'Show layer filters'}
+                        title={showLayerFilters ? tr("Hide layer filters") : tr("Show layer filters")}
                       >
                         {showLayerFilters ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                        <span>Layer filters</span>
+                        <span>{tr("Layer filters")}</span>
                         {activeFacetCount > 0 && (
                           <span className="rounded-full bg-blue-600/15 px-1.5 py-0.5 text-[9px] text-blue-400">
                             {activeFacetCount}
@@ -539,16 +535,14 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                       </button>
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] font-bold text-slate-600">
-                          {visibleLayers.length} {visibleLayers.length === 1 ? 'match' : 'matches'}
+                          {visibleLayers.length} {visibleLayers.length === 1 ? tr("match") : tr("matches")}
                         </span>
                         {activeFacetCount > 0 && (
                           <button
                             type="button"
                             onClick={() => { setShapeTypes(new Set()); setSubcategories(new Set()); setSources(new Set()); setActiveOnly(false); }}
                             className="text-[10px] font-black uppercase tracking-[0.1em] text-blue-400 transition-colors hover:text-blue-300"
-                          >
-                            Reset
-                          </button>
+                          >{tr("Reset ")}</button>
                         )}
                       </div>
                     </div>
@@ -556,12 +550,10 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                     {showLayerFilters && (
                       <div id="layer-catalog-filters" className="mt-3 h-[300px] space-y-3 overflow-y-auto pr-1">
                         <div className="space-y-1.5">
-                          <span className="text-[9px] font-black uppercase tracking-[0.14em] text-slate-600">
-                            Visibility
-                          </span>
+                          <span className="text-[9px] font-black uppercase tracking-[0.14em] text-slate-600">{tr("Visibility ")}</span>
                           <div className="flex flex-wrap gap-1.5">
                             <FacetChip
-                              label="Active"
+                              label={tr("Active")}
                               count={activeFacet}
                               checked={activeOnly}
                               onClick={() => setActiveOnly((previous) => !previous)}
@@ -571,9 +563,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
 
                         {sourceFacets.length > 0 && (
                           <div className="space-y-1.5">
-                            <span className="text-[9px] font-black uppercase tracking-[0.14em] text-slate-600">
-                              Source
-                            </span>
+                            <span className="text-[9px] font-black uppercase tracking-[0.14em] text-slate-600">{tr("Source ")}</span>
                             <div className="flex flex-wrap gap-1.5">
                               {sourceFacets.map((facet) => (
                                 <FacetChip
@@ -590,9 +580,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
 
                         {shapeFacets.length > 0 && (
                           <div className="space-y-1.5">
-                            <span className="text-[9px] font-black uppercase tracking-[0.14em] text-slate-600">
-                              Shape type
-                            </span>
+                            <span className="text-[9px] font-black uppercase tracking-[0.14em] text-slate-600">{tr("Shape type ")}</span>
                             <div className="flex flex-wrap gap-1.5">
                               {shapeFacets.map((facet) => (
                                 <FacetChip
@@ -609,9 +597,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
 
                         {subcategoryFacets.length > 0 && (
                           <div className="space-y-1.5">
-                            <span className="text-[9px] font-black uppercase tracking-[0.14em] text-slate-600">
-                              Subcategory
-                            </span>
+                            <span className="text-[9px] font-black uppercase tracking-[0.14em] text-slate-600">{tr("Subcategory ")}</span>
                             <div className="flex flex-wrap gap-1.5">
                               {subcategoryFacets.map((facet) => (
                                 <FacetChip
@@ -633,10 +619,10 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
 
               <div className="min-h-0 flex-1 overflow-y-auto p-2">
                 {isLoading ? (
-                  <div className="p-4 text-sm font-bold text-slate-500">Loading dataset catalog...</div>
+                  <div className="p-4 text-sm font-bold text-slate-500">{tr("Loading dataset catalog...")}</div>
                 ) : errorMessage ? (
                   <div className="m-2 rounded-md border border-red-500/30 bg-red-500/10 p-3 text-sm font-bold text-red-200">
-                    {errorMessage}
+                    {tr(errorMessage)}
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -693,9 +679,9 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                               disabled={categoryHasLoadingLayer}
                               onClick={() => setGroupLayersActive(categoryLayers, !allCategoryLayersActive)}
                               className="shrink-0 rounded-md border border-slate-800 px-2 py-1 text-[9px] font-black uppercase tracking-[0.08em] text-blue-400 transition-colors hover:border-blue-500/50 hover:bg-blue-600/10 disabled:cursor-wait disabled:opacity-50"
-                              title={allCategoryLayersActive ? `Hide all ${CATEGORY_LABELS[category] || category} layers` : `Show all ${CATEGORY_LABELS[category] || category} layers`}
+                              title={allCategoryLayersActive ? tr("Hide all {0} layers", [CATEGORY_LABELS[category] || category]) : tr("Show all {0} layers", [CATEGORY_LABELS[category] || category])}
                             >
-                              {allCategoryLayersActive ? 'All off' : 'All on'}
+                              {allCategoryLayersActive ? tr("All off") : tr("All on")}
                             </button>
                           </div>
 
@@ -726,7 +712,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                                       <button
                                         type="button"
                                         aria-expanded={!isSubcategoryCollapsed}
-                                        aria-label={`${subcategory} (${groupLayers.length} layers)`}
+                                        aria-label={tr("{0} ({1} layers)", [subcategory, groupLayers.length])}
                                         className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1.5 text-left transition-colors hover:bg-slate-900"
                                         onClick={() => {
                                           setCollapsedSubcategories((previous) => {
@@ -748,9 +734,9 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                                         disabled={subcategoryHasLoadingLayer}
                                         onClick={() => setGroupLayersActive(groupLayers, !allSubcategoryLayersActive)}
                                         className="shrink-0 rounded-md border border-slate-800 px-2 py-1 text-[9px] font-black uppercase tracking-[0.08em] text-blue-400 transition-colors hover:border-blue-500/50 hover:bg-blue-600/10 disabled:cursor-wait disabled:opacity-50"
-                                        title={allSubcategoryLayersActive ? `Hide all ${subcategory} layers` : `Show all ${subcategory} layers`}
+                                        title={allSubcategoryLayersActive ? tr("Hide all {0} layers", [subcategory]) : tr("Show all {0} layers", [subcategory])}
                                       >
-                                        {allSubcategoryLayersActive ? 'All off' : 'All on'}
+                                        {allSubcategoryLayersActive ? tr("All off") : tr("All on")}
                                       </button>
                                     </div>
 
@@ -788,7 +774,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                 type="button"
                 className="rounded-md p-2 text-slate-500 transition-colors hover:bg-slate-900 hover:text-white"
                 onClick={() => setShowCatalog(true)}
-                title="Open layers"
+                title={tr("Open layers")}
               >
                 <PanelLeftOpen size={18} />
               </button>

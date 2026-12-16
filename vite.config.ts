@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => {
     const configuredApiBaseUrl = env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '');
     const proxyTarget = configuredApiBaseUrl
       ? new URL(configuredApiBaseUrl).origin
-      : (env.VITE_LOCAL_API_ORIGIN || 'http://localhost:8080');
+      : (env.VITE_LOCAL_API_ORIGIN || 'http://127.0.0.1:8100');
     const proxyUsesRemoteApi = Boolean(configuredApiBaseUrl);
 
     // A remote Sanctum server sets cookies for .nffis.com. When Vite proxies

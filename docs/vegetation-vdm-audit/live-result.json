@@ -1,0 +1,8 @@
+{
+  "checks": [
+    "bs: requested paragraphs removed, palette/ticks/endpoints and real VDM remain",
+    "en: requested paragraphs removed, palette/ticks/endpoints and real VDM remain",
+    "ja: requested paragraphs removed, palette/ticks/endpoints and real VDM remain"
+  ],
+  "errors": []
+}

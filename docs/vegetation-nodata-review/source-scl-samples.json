@@ -1,0 +1,766 @@
+{
+  "points": [
+    {
+      "reason": "missing_ndvi",
+      "lon": 18.042123492370116,
+      "lat": 43.936107566437094,
+      "row": 2608,
+      "col": 3225,
+      "lost_pixels_in_400px_cell": 136697,
+      "old_ndvi": 0.8939147591590881,
+      "new_ndvi": -9999.0
+    },
+    {
+      "reason": "missing_ndvi",
+      "lon": 18.511403396794154,
+      "lat": 43.72614606171362,
+      "row": 3013,
+      "col": 3878,
+      "lost_pixels_in_400px_cell": 123443,
+      "old_ndvi": 0.8565874695777893,
+      "new_ndvi": -9999.0
+    },
+    {
+      "reason": "missing_ndvi",
+      "lon": 18.197352373465968,
+      "lat": 43.754183604412155,
+      "row": 2959,
+      "col": 3441,
+      "lost_pixels_in_400px_cell": 119371,
+      "old_ndvi": 0.8594479560852051,
+      "new_ndvi": -9999.0
+    }
+  ],
+  "scenes": [
+    {
+      "id": "S2A_T33TWJ_20261030T095542_L2A",
+      "bbox": [
+        14.999762,
+        43.256803,
+        16.374927,
+        44.253409
+      ],
+      "cloud_pct": 15.633993,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T33TWK_20261020T095138_L2A",
+      "bbox": [
+        14.999758,
+        44.157126,
+        16.396398,
+        45.153828
+      ],
+      "cloud_pct": 13.949247,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T33TXH_20261030T095542_L2A",
+      "bbox": [
+        16.214317,
+        42.338794,
+        17.587523,
+        43.346191
+      ],
+      "cloud_pct": 52.796346,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T33TXH_20261106T094604_L2A",
+      "bbox": [
+        16.304652,
+        42.335792,
+        17.587523,
+        43.34136
+      ],
+      "cloud_pct": 3.218833,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T33TXJ_20261106T094604_L2A",
+      "bbox": [
+        16.592456,
+        43.23561,
+        17.626633,
+        44.237304
+      ],
+      "cloud_pct": 17.524348,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T33TXK_20261027T094330_L2A",
+      "bbox": [
+        16.895438,
+        44.13526,
+        17.667608,
+        45.132218
+      ],
+      "cloud_pct": 18.040697,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T33TXL_20261027T094330_L2A",
+      "bbox": [
+        17.19217,
+        45.034199,
+        17.710531,
+        46.02558
+      ],
+      "cloud_pct": 3.492532,
+      "selected_latest": false,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T33TXL_20261106T094604_L2A",
+      "bbox": [
+        17.186079,
+        45.034199,
+        17.710531,
+        46.0257
+      ],
+      "cloud_pct": 34.002429,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T33TYH_20261030T095542_L2A",
+      "bbox": [
+        17.427343,
+        42.339281,
+        17.850125,
+        43.326248
+      ],
+      "cloud_pct": 60.404974,
+      "selected_latest": false,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T33TYH_20261106T094604_L2A",
+      "bbox": [
+        17.427308,
+        42.302461,
+        18.818111,
+        43.326248
+      ],
+      "cloud_pct": 3.443193,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T33TYJ_20261027T094330_L2A",
+      "bbox": [
+        17.462748,
+        43.201221,
+        18.875726,
+        44.225966
+      ],
+      "cloud_pct": 13.400052,
+      "selected_latest": false,
+      "selected_previous": true,
+      "samples": [
+        {
+          "point": 0,
+          "scl": 4
+        },
+        {
+          "point": 1,
+          "scl": 8
+        },
+        {
+          "point": 2,
+          "scl": 8
+        }
+      ],
+      "scl_href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/33/T/YJ/2026/10/S2A_T33TYJ_20261027T094330_L2A/SCL.tif"
+    },
+    {
+      "id": "S2A_T33TYJ_20261106T094604_L2A",
+      "bbox": [
+        17.462748,
+        43.201221,
+        18.875726,
+        44.225966
+      ],
+      "cloud_pct": 56.413573,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": [
+        {
+          "point": 0,
+          "scl": 9
+        },
+        {
+          "point": 1,
+          "scl": 3
+        },
+        {
+          "point": 2,
+          "scl": 9
+        }
+      ],
+      "scl_href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/33/T/YJ/2026/11/S2A_T33TYJ_20261106T094604_L2A/SCL.tif"
+    },
+    {
+      "id": "S2A_T33TYK_20261027T094330_L2A",
+      "bbox": [
+        17.499862,
+        44.09978,
+        18.936084,
+        45.125516
+      ],
+      "cloud_pct": 4.71586,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T33TYL_20261027T094330_L2A",
+      "bbox": [
+        17.53872,
+        44.997597,
+        18.999307,
+        46.024356
+      ],
+      "cloud_pct": 0.396887,
+      "selected_latest": false,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T33TYL_20261106T094604_L2A",
+      "bbox": [
+        17.53872,
+        44.997597,
+        18.999307,
+        46.024356
+      ],
+      "cloud_pct": 2.435337,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T34TCN_20261027T094330_L2A",
+      "bbox": [
+        18.533231,
+        42.338371,
+        19.904678,
+        43.347431
+      ],
+      "cloud_pct": 30.796298,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T34TCN_20261106T094604_L2A",
+      "bbox": [
+        18.533231,
+        42.338371,
+        19.904678,
+        43.347431
+      ],
+      "cloud_pct": 9.146174,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T34TCP_20261024T093138_L2A",
+      "bbox": [
+        19.114102,
+        43.249251,
+        19.888671,
+        44.247822
+      ],
+      "cloud_pct": 8.759698,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T34TCP_20261027T094330_L2A",
+      "bbox": [
+        18.495941,
+        43.238272,
+        19.888671,
+        44.247822
+      ],
+      "cloud_pct": 18.662758,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": [
+        {
+          "point": 1,
+          "scl": 0
+        }
+      ],
+      "scl_href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/34/T/CP/2026/10/S2A_T34TCP_20261027T094330_L2A/SCL.tif"
+    },
+    {
+      "id": "S2A_T34TCQ_20261027T094330_L2A",
+      "bbox": [
+        18.456874,
+        44.138006,
+        19.871906,
+        45.148064
+      ],
+      "cloud_pct": 9.744225,
+      "selected_latest": false,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T34TCQ_20261106T094604_L2A",
+      "bbox": [
+        18.456874,
+        44.138006,
+        19.871906,
+        45.148064
+      ],
+      "cloud_pct": 36.828372,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T34TCR_20261027T094330_L2A",
+      "bbox": [
+        18.415948,
+        45.037032,
+        19.854353,
+        46.047618
+      ],
+      "cloud_pct": 1.804065,
+      "selected_latest": false,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2A_T34TCR_20261106T094604_L2A",
+      "bbox": [
+        18.415948,
+        45.037032,
+        19.854353,
+        46.047618
+      ],
+      "cloud_pct": 0.465944,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2B_T33TWJ_20261023T095215_L2A",
+      "bbox": [
+        14.999762,
+        43.256803,
+        16.374927,
+        44.253409
+      ],
+      "cloud_pct": 59.151918,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2B_T33TWK_20261026T100330_L2A",
+      "bbox": [
+        14.999758,
+        44.164853,
+        16.069251,
+        45.153828
+      ],
+      "cloud_pct": 15.153156,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2B_T33TWL_20261026T100330_L2A",
+      "bbox": [
+        14.999754,
+        45.061581,
+        16.417599,
+        46.053565
+      ],
+      "cloud_pct": 0.946031,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2B_T33TXK_20261023T095215_L2A",
+      "bbox": [
+        16.25063,
+        44.13526,
+        17.667608,
+        45.146744
+      ],
+      "cloud_pct": 21.493535,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2B_T33TYK_20261023T095215_L2A",
+      "bbox": [
+        17.4999,
+        44.122471,
+        18.565758,
+        45.125516
+      ],
+      "cloud_pct": 9.915196,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2B_T34TCP_20261027T093524_L2A",
+      "bbox": [
+        19.121129,
+        43.249367,
+        19.888671,
+        44.247822
+      ],
+      "cloud_pct": 14.746122,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TWJ_20261028T095122_L2A",
+      "bbox": [
+        14.999762,
+        43.256803,
+        16.374927,
+        44.253409
+      ],
+      "cloud_pct": 46.242216,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TWK_20261028T095122_L2A",
+      "bbox": [
+        14.999758,
+        44.157126,
+        16.396398,
+        45.153828
+      ],
+      "cloud_pct": 36.16896,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TWL_20261028T095122_L2A",
+      "bbox": [
+        14.999755,
+        45.056758,
+        16.418891,
+        46.053563
+      ],
+      "cloud_pct": 47.92017,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TWL_20261031T100136_L2A",
+      "bbox": [
+        14.999754,
+        45.061691,
+        16.417599,
+        46.053565
+      ],
+      "cloud_pct": 52.221572,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TXH_20261104T094712_L2A",
+      "bbox": [
+        16.318492,
+        42.335792,
+        17.587523,
+        43.341144
+      ],
+      "cloud_pct": 4.884097,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TXJ_20261028T095122_L2A",
+      "bbox": [
+        16.232045,
+        43.23561,
+        17.626633,
+        44.246542
+      ],
+      "cloud_pct": 0.003016,
+      "selected_latest": false,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TXJ_20261104T094712_L2A",
+      "bbox": [
+        16.606874,
+        43.23561,
+        17.626633,
+        44.237061
+      ],
+      "cloud_pct": 46.81147,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TXJ_20261107T095733_L2A",
+      "bbox": [
+        16.232045,
+        43.23561,
+        17.626633,
+        44.246542
+      ],
+      "cloud_pct": 49.745297,
+      "selected_latest": true,
+      "selected_previous": false,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TXK_20261028T095122_L2A",
+      "bbox": [
+        16.25063,
+        44.13526,
+        17.667608,
+        45.146744
+      ],
+      "cloud_pct": 0.001384,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TXL_20261028T095122_L2A",
+      "bbox": [
+        16.270089,
+        45.034199,
+        17.710531,
+        46.046256
+      ],
+      "cloud_pct": 0.001656,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TXL_20261107T095733_L2A",
+      "bbox": [
+        16.270089,
+        45.034199,
+        17.710531,
+        46.046256
+      ],
+      "cloud_pct": 62.846208,
+      "selected_latest": true,
+      "selected_previous": false,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TYH_20261104T094712_L2A",
+      "bbox": [
+        17.427308,
+        42.302461,
+        18.818111,
+        43.326248
+      ],
+      "cloud_pct": 4.288917,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TYH_20261107T095733_L2A",
+      "bbox": [
+        17.427343,
+        42.339282,
+        17.863427,
+        43.326248
+      ],
+      "cloud_pct": 24.742782,
+      "selected_latest": true,
+      "selected_previous": false,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TYJ_20261028T095122_L2A",
+      "bbox": [
+        17.462784,
+        43.231592,
+        18.198441,
+        44.225966
+      ],
+      "cloud_pct": 9.688142,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": [
+        {
+          "point": 0,
+          "scl": 8
+        },
+        {
+          "point": 2,
+          "scl": 0
+        }
+      ],
+      "scl_href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/33/T/YJ/2026/10/S2C_T33TYJ_20261028T095122_L2A/SCL.tif"
+    },
+    {
+      "id": "S2C_T33TYJ_20261107T095733_L2A",
+      "bbox": [
+        17.462784,
+        43.231177,
+        18.214187,
+        44.225966
+      ],
+      "cloud_pct": 63.41669,
+      "selected_latest": true,
+      "selected_previous": false,
+      "samples": [
+        {
+          "point": 0,
+          "scl": 9
+        },
+        {
+          "point": 2,
+          "scl": 0
+        }
+      ],
+      "scl_href": "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/33/T/YJ/2026/11/S2C_T33TYJ_20261107T095733_L2A/SCL.tif"
+    },
+    {
+      "id": "S2C_T33TYK_20261028T095122_L2A",
+      "bbox": [
+        17.4999,
+        44.122931,
+        18.561953,
+        45.125516
+      ],
+      "cloud_pct": 0.160842,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TYL_20261028T095122_L2A",
+      "bbox": [
+        17.53876,
+        45.012223,
+        18.93229,
+        46.024356
+      ],
+      "cloud_pct": 0.004035,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T33TYL_20261107T095733_L2A",
+      "bbox": [
+        17.53876,
+        45.011713,
+        18.94852,
+        46.024356
+      ],
+      "cloud_pct": 27.636704,
+      "selected_latest": true,
+      "selected_previous": false,
+      "samples": []
+    },
+    {
+      "id": "S2C_T34TCN_20261104T094712_L2A",
+      "bbox": [
+        18.533231,
+        42.338371,
+        19.904678,
+        43.347431
+      ],
+      "cloud_pct": 49.133804,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T34TCQ_20261028T095122_L2A",
+      "bbox": [
+        18.456874,
+        44.870547,
+        18.574416,
+        45.128063
+      ],
+      "cloud_pct": 0.09527,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T34TCQ_20261107T095733_L2A",
+      "bbox": [
+        18.456874,
+        44.834407,
+        18.590425,
+        45.128402
+      ],
+      "cloud_pct": 0.187184,
+      "selected_latest": true,
+      "selected_previous": false,
+      "samples": []
+    },
+    {
+      "id": "S2C_T34TCR_20261028T095122_L2A",
+      "bbox": [
+        18.415948,
+        45.037932,
+        18.953719,
+        46.035244
+      ],
+      "cloud_pct": 0.000517,
+      "selected_latest": true,
+      "selected_previous": true,
+      "samples": []
+    },
+    {
+      "id": "S2C_T34TCR_20261107T095733_L2A",
+      "bbox": [
+        18.415948,
+        45.037932,
+        18.969991,
+        46.035534
+      ],
+      "cloud_pct": 14.853175,
+      "selected_latest": true,
+      "selected_previous": false,
+      "samples": []
+    }
+  ]
+}

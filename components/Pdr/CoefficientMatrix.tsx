@@ -1,3 +1,5 @@
+import { formatUiDateTime } from '../../lib/i18n/uiText';
+import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Loader2, Plus, Save } from 'lucide-react';
 import { Language } from '../../types';
@@ -69,7 +71,7 @@ export function CoefficientMatrix({ language, isDarkMode, canEdit }: { language:
         <div className={`space-y-5 rounded-xl border p-4 ${panel}`}>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-xs font-bold text-slate-500">{t.title}<input disabled={!editable} value={name} onChange={event => setName(event.target.value)} className="pdr-input mt-1" /></label>
-            <div className="text-xs text-slate-500">{selected.status === 'approved' ? <span className="font-bold text-emerald-600"><CheckCircle2 size={14} className="mr-1 inline" />{selected.approved_by_name} · {selected.approved_at && new Date(selected.approved_at).toLocaleString()}</span> : <span className="font-bold uppercase">{selected.status}</span>}<div className="mt-1">{t.formula}: {catalogue.formula}</div></div>
+            <div className="text-xs text-slate-500">{selected.status === 'approved' ? <span className="font-bold text-emerald-600"><CheckCircle2 size={14} className="mr-1 inline" />{selected.approved_by_name} · {selected.approved_at && formatUiDateTime(new Date(selected.approved_at))}</span> : <span className="font-bold uppercase">{selected.status}</span>}<div className="mt-1">{t.formula}: {catalogue.formula}</div></div>
           </div>
 
           <Section title={`${t.landCoverGroups} (${selected.currency} ${t.perHa})`}>
@@ -121,9 +123,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function RateInput({ label, hint, value, placeholder, disabled, onChange }: { label: string; hint?: string; value: number | null | undefined; placeholder?: string; disabled: boolean; onChange: (value: string) => void }) {
+  const tr = useTr();
   return (
     <label className="block rounded-lg bg-slate-500/5 px-3 py-2 text-xs">
-      <span className="block font-semibold">{label}</span>
+      <span className="block font-semibold">{tr(label)}</span>
       {hint && <span className="block text-[10px] text-slate-500">{hint}</span>}
       <input type="number" min={0} step="any" disabled={disabled} value={value ?? ''} placeholder={placeholder} onChange={event => onChange(event.target.value)} className="pdr-input mt-1 text-right tabular-nums" />
     </label>

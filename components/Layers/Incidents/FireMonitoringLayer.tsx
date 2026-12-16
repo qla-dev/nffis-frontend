@@ -1,10 +1,11 @@
+import { formatUiDateTime } from '../../../lib/i18n/uiText';
 import { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { fetchActiveFires, FIRE_REFRESH_MS, type FireEventProperties } from '../../../services/fireMonitoringService';
 
 const esc = (value: unknown) => String(value ?? '—').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character]!));
-const date = (value: string) => new Date(value).toLocaleString();
+const date = (value: string) => formatUiDateTime(new Date(value));
 
 function color(event: FireEventProperties): string {
   if (!event.is_active) return '#64748b';

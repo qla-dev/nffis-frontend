@@ -13,7 +13,7 @@ describe('tr', () => {
     expect(tr('Active events')).toBe('Aktivni događaji');
     expect(tr('Not in the dictionary')).toBe('Not in the dictionary');
     setUiLanguage(Language.JA);
-    expect(tr('Active events')).toBe('Active events');
+    expect(tr('Active events')).toBe('活動中の事象');
   });
 
   it('renders fire-monitoring panels in Bosnian when the UI language is BS', () => {

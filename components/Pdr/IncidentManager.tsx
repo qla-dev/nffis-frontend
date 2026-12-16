@@ -1,7 +1,10 @@
+import { formatUiDateTime } from '../../lib/i18n/uiText';
+import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useEffect, useState } from 'react';
-import { Download, Loader2, Save } from 'lucide-react';
+import { Loader2, Save } from 'lucide-react';
 import { Language } from '../../types';
 import { incidentReportPdfUrl, listIncidentReports, updateIncidentReport, type IncidentReportRecord } from '../../services/incidentReportService';
+import { AuthenticatedExport } from './AuthenticatedExport';
 import { INCIDENT_STATUSES, type IncidentStatus } from '../../services/reportStatisticsService';
 import { formatNumber, pdrText } from '../../lib/pdr/i18n';
 import { ErrorBox, errorText } from './PdrReportPage';
@@ -22,6 +25,7 @@ function toDraft(report: IncidentReportRecord): Draft {
 
 /** Incident attribute management (FC_PDR13, acceptance PDR9). */
 export function IncidentManager({ language, isDarkMode, canUpdate }: { language: Language; isDarkMode: boolean; canUpdate: boolean }) {
+  const tr = useTr();
   const t = pdrText(language);
   const [reports, setReports] = useState<IncidentReportRecord[] | null>(null);
   const [selected, setSelected] = useState<IncidentReportRecord | null>(null);
@@ -61,8 +65,8 @@ export function IncidentManager({ language, isDarkMode, canUpdate }: { language:
 
   if (!reports) return error ? <ErrorBox message={error} /> : <Loader2 className="animate-spin text-slate-400" />;
   const field = (name: keyof Draft, label: string, type: 'text' | 'number' | 'textarea' = 'text', wide = false) => (
-    <label key={name} className={`block text-xs font-bold text-slate-500 ${wide ? 'sm:col-span-2' : ''}`}>
-      <span className="mb-1 block">{label}</span>
+    <label key={name} className={`block text-xs font-bold text-slate-500 ${wide ? "sm:col-span-2" : ''}`}>
+      <span className="mb-1 block">{tr(label)}</span>
       {type === 'textarea'
         ? <textarea name={name} rows={2} disabled={!canUpdate} value={draft?.[name] ?? ''} onChange={event => setDraft(current => current && ({ ...current, [name]: event.target.value }))} className="pdr-input" />
         : <input name={name} type={type} min={type === 'number' ? 0 : undefined} step="any" disabled={!canUpdate} value={draft?.[name] ?? ''} onChange={event => setDraft(current => current && ({ ...current, [name]: event.target.value }))} className="pdr-input" />}
@@ -75,10 +79,10 @@ export function IncidentManager({ language, isDarkMode, canUpdate }: { language:
         {reports.length === 0 && <div className="p-6 text-sm text-slate-500">{t.incidentsEmpty}</div>}
         {reports.map(report => (
           <button key={report.id} type="button" onClick={() => { setSelected(report); setDraft(toDraft(report)); setSaved(false); }}
-            className={`block w-full border-b border-slate-500/15 px-4 py-3 text-left text-sm ${selected?.id === report.id ? 'bg-blue-500/10' : 'hover:bg-slate-500/5'}`}>
+            className={`block w-full border-b border-slate-500/15 px-4 py-3 text-left text-sm ${selected?.id === report.id ? 'bg-blue-500/10' : "hover:bg-slate-500/5"}`}>
             <div className="flex justify-between gap-2"><strong>#{report.id} · {report.locality || report.region || report.incident_type}</strong><span className="text-xs text-slate-500">{t.incidentStatus[report.status] || report.status}</span></div>
             <div className="truncate text-xs text-slate-500">{report.description}</div>
-            <div className="text-[11px] text-slate-400">{new Date(report.reported_at || report.created_at).toLocaleString()}{report.affected_area_ha ? ` · ${formatNumber(report.affected_area_ha, 1, language)} ha` : ''}</div>
+            <div className="text-[11px] text-slate-400">{formatUiDateTime(new Date(report.reported_at || report.created_at))}{report.affected_area_ha ? tr(" · {0} ha", [formatNumber(report.affected_area_ha, 1, language)]) : ''}</div>
           </button>
         ))}
         {lastPage > 1 && <div className="flex items-center justify-between gap-2 p-3 text-xs">
@@ -92,7 +96,7 @@ export function IncidentManager({ language, isDarkMode, canUpdate }: { language:
         <section className={`space-y-4 rounded-xl border p-4 ${panel}`}>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div><h3 className="text-lg font-black">#{selected.id} · {selected.incident_type}</h3><div className="text-xs text-slate-500">{selected.user?.name} · {selected.latitude}, {selected.longitude}</div></div>
-            <a href={incidentReportPdfUrl(selected.id)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-slate-500/15 px-3 py-1.5 text-xs font-bold"><Download size={13} />PDF</a>
+            <AuthenticatedExport url={incidentReportPdfUrl(selected.id)} filename={`incident-${selected.id}.pdf`} format="pdf" language={language} className="inline-flex items-center gap-1 rounded-lg bg-slate-500/15 px-3 py-1.5 text-xs font-bold">PDF</AuthenticatedExport>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-xs font-bold text-slate-500"><span className="mb-1 block">{t.statusLabel}</span>

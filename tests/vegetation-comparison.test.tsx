@@ -1,0 +1,40 @@
+import React from 'react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { VegetationComparison } from '../components/Pdr/VegetationComparison';
+import { Language } from '../types';
+import { historyText } from '../lib/pdr/historyText';
+import * as service from '../services/timeSeriesService';
+vi.mock('react-leaflet',()=>({ MapContainer:({children}:React.PropsWithChildren)=><div>{children}</div>,TileLayer:()=>null }));
+vi.mock('../components/Map/layers/Rasters/CogRasterLayer',()=>({CogRasterLayer:({url,onError}:{url:string;onError:(e:string)=>void})=><div data-testid="paired-raster" data-url={url}><button onClick={()=>onError('missing')}>raster failure</button></div>}));
+const layer:service.TimeSeriesLayer={key:'vegetation-dryness',label:{en:'VDM',bs:'VDM'},type:'raster',group:'vegetation',scale:'dryness',min:0,max:.3,dates:[{date:'2026-09-30'},{date:'2026-11-09'}]};
+const available:service.VegetationComparisonResult={from:'2026-09-30',to:'2026-11-09',calibration_id:'fixed',validation_status:'provisional',max_age_days:10,paired_pixels:1234,status:'available',mean_from:.05,mean_to:.06,mean_delta:.01,rasters:{from:'/paired/from',to:'/paired/to'}};
+const style = {scale:'dryness' as const,min:0,max:.3};
+describe('VDM date comparison',()=>{
+  it.each([Language.BS,Language.EN,Language.JA])('switches full archive rasters and explains the reference in %s',async language=>{
+    const spy=vi.spyOn(service,'fetchVegetationComparison').mockResolvedValue({data:available});
+    const text=historyText(language).comparison;
+    const {rerender}=render(<VegetationComparison layer={layer} style={style} language={language}/>);
+    expect(spy).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button',{name:text.open}));
+    expect(await screen.findByTestId('paired-raster')).toHaveAttribute('data-url','/api/time-series/vegetation-dryness/2026-11-09/raster');
+    expect(screen.getByText(text.help)).toBeVisible();expect(screen.getByText(text.provisional)).toBeVisible();
+    await userEvent.click(screen.getByRole('button',{name:text.first}));
+    expect(screen.getByTestId('paired-raster')).toHaveAttribute('data-url','/api/time-series/vegetation-dryness/2026-09-30/raster');
+    rerender(<VegetationComparison layer={layer} style={style} language={Language.JA}/>);
+    expect(screen.getByText(historyText(Language.JA).comparison.help)).toBeVisible();
+  });
+  it.each([Language.BS,Language.EN,Language.JA])('handles unknown dating and mismatch in %s',async language=>{
+    const spy=vi.spyOn(service,'fetchVegetationComparison').mockResolvedValue({data:{...available,status:'unavailable',reason:'unknown_observation_dates',rasters:undefined}});
+    const text=historyText(language).comparison;
+    render(<VegetationComparison layer={layer} style={style} language={language}/>);
+    await userEvent.click(screen.getByRole('button',{name:text.open}));
+    expect(await screen.findByText(text.unknown)).toBeVisible();expect(screen.queryByTestId('paired-raster')).toBeNull();
+    spy.mockRejectedValue({status:409});
+    fireEvent.change(screen.getByLabelText(text.from),{target:{value:'2026-11-09'}});
+    expect(screen.getByText(text.same)).toBeVisible();
+    fireEvent.change(screen.getByLabelText(text.from),{target:{value:'2026-09-30'}});
+    await waitFor(()=>expect(screen.getByRole('alert')).toHaveTextContent(text.mismatch));
+  });
+});

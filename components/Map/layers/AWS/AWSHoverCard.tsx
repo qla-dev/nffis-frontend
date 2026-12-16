@@ -1,3 +1,5 @@
+import { formatUiDateTime } from '../../../../lib/i18n/uiText';
+import {tr, useTr } from '../../../../lib/i18n/uiText';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Clock3, Edit3, Loader2, RotateCcw, X } from 'lucide-react';
 import { AnyStation } from '../../../../AWSFBiHData';
@@ -42,6 +44,7 @@ function getStationValues(station: AnyStation | RsStation): AwsStationValues {
 }
 
 export const AWSHoverCard: React.FC<AWSHoverCardProps> = ({ station, source, canAdjust, adjustment, onAdjusted, useCyrillicStationNames = false }) => {
+  const tr = useTr();
   const stationKey = getStationName(station);
   const displayName = useCyrillicStationNames ? toCyrillicScript(stationKey) : stationKey;
   const typeLabel = station.type === 'precipitation' ? 'Precipitation' : station.type === 'agro' ? 'Agro' : station.type === 'air_quality' ? 'Air Quality' : 'Meteo';
@@ -87,9 +90,9 @@ export const AWSHoverCard: React.FC<AWSHoverCardProps> = ({ station, source, can
   if (station.type === 'unclassified') {
     return <div className="min-w-[260px] max-w-[340px] rounded-xl border border-amber-500 bg-slate-950/95 p-4 font-sans text-white shadow-2xl">
       <h3 className="text-sm font-black">{displayName}</h3>
-      <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-amber-400">Unclassified AWS sensor readings</p>
-      <p className="mt-3 text-xs text-slate-400">Observed {station.observedAtLocal.replace('T', ' ')} (local time; time zone unspecified)</p>
-      {station.uploadedByName && <p className="mt-1 text-xs text-slate-400">Uploaded by {station.uploadedByName}</p>}
+      <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-amber-400">{tr("Unclassified AWS sensor readings")}</p>
+      <p className="mt-3 text-xs text-slate-400">{tr("Observed ")}{station.observedAtLocal.replace('T', ' ')}{tr(" (local time; time zone unspecified)")}</p>
+      {station.uploadedByName && <p className="mt-1 text-xs text-slate-400">{tr("Uploaded by ")}{station.uploadedByName}</p>}
       <div className="mt-3 grid grid-cols-2 gap-2">
         {Object.entries(station.sensorValues).map(([sensor, value]) => <div key={sensor} className="rounded-lg border border-slate-700 bg-slate-900 p-2">
           <div className="break-all text-[10px] text-slate-400">{sensor}</div>
@@ -102,30 +105,30 @@ export const AWSHoverCard: React.FC<AWSHoverCardProps> = ({ station, source, can
   return (
     <div onClick={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()} onWheel={event => event.stopPropagation()} className="min-w-[260px] max-w-[340px] rounded-xl border border-slate-700 bg-slate-950/95 p-4 font-sans shadow-2xl backdrop-blur-xl" style={{ borderTopColor: accentColor, borderTopWidth: 2 }}>
       <div className="mb-1 flex items-start justify-between gap-3">
-        <div><h3 className="max-w-[210px] truncate text-sm font-black leading-tight text-white">{displayName}</h3><div className="mt-1 text-[9px] font-bold uppercase tracking-widest" style={{ color: accentColor }}>{typeLabel} Station • FHMZ/RHMZ</div></div>
-        {adjustment && <span title={`Adjusted ${new Date(adjustment.adjusted_at).toLocaleString()}`} className="rounded bg-amber-500/15 px-1.5 py-1 text-[8px] font-black uppercase text-amber-400">Adjusted</span>}
+        <div><h3 className="max-w-[210px] truncate text-sm font-black leading-tight text-white">{displayName}</h3><div className="mt-1 text-[9px] font-bold uppercase tracking-widest" style={{ color: accentColor }}>{typeLabel}{tr(" Station • FHMZ/RHMZ")}</div></div>
+        {adjustment && <span title={tr("Adjusted {0}", [formatUiDateTime(new Date(adjustment.adjusted_at))])} className="rounded bg-amber-500/15 px-1.5 py-1 text-[8px] font-black uppercase text-amber-400">{tr("Adjusted")}</span>}
       </div>
       <div className="my-3 border-t border-slate-800" />
 
       {mode === 'history' ? (
         <div>
-          <div className="mb-3 flex items-center justify-between"><span className="flex items-center gap-1.5 text-xs font-bold text-white"><Clock3 size={14} /> History</span><button type="button" onClick={() => setMode('view')} className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"><X size={14} /></button></div>
-          {isLoadingHistory ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-blue-400" size={20} /></div> : history.length === 0 ? <p className="py-6 text-center text-xs text-slate-500">No adjustments recorded yet.</p> : (
-            <div className="max-h-56 space-y-2 overflow-y-auto pr-1">{history.map((entry) => <div key={entry.id} className="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5"><div className="mb-1 flex justify-between gap-2 text-[9px] text-slate-500"><span>{entry.changed_by?.name ?? 'System'} · {entry.origin}</span><span>{new Date(entry.recorded_at).toLocaleString()}</span></div><div className="flex flex-wrap gap-1">{entry.changed_fields.map((field) => <span key={field} className="rounded bg-blue-500/10 px-1.5 py-0.5 text-[9px] font-bold text-blue-300">{FIELD_META.find((item) => item.key === field)?.label ?? field}: {String(entry.previous_values?.[field] ?? '—')} → {String(entry.values[field] ?? '—')}</span>)}</div></div>)}</div>
+          <div className="mb-3 flex items-center justify-between"><span className="flex items-center gap-1.5 text-xs font-bold text-white"><Clock3 size={14} />{tr(" History")}</span><button type="button" onClick={() => setMode('view')} className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"><X size={14} /></button></div>
+          {isLoadingHistory ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-blue-400" size={20} /></div> : history.length === 0 ? <p className="py-6 text-center text-xs text-slate-500">{tr("No adjustments recorded yet.")}</p> : (
+            <div className="max-h-56 space-y-2 overflow-y-auto pr-1">{history.map((entry) => <div key={entry.id} className="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5"><div className="mb-1 flex justify-between gap-2 text-[9px] text-slate-500"><span>{entry.changed_by?.name ?? tr("System")} · {entry.origin}</span><span>{formatUiDateTime(new Date(entry.recorded_at))}</span></div><div className="flex flex-wrap gap-1">{entry.changed_fields.map((field) => <span key={field} className="rounded bg-blue-500/10 px-1.5 py-0.5 text-[9px] font-bold text-blue-300">{FIELD_META.find((item) => item.key === field)?.label ?? field}: {String(entry.previous_values?.[field] ?? '—')} → {String(entry.values[field] ?? '—')}</span>)}</div></div>)}</div>
           )}
-          {error && <p role="alert" className="mt-2 text-[10px] text-red-400">{error}</p>}
+          {error && <p role="alert" className="mt-2 text-[10px] text-red-400">{tr(error)}</p>}
         </div>
       ) : mode === 'edit' ? (
         <div>
-          <div className="grid grid-cols-2 gap-2">{visibleFields.map((field) => <label key={field.key}><span className="mb-1 block text-[9px] font-bold uppercase text-slate-500">{field.label}</span><div className="flex items-center rounded-lg border border-slate-700 bg-slate-900 focus-within:border-blue-500"><input type={field.key === 'windDir' && typeof visibleValues.windDir === 'string' ? 'text' : 'number'} step={field.step ?? '1'} value={draft[field.key] ?? ''} onChange={(event) => setDraft((current) => ({ ...current, [field.key]: event.target.value }))} className="min-w-0 flex-1 bg-transparent px-2 py-2 font-mono text-xs text-white outline-none" />{field.unit && <span className="pr-2 text-[9px] text-slate-500">{field.unit}</span>}</div></label>)}</div>
-          {error && <p role="alert" className="mt-2 text-[10px] text-red-400">{error}</p>}
-          <div className="mt-3 flex gap-2"><button type="button" onClick={() => setMode('view')} disabled={isSaving} className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-700 py-2 text-[10px] font-bold text-slate-300 hover:bg-slate-800"><RotateCcw size={12} /> Cancel</button><button type="button" onClick={save} disabled={isSaving} className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-blue-600 py-2 text-[10px] font-bold text-white hover:bg-blue-500 disabled:opacity-50">{isSaving ? <Loader2 className="animate-spin" size={12} /> : <Check size={12} />} Save</button></div>
+          <div className="grid grid-cols-2 gap-2">{visibleFields.map((field) => <label key={field.key}><span className="mb-1 block text-[9px] font-bold uppercase text-slate-500">{field.label}</span><div className="flex items-center rounded-lg border border-slate-700 bg-slate-900 focus-within:border-blue-500"><input type={field.key === 'windDir' && typeof visibleValues.windDir === 'string' ? "text" : "number"} step={field.step ?? '1'} value={draft[field.key] ?? ''} onChange={(event) => setDraft((current) => ({ ...current, [field.key]: event.target.value }))} className="min-w-0 flex-1 bg-transparent px-2 py-2 font-mono text-xs text-white outline-none" />{field.unit && <span className="pr-2 text-[9px] text-slate-500">{field.unit}</span>}</div></label>)}</div>
+          {error && <p role="alert" className="mt-2 text-[10px] text-red-400">{tr(error)}</p>}
+          <div className="mt-3 flex gap-2"><button type="button" onClick={() => setMode('view')} disabled={isSaving} className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-700 py-2 text-[10px] font-bold text-slate-300 hover:bg-slate-800"><RotateCcw size={12} />{tr(" Cancel")}</button><button type="button" onClick={save} disabled={isSaving} className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-blue-600 py-2 text-[10px] font-bold text-white hover:bg-blue-500 disabled:opacity-50">{isSaving ? <Loader2 className="animate-spin" size={12} /> : <Check size={12} />}{tr(" Save")}</button></div>
         </div>
       ) : (
         <div>
           <div className="grid grid-cols-2 gap-2">{visibleFields.map((field) => <div key={field.key} className="flex flex-col rounded-lg border border-slate-800 bg-slate-900/60 p-2"><span className="mb-1 text-[9px] font-bold uppercase text-slate-500">{field.label}</span><span className={`font-mono text-sm font-bold ${field.color}`}>{String(visibleValues[field.key])} {field.unit}</span></div>)}</div>
-          {error && <p role="alert" className="mt-2 text-[10px] text-red-400">{error}</p>}
-          <div className="mt-3 flex gap-2"><button type="button" onClick={openHistory} className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-700 py-2 text-[10px] font-bold text-slate-300 hover:bg-slate-800"><Clock3 size={12} /> History</button>{canAdjust && <button type="button" onClick={beginEdit} className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-blue-600 py-2 text-[10px] font-bold text-white hover:bg-blue-500"><Edit3 size={12} /> Adjust</button>}</div>
+          {error && <p role="alert" className="mt-2 text-[10px] text-red-400">{tr(error)}</p>}
+          <div className="mt-3 flex gap-2"><button type="button" onClick={openHistory} className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-700 py-2 text-[10px] font-bold text-slate-300 hover:bg-slate-800"><Clock3 size={12} />{tr(" History")}</button>{canAdjust && <button type="button" onClick={beginEdit} className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-blue-600 py-2 text-[10px] font-bold text-white hover:bg-blue-500"><Edit3 size={12} />{tr(" Adjust")}</button>}</div>
         </div>
       )}
     </div>

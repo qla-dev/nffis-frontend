@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useEffect, useMemo } from 'react';
 import L from 'leaflet';
 import { CircleMarker, GeoJSON, MapContainer, Polygon, Polyline, TileLayer, useMap, useMapEvents } from 'react-leaflet';
@@ -16,11 +17,12 @@ interface PerimeterMapProps {
 
 /** Small application map: shows a burnt perimeter and supports click-to-draw (FC_PDR01 step 2, FC_PDR03). */
 export function PerimeterMap({ geometry, drawing, onAddVertex, height = 380, label }: PerimeterMapProps) {
+  const tr = useTr();
   const feature = useMemo(() => geometry ? ({ type: 'Feature', properties: {}, geometry }) as GeoJSON.Feature : null, [geometry]);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-500/30" style={{ height }} aria-label={label} data-testid="pdr-map">
-      <MapContainer bounds={BIH_BOUNDS} className="h-full w-full" scrollWheelZoom style={{ cursor: onAddVertex ? 'crosshair' : undefined }}>
+    <div className="overflow-hidden rounded-xl border border-slate-500/30" style={{ height }} aria-label={tr(label)} data-testid="pdr-map">
+      <MapContainer bounds={BIH_BOUNDS} className="h-full w-full" scrollWheelZoom style={{ cursor: onAddVertex ? "crosshair" : undefined }}>
         <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" maxZoom={19} />
         {feature && <GeoJSON key={JSON.stringify(geometry).length + ':' + JSON.stringify(geometry).slice(0, 64)} data={feature} style={{ color: '#dc2626', weight: 2, fillColor: '#f97316', fillOpacity: 0.35 }} />}
         {drawing && drawing.length > 0 && (

@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../../lib/i18n/uiText';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Loader2, ShieldCheck } from 'lucide-react';
 import {
@@ -23,6 +24,7 @@ function withRole(map: DatasetRoleMap, roleId: number, value: boolean): DatasetR
 }
 
 export const RoleAccessTab: React.FC<RoleAccessTabProps> = ({ layer }) => {
+  const tr = useTr();
   const [roles, setRoles] = useState<DatasetAccessRole[]>([]);
   const [accessibility, setAccessibility] = useState<DatasetRoleMap>({});
   const [visibility, setVisibility] = useState<DatasetRoleMap>({});
@@ -92,9 +94,7 @@ export const RoleAccessTab: React.FC<RoleAccessTabProps> = ({ layer }) => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center gap-2 rounded-md border border-slate-800 bg-slate-950/60 px-3 py-8 text-xs font-bold text-slate-400">
-        <Loader2 size={16} className="animate-spin text-blue-400" />
-        Loading role access...
-      </div>
+        <Loader2 size={16} className="animate-spin text-blue-400" />{tr("Loading role access... ")}</div>
     );
   }
 
@@ -109,12 +109,9 @@ export const RoleAccessTab: React.FC<RoleAccessTabProps> = ({ layer }) => {
   return (
     <div className="space-y-4">
       <section className="rounded-md border border-slate-800 bg-slate-950/60 p-3">
-        <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-blue-300">Role access</h3>
+        <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-blue-300">{tr("Role access")}</h3>
         <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-          <span className="font-bold text-slate-300">Access</span> decides whether a role may see this
-          layer at all. <span className="font-bold text-slate-300">Default on</span> only decides whether
-          it starts switched on — the user can still toggle it.
-        </p>
+          <span className="font-bold text-slate-300">{tr("Access")}</span>{tr(" decides whether a role may see this layer at all. ")}<span className="font-bold text-slate-300">{tr("Default on")}</span>{tr(" only decides whether it starts switched on — the user can still toggle it. ")}</p>
       </section>
 
       <div className="grid grid-cols-2 gap-2">
@@ -123,29 +120,25 @@ export const RoleAccessTab: React.FC<RoleAccessTabProps> = ({ layer }) => {
           disabled={isSaving || editableRoles.length === 0}
           onClick={() => setAllAccessibility(true)}
           className="h-9 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-[10px] font-black uppercase tracking-[0.12em] text-emerald-200 transition-colors hover:bg-emerald-500/20 disabled:opacity-40"
-        >
-          Allow all
-        </button>
+        >{tr("Allow all ")}</button>
         <button
           type="button"
           disabled={isSaving || editableRoles.length === 0}
           onClick={() => setAllAccessibility(false)}
           className="h-9 rounded-md border border-red-500/40 bg-red-500/10 text-[10px] font-black uppercase tracking-[0.12em] text-red-200 transition-colors hover:bg-red-500/20 disabled:opacity-40"
-        >
-          Deny all
-        </button>
+        >{tr("Deny all ")}</button>
       </div>
 
       <section className="overflow-hidden rounded-md border border-slate-800">
         <div className="grid grid-cols-[1fr_64px_72px] items-center gap-2 border-b border-slate-800 bg-slate-950/80 px-3 py-2 text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">
-          <span>Role</span>
-          <span className="text-center">Access</span>
-          <span className="text-center">Default on</span>
+          <span>{tr("Role")}</span>
+          <span className="text-center">{tr("Access")}</span>
+          <span className="text-center">{tr("Default on")}</span>
         </div>
 
         <div className="divide-y divide-slate-800/70">
           {roles.length === 0 && (
-            <div className="px-3 py-4 text-xs font-bold text-slate-600">No roles available.</div>
+            <div className="px-3 py-4 text-xs font-bold text-slate-600">{tr("No roles available.")}</div>
           )}
 
           {roles.map((role) => {
@@ -163,8 +156,7 @@ export const RoleAccessTab: React.FC<RoleAccessTabProps> = ({ layer }) => {
                     {superAdmin && <ShieldCheck size={12} className="shrink-0 text-blue-400" />}
                     <span className="truncate text-xs font-bold text-slate-200">{role.name}</span>
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-600">
-                    Level {role.level}
+                  <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-600">{tr("Level ")}{role.level}
                   </span>
                 </div>
 
@@ -172,7 +164,7 @@ export const RoleAccessTab: React.FC<RoleAccessTabProps> = ({ layer }) => {
                   <RoleCheckbox
                     checked={hasAccess}
                     disabled={superAdmin || isSaving}
-                    title={superAdmin ? 'Super Admin always has access' : 'Allow this role to see the layer'}
+                    title={superAdmin ? tr("Super Admin always has access") : tr("Allow this role to see the layer")}
                     onChange={(value) => {
                       setAccessibility((map) => withRole(map, role.id, value));
                       // A role that cannot see the layer must not have it on by default.
@@ -186,7 +178,7 @@ export const RoleAccessTab: React.FC<RoleAccessTabProps> = ({ layer }) => {
                   <RoleCheckbox
                     checked={startsOn}
                     disabled={!hasAccess || isSaving}
-                    title={hasAccess ? 'Start switched on for this role' : 'Grant access first'}
+                    title={hasAccess ? tr("Start switched on for this role") : tr("Grant access first")}
                     onChange={(value) => {
                       setVisibility((map) => withRole(map, role.id, value));
                       setMessage(null);
@@ -205,16 +197,14 @@ export const RoleAccessTab: React.FC<RoleAccessTabProps> = ({ layer }) => {
         onClick={handleSave}
         className="h-10 w-full rounded-md bg-blue-600 text-xs font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-blue-500 disabled:opacity-50"
       >
-        {isSaving ? 'Saving...' : 'Save role access'}
+        {isSaving ? tr("Saving...") : tr("Save role access")}
       </button>
 
       {message && (
         <div
-          className={`rounded-md border p-2 text-center text-xs font-bold ${
-            message.kind === 'success'
+          className={`rounded-md border p-2 text-center text-xs font-bold ${message.kind === 'success'
               ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
-              : 'border-red-500/30 bg-red-500/10 text-red-200'
-          }`}
+              : 'border-red-500/30 bg-red-500/10 text-red-200'}`}
         >
           {message.text}
         </div>
@@ -242,9 +232,7 @@ function RoleCheckbox({
       disabled={disabled}
       title={title}
       onClick={() => onChange(!checked)}
-      className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${
-        checked ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-950'
-      } ${disabled ? 'cursor-not-allowed opacity-40' : 'hover:border-blue-400'}`}
+      className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${checked ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-950'} ${disabled ? "cursor-not-allowed opacity-40" : "hover:border-blue-400"}`}
     >
       {checked && <Check size={12} />}
     </button>

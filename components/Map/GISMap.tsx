@@ -1,3 +1,5 @@
+import { formatUiDate } from '../../lib/i18n/uiText';
+import {tr, useTr } from '../../lib/i18n/uiText';
 
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { MapContainer, Marker, LayerGroup, GeoJSON, Tooltip, useMap, useMapEvents } from 'react-leaflet';
@@ -328,6 +330,7 @@ export const GISMap: React.FC<GISMapProps> = ({
   onDatasetEditorFeaturesLoaded,
   onDatasetEditorLoadError,
 }) => {
+  const tr = useTr();
   const [map, setMap] = useState<L.Map | null>(null);
   // Panes are created here, not in an effect: see ensureMapPanes.
   const handleMapRef = useCallback((instance: L.Map | null) => {
@@ -434,8 +437,8 @@ export const GISMap: React.FC<GISMapProps> = ({
   }, [activeDatasetLayerIds, datasetLayers, map]);
 
   // Helpers
-  const fmtTime = (isoString: string) => new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const fmtDay = (isoString: string) => new Date(isoString).toLocaleDateString([], { weekday: 'short', day: 'numeric' });
+  const fmtTime = (isoString: string) => new Date(isoString).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' });
+  const fmtDay = (isoString: string) => formatUiDate(new Date(isoString), language, { weekday: 'short', day: 'numeric' });
 
   // Get current hour index
   const getCurrentHourIndex = (weather: FireIndexWeatherData) => {
@@ -638,7 +641,7 @@ export const GISMap: React.FC<GISMapProps> = ({
   // daily availability decides which dates it offers.
   const dailyIndexType = useMemo(() => activeLayers.has(MapLayer.FWI_BOSNIAN) ? null : timelineIndexType(activeLayers), [activeLayers]);
   const dailyIndexName = dailyIndexType && dailyIndexType !== 'FWI'
-    ? SUPPLEMENTARY_INDICES[dailyIndexType].label[language === Language.BS ? 'bs' : 'en']
+    ? tr(SUPPLEMENTARY_INDICES[dailyIndexType].label.en)
     : 'FWI';
   useEffect(() => {
     if (!dailyIndexType) {
@@ -745,7 +748,7 @@ export const GISMap: React.FC<GISMapProps> = ({
       const index = SUPPLEMENTARY_INDICES[dailyIndexType];
       const gradient = indexCssGradient(dailyIndexType);
       return {
-        title: `${index.label[language === Language.BS ? 'bs' : 'en']} · ${index.method}`,
+        title: `${tr(index.label.en)} · ${index.method}`,
         min: index.displayMin,
         max: index.displayMax,
         gradient,
@@ -1436,7 +1439,7 @@ export const GISMap: React.FC<GISMapProps> = ({
                       <div className="hidden md:block w-px h-3 bg-slate-800"></div>
                       <span className="flex items-center gap-2 text-emerald-400">
                         <LandPlot size={14} className="opacity-70"/> 
-                        <span>{t.dashboard.area}: {selectedForest.area.toLocaleString()} ha</span>
+                        <span>{t.dashboard.area}: {selectedForest.area.toLocaleString(language)} ha</span>
                       </span>
                       <div className="hidden md:block w-px h-3 bg-slate-800"></div>
                       <span className="flex items-center gap-2 text-purple-400">
@@ -1466,7 +1469,7 @@ export const GISMap: React.FC<GISMapProps> = ({
                       onClick={() => setSelectedForest(null)}
                       className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:border-slate-500"
                     >
-                      {language === Language.BS ? 'Odaberi drugu lokaciju' : 'Choose another location'}
+                      {language === Language.BS ? tr("Odaberi drugu lokaciju") : tr("Choose another location")}
                     </button>
                   </div>
               ) : loadingWeather || !forestWeather ? (
@@ -1504,12 +1507,12 @@ export const GISMap: React.FC<GISMapProps> = ({
 
                                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                                         {[
-                                            { label: t.dashboard.wind, val: `${forestWeather.current.wind_speed_10m} km/h`, sub: `${forestWeather.current.wind_direction_10m}°`, icon: Wind, color: 'text-cyan-400' },
+                                            { label: t.dashboard.wind, val: tr("{0} km/h", [forestWeather.current.wind_speed_10m]), sub: `${forestWeather.current.wind_direction_10m}°`, icon: Wind, color: 'text-cyan-400' },
                                             { label: t.dashboard.humidity, val: `${forestWeather.current.relative_humidity_2m}%`, sub: 'Relative', icon: Droplets, color: 'text-blue-400' },
-                                            { label: t.dashboard.pressure, val: `${Math.round(forestWeather.current.pressure_msl)} hPa`, sub: 'MSL', icon: Gauge, color: 'text-emerald-400' },
+                                            { label: t.dashboard.pressure, val: tr("{0} hPa", [Math.round(forestWeather.current.pressure_msl)]), sub: 'MSL', icon: Gauge, color: 'text-emerald-400' },
                                             { label: t.dashboard.precipitation, val: `${forestWeather.current.precipitation} mm`, sub: 'Current', icon: Umbrella, color: 'text-blue-300' },
                                             { label: t.dashboard.uvIndex, val: `${forestWeather.hourly.uv_index[getCurrentHourIndex(forestWeather)]}`, sub: 'Scale', icon: SunDim, color: 'text-yellow-400' },
-                                            { label: t.dashboard.windGusts, val: `${forestWeather.current.wind_gusts_10m} km/h`, sub: 'Max', icon: Wind, color: 'text-orange-400' },
+                                            { label: t.dashboard.windGusts, val: tr("{0} km/h", [forestWeather.current.wind_gusts_10m]), sub: 'Max', icon: Wind, color: 'text-orange-400' },
                                         ].map((stat, i) => (
                                             <div key={i} className="bg-slate-950/50 border border-slate-800/50 rounded-xl p-3 backdrop-blur-sm">
                                                 <div className="flex items-center gap-2 mb-1">
@@ -1587,7 +1590,7 @@ export const GISMap: React.FC<GISMapProps> = ({
                                         // HOURLY FORECAST CARDS (SQUARE)
                                         (() => {
                                             const startIdx = getCurrentHourIndex(forestWeather);
-                                            if (startIdx === -1) return <div className="text-slate-500 text-xs p-4">No hourly data available</div>;
+                                            if (startIdx === -1) return <div className="text-slate-500 text-xs p-4">{tr("No hourly data available")}</div>;
                                             
                                             return forestWeather.hourly.time.slice(startIdx, startIdx + 24).map((timeStr, i) => {
                                                 const idx = startIdx + i;
@@ -1624,7 +1627,7 @@ export const GISMap: React.FC<GISMapProps> = ({
                                     // Show next 12 hours or fallback
                                     const hoursToShow = startIdx !== -1 ? forestWeather.hourly.precipitation_probability.slice(startIdx, startIdx + 12) : [];
                                     
-                                    if (hoursToShow.length === 0) return <div className="text-slate-500 text-xs w-full text-center self-center">No hourly data</div>;
+                                    if (hoursToShow.length === 0) return <div className="text-slate-500 text-xs w-full text-center self-center">{tr("No hourly data")}</div>;
 
                                     return hoursToShow.map((prob, i) => (
                                         <div 
@@ -1711,7 +1714,7 @@ export const GISMap: React.FC<GISMapProps> = ({
                                                 </div>
                                                 <div className="mt-2 text-[11px] text-slate-400 font-mono text-right flex justify-end items-center gap-1.5">
                                                     <span className="text-white font-black text-sm">{risk.fwiBosnian.toFixed(2)}</span>
-                                                    <span className="opacity-40">EFFIS scale</span>
+                                                    <span className="opacity-40">{tr("EFFIS scale")}</span>
                                                 </div>
 
                                                 <div className="mt-4 pt-4 border-t border-white/5 space-y-5">
@@ -1720,15 +1723,15 @@ export const GISMap: React.FC<GISMapProps> = ({
                                                         <div className="flex items-center gap-2 mb-3">
                                                             <div className="w-1 h-3 bg-blue-500 rounded-full"></div>
                                                             <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">
-                                                                {language === Language.BS ? 'INPUT PARAMETRI' : 'INPUT PARAMETERS'}
+                                                                {language === Language.BS ? tr("INPUT PARAMETERS") : tr("INPUT PARAMETERS")}
                                                             </span>
                                                         </div>
                                                         <div className="grid grid-cols-4 gap-2">
                                                             {[
                                                                 { i: Thermometer, l: 'Temp', c: 'text-orange-400' },
-                                                                { i: Droplets, l: language === Language.BS ? 'Vlaga' : 'Humi', c: 'text-blue-400' },
-                                                                { i: Wind, l: language === Language.BS ? 'Vjetar' : 'Wind', c: 'text-emerald-400' },
-                                                                { i: CloudRain, l: language === Language.BS ? 'Kiša' : 'Rain', c: 'text-indigo-400' }
+                                                                { i: Droplets, l: language === Language.BS ? tr("Humidity") : tr("Humi"), c: 'text-blue-400' },
+                                                                { i: Wind, l: language === Language.BS ? tr("Vjetar") : tr("Wind"), c: 'text-emerald-400' },
+                                                                { i: CloudRain, l: language === Language.BS ? tr("Kiša") : tr("Rain"), c: 'text-indigo-400' }
                                                             ].map((item, idx) => (
                                                                 <div key={idx} className="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-white/[0.03] border border-white/5 transition-all hover:bg-white/[0.08]">
                                                                     <item.i size={14} className={item.c} />
@@ -1743,14 +1746,14 @@ export const GISMap: React.FC<GISMapProps> = ({
                                                         <div className="flex items-center gap-2 mb-3">
                                                             <div className="w-1 h-3 bg-purple-500 rounded-full shadow-[0_0_8px_rgba(168,85,247,0.5)]"></div>
                                                             <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">
-                                                                {language === Language.BS ? 'STRUKTURA FORMULE' : 'FORMULA STRUCTURE'}
+                                                                {language === Language.BS ? tr("STRUKTURA FORMULE") : tr("FORMULA STRUCTURE")}
                                                             </span>
                                                         </div>
                                                         <div className="space-y-3">
                                                             {[
-                                                                { label: 'FFMC', name: language === Language.BS ? 'Površinska vlažnost' : 'Fine Fuel Moisture', p: 45, color: 'bg-blue-500', desc: language === Language.BS ? 'Odziv na promjene < 1h' : 'Responds in < 1h' },
-                                                                { label: 'DMC', name: language === Language.BS ? 'Srednji sloj' : 'Duff Moisture', p: 30, color: 'bg-emerald-500', desc: language === Language.BS ? 'Odziv 12-15 dana' : '12-15 day response' },
-                                                                { label: 'DC', name: language === Language.BS ? 'Duboka suša' : 'Drought Code', p: 25, color: 'bg-orange-500', desc: language === Language.BS ? 'Dugoročni deficit' : 'Long-term deficit' }
+                                                                { label: 'FFMC', name: language === Language.BS ? tr("Surface moisture") : tr("Fine Fuel Moisture"), p: 45, color: 'bg-blue-500', desc: language === Language.BS ? tr("Odziv na promjene < 1h") : tr("Responds in < 1h") },
+                                                                { label: 'DMC', name: language === Language.BS ? tr("Srednji sloj") : tr("Duff Moisture"), p: 30, color: 'bg-emerald-500', desc: language === Language.BS ? tr("Odziv 12-15 dana") : tr("12-15 day response") },
+                                                                { label: 'DC', name: language === Language.BS ? tr("Deep drought") : tr("Drought Code"), p: 25, color: 'bg-orange-500', desc: language === Language.BS ? tr("Dugoročni deficit") : tr("Long-term deficit") }
                                                             ].map((code, idx) => (
                                                                 <div key={idx} className="space-y-1.5 group">
                                                                     <div className="flex justify-between items-end">
@@ -1773,26 +1776,26 @@ export const GISMap: React.FC<GISMapProps> = ({
                                                         <div className="flex items-center gap-2 mb-3">
                                                             <div className="w-1 h-3 bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
                                                             <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">
-                                                                {language === Language.BS ? 'VEGETACIJSKI FAKTOR' : 'VEGETATION FACTOR'}
+                                                                {language === Language.BS ? tr("VEGETACIJSKI FAKTOR") : tr("VEGETATION FACTOR")}
                                                             </span>
                                                         </div>
                                                         <div className="grid grid-cols-2 gap-3">
                                                             <div className="p-2 rounded-xl bg-white/[0.02] border border-white/5">
                                                                 <div className="flex justify-between items-center mb-1">
-                                                                    <span className="text-[8px] font-black text-slate-500 uppercase">{language === Language.BS ? 'Četinari' : 'Coniferous'}</span>
+                                                                    <span className="text-[8px] font-black text-slate-500 uppercase">{language === Language.BS ? tr("Četinari") : tr("Coniferous")}</span>
                                                                     <span className="text-[8px] font-black text-red-500">+15%</span>
                                                                 </div>
                                                                 <p className="text-[8px] text-slate-500 leading-tight">
-                                                                    {language === Language.BS ? 'Visoka zapaljivost zbog smola i niske vlažnosti iglica.' : 'High flammability due to resins and low needle moisture.'}
+                                                                    {language === Language.BS ? tr("Visoka zapaljivost zbog smola i niske vlažnosti iglica.") : tr("High flammability due to resins and low needle moisture.")}
                                                                 </p>
                                                             </div>
                                                             <div className="p-2 rounded-xl bg-white/[0.02] border border-white/5">
                                                                 <div className="flex justify-between items-center mb-1">
-                                                                    <span className="text-[8px] font-black text-slate-500 uppercase">{language === Language.BS ? 'Bjelogorica' : 'Deciduous'}</span>
+                                                                    <span className="text-[8px] font-black text-slate-500 uppercase">{language === Language.BS ? tr("Bjelogorica") : tr("Deciduous")}</span>
                                                                     <span className="text-[8px] font-black text-emerald-500">-10%</span>
                                                                 </div>
                                                                 <p className="text-[8px] text-slate-500 leading-tight">
-                                                                    {language === Language.BS ? 'Veća vlažnost lista pruža prirodnu otpornost na vatru.' : 'Higher leaf moisture provides natural fire resistance.'}
+                                                                    {language === Language.BS ? tr("Higher leaf moisture provides natural fire resistance.") : tr("Higher leaf moisture provides natural fire resistance.")}
                                                                 </p>
                                                             </div>
                                                         </div>
@@ -1800,17 +1803,17 @@ export const GISMap: React.FC<GISMapProps> = ({
 
                                                     <div className="p-3 rounded-xl bg-blue-500/5 border border-blue-500/10 space-y-2.5">
                                                         <p className="text-[9px] text-slate-400 leading-relaxed italic">
-                                                            <span className="text-blue-400 font-black not-italic mr-1">MODEL:</span>
+                                                            <span className="text-blue-400 font-black not-italic mr-1">{tr("MODEL:")}</span>
                                                             {language === Language.BS
-                                                                ? "Bosnian NFFIS FWI koristi originalne procjene ISI i BUI iz temperature, vlažnosti, vjetra i broja suhih dana. Canadian FWI je zaseban COG sloj."
-                                                                : "Bosnian NFFIS FWI uses the original ISI and BUI estimates from temperature, humidity, wind and dry-day count. Canadian FWI is available as a separate COG layer."}
+                                                                ? tr("Bosnian NFFIS FWI uses the original ISI and BUI estimates from temperature, humidity, wind and dry days. Canadian FWI is a separate COG layer.")
+                                                                : tr("Bosnian NFFIS FWI uses the original ISI and BUI estimates from temperature, humidity, wind and dry-day count. Canadian FWI is available as a separate COG layer.")}
                                                         </p>
                                                         <div className="h-px bg-white/5 w-full"></div>
                                                         <p className="text-[9px] text-slate-500 leading-relaxed italic">
-                                                            <span className="text-emerald-400 font-black not-italic mr-1">ADJUSTMENT:</span>
+                                                            <span className="text-emerald-400 font-black not-italic mr-1">{tr("ADJUSTMENT:")}</span>
                                                             {language === Language.BS
-                                                                ? "FWI opisuje opasnost od požara, ne simulirano širenje. Gorivo, nagib i vjetar zasebno koristi Pyretechnics scenarij širenja."
-                                                                : "FWI describes fire danger, not simulated spread. Fuel, slope and wind are applied separately by the Pyretechnics spread scenario."}
+                                                                ? tr("FWI describes fire danger, not simulated spread. Fuel, slope and wind are applied separately by the Pyretechnics spread scenario.")
+                                                                : tr("FWI describes fire danger, not simulated spread. Fuel, slope and wind are applied separately by the Pyretechnics spread scenario.")}
                                                         </p>
                                                     </div>
                                                 </div>
@@ -1827,12 +1830,12 @@ export const GISMap: React.FC<GISMapProps> = ({
                                 </h3>
                                 <div className="grid grid-cols-2 gap-3 text-xs">
                                      {[
-                                        { l: t.dashboard.seaLevelPress, v: `${Math.round(forestWeather.hourly.pressure_msl[getCurrentHourIndex(forestWeather)])} hPa`, i: Gauge },
-                                        { l: t.dashboard.surfacePress, v: `${Math.round(forestWeather.hourly.surface_pressure[getCurrentHourIndex(forestWeather)])} hPa`, i: ArrowUp },
+                                        { l: t.dashboard.seaLevelPress, v: tr("{0} hPa", [Math.round(forestWeather.hourly.pressure_msl[getCurrentHourIndex(forestWeather)])]), i: Gauge },
+                                        { l: t.dashboard.surfacePress, v: tr("{0} hPa", [Math.round(forestWeather.hourly.surface_pressure[getCurrentHourIndex(forestWeather)])]), i: ArrowUp },
                                         { l: t.dashboard.visibility, v: `${(forestWeather.hourly.visibility[getCurrentHourIndex(forestWeather)] / 1000).toFixed(1)} km`, i: Eye },
                                         { l: t.dashboard.evapotranspiration, v: `${forestWeather.hourly.evapotranspiration[getCurrentHourIndex(forestWeather)]} mm`, i: Droplets },
                                         { l: t.dashboard.et0, v: `${forestWeather.hourly.et0_fao_evapotranspiration[getCurrentHourIndex(forestWeather)]} mm`, i: Sprout },
-                                        { l: t.dashboard.vapourPress, v: `${forestWeather.hourly.vapour_pressure_deficit[getCurrentHourIndex(forestWeather)]} kPa`, i: Cloud },
+                                        { l: t.dashboard.vapourPress, v: tr("{0} kPa", [forestWeather.hourly.vapour_pressure_deficit[getCurrentHourIndex(forestWeather)]]), i: Cloud },
                                         { l: t.dashboard.cloudCover, v: `${forestWeather.hourly.cloud_cover[getCurrentHourIndex(forestWeather)]}%`, i: Cloud },
                                         { l: t.dashboard.lowClouds, v: `${forestWeather.hourly.cloud_cover_low[getCurrentHourIndex(forestWeather)]}%`, i: Cloud },
                                         { l: t.dashboard.midClouds, v: `${forestWeather.hourly.cloud_cover_mid[getCurrentHourIndex(forestWeather)]}%`, i: Cloud },
@@ -1865,7 +1868,7 @@ export const GISMap: React.FC<GISMapProps> = ({
                                                     <span className="text-slate-500 font-mono w-12">{h}m</span>
                                                     <div className="flex items-center gap-2">
                                                         <Navigation size={10} style={{ transform: `rotate(${dir}deg)`}} className="text-cyan-500" />
-                                                        <span className="text-white font-bold">{speed} <span className="text-[9px] text-slate-600 font-normal">km/h</span></span>
+                                                        <span className="text-white font-bold">{speed} <span className="text-[9px] text-slate-600 font-normal">{tr("km/h")}</span></span>
                                                     </div>
                                                 </div>
                                             )
@@ -1893,7 +1896,7 @@ export const GISMap: React.FC<GISMapProps> = ({
 
                                             return (
                                                 <div key={d} className="flex justify-between items-center text-xs p-2 bg-slate-950 rounded border border-slate-800/50">
-                                                    <span className="text-slate-500 font-mono w-12">{d}cm</span>
+                                                    <span className="text-slate-500 font-mono w-12">{d}{tr("cm")}</span>
                                                     <div className="flex items-center gap-3">
                                                         <span className="text-amber-200 flex items-center gap-1"><Thermometer size={10}/> {temp}°</span>
                                                         <span className="text-blue-400 flex items-center gap-1"><Droplets size={10}/> {moisture}</span>
@@ -1920,9 +1923,7 @@ export const GISMap: React.FC<GISMapProps> = ({
 
       {isExtremeFwiTest && (
         <div className="pointer-events-none absolute bottom-8 left-1/2 z-[2400] -translate-x-1/2">
-          <div className="rounded-lg border border-red-400 bg-red-950/95 px-4 py-2 text-center text-[11px] font-black uppercase tracking-wider text-red-100 shadow-2xl backdrop-blur">
-            FWI test mode — localized synthetic fire-spread plume at Hutovo Blato
-          </div>
+          <div className="rounded-lg border border-red-400 bg-red-950/95 px-4 py-2 text-center text-[11px] font-black uppercase tracking-wider text-red-100 shadow-2xl backdrop-blur">{tr("FWI test mode — localized synthetic fire-spread plume at Hutovo Blato ")}</div>
         </div>
       )}
 
@@ -1968,10 +1969,10 @@ export const GISMap: React.FC<GISMapProps> = ({
             </div>
             <div className="flex flex-col flex-1">
               <span className="text-white font-black uppercase tracking-widest text-[9px] leading-none mb-1">
-                {language === Language.BS ? 'ODABIR LOKACIJE ZA FWI PRORAČUN' : 'SELECT LOCATION FOR FWI CALCULATION'}
+                {language === Language.BS ? tr("SELECT LOCATION FOR FWI CALCULATION") : tr("SELECT LOCATION FOR FWI CALCULATION")}
               </span>
               <span className="text-blue-100 text-[11px] font-bold leading-tight">
-                {language === Language.BS ? 'Pritisnite na mapu za analizu' : 'Tap on map for analysis'}
+                {language === Language.BS ? tr("Pritisnite na mapu za analizu") : tr("Tap on map for analysis")}
               </span>
             </div>
             <button 
@@ -2076,7 +2077,7 @@ export const GISMap: React.FC<GISMapProps> = ({
           {dailyIndexType && <div className="mt-3 border-t border-slate-800 pt-3">
             <div className="mb-2 flex items-center gap-3">
               <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">
-                {language === Language.BS ? `Historijski ${dailyIndexName}` : `Historical ${dailyIndexName}`}
+                {language === Language.BS ? tr("Historijski {0}", [dailyIndexName]) : tr("Historical {0}", [dailyIndexName])}
               </span>
             </div>
             <FwiDateRangePicker range={fwiRange} onChange={changeFwiRange} language={language}
@@ -2096,8 +2097,8 @@ export const GISMap: React.FC<GISMapProps> = ({
               }} language={language} />
             </> : <div className="text-[10px] text-slate-500">
               {isLoadingFwiArchive
-                ? (language === Language.BS ? 'Učitavanje datuma…' : 'Loading dates…')
-                : (fwiArchiveError ?? (language === Language.BS ? `Još nema sačuvanih dnevnih proizvoda (${dailyIndexName}).` : `No daily ${dailyIndexName} products have been saved yet.`))}
+                ? (language === Language.BS ? tr("Učitavanje datuma…") : tr("Loading dates…"))
+                : (fwiArchiveError ?? (language === Language.BS ? tr("No saved daily products yet ({0}).", [dailyIndexName]) : tr("No daily {0} products have been saved yet.", [dailyIndexName])))}
             </div>}
           </div>}
           {isFireSpreadActive && (
@@ -2109,10 +2110,8 @@ export const GISMap: React.FC<GISMapProps> = ({
                 aria-expanded={isSpreadLegendExpanded}
               >
                 <span className="flex items-center gap-2 text-[9px] font-black uppercase tracking-wider text-slate-400">
-                  <ChevronRight size={12} className={`text-orange-400 transition-transform ${isSpreadLegendExpanded ? 'rotate-90' : ''}`} />
-                  Pyretechnics spread scenarios
-                </span>
-                <span className="text-[8px] font-bold uppercase text-slate-600">Downwind</span>
+                  <ChevronRight size={12} className={`text-orange-400 transition-transform ${isSpreadLegendExpanded ? "rotate-90" : ''}`} />{tr("Pyretechnics spread scenarios ")}</span>
+                <span className="text-[8px] font-bold uppercase text-slate-600">{tr("Downwind")}</span>
               </button>
               {isSpreadLegendExpanded && (
                 <div className="pt-2">
@@ -2125,13 +2124,11 @@ export const GISMap: React.FC<GISMapProps> = ({
                     ].map(([color, label]) => (
                       <div key={label} className="flex flex-col items-center gap-1">
                         <div className="h-1.5 w-full rounded-full" style={{ backgroundColor: color }} />
-                        <span>{label}</span>
+                        <span>{tr(label)}</span>
                       </div>
                     ))}
                   </div>
-                  <p className="mt-2 text-[8px] leading-tight text-slate-600">
-                    TEST / ADVISORY: polygons are produced by the pinned Pyretechnics engine from the selected fuel COG, terrain and forecast weather. Unapproved test fuel remains non-operational.
-                  </p>
+                  <p className="mt-2 text-[8px] leading-tight text-slate-600">{tr("TEST / ADVISORY: polygons are produced by the pinned Pyretechnics engine from the selected fuel COG, terrain and forecast weather. Unapproved test fuel remains non-operational. ")}</p>
                 </div>
               )}
             </div>
@@ -2146,7 +2143,7 @@ export const GISMap: React.FC<GISMapProps> = ({
       <div ref={gpsFabRef} className="absolute bottom-8 right-6 z-[2000]">
         <button 
           onClick={handleLocateMe}
-          title="My Location"
+          title={tr("My Location")}
           className="w-12 h-12 bg-white text-slate-950 rounded-full shadow-2xl flex items-center justify-center hover:bg-blue-50 active:scale-95 transition-all"
         >
           {isLocating ? <Loader2 size={20} className="animate-spin" /> : <NavIcon size={20} className="fill-current" />}

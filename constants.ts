@@ -371,6 +371,7 @@ export const TRANSLATIONS = {
     }
   },
   [Language.JA]: {
+    aws: { title: '自動観測所', agro: '農業気象', meteo: '気象', precipitation: '降水量' },
     appName: 'NFFIS',
     map: '地図',
     reports: 'レポート',
@@ -467,6 +468,7 @@ export const TRANSLATIONS = {
       dailyBtn: '7日間',
       rainProb: '降水確率 (12時間)',
       fireRisk: '火災リスク分析',
+      fwiBosnian: 'ボスニア方式FWI',
       aws: 'AWS',
       fwiBosnian: 'BH FWI',
       angstrom: 'オングストローム指数',

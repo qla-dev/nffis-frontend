@@ -1,3 +1,5 @@
+import { formatUiDateTime } from '../../../lib/i18n/uiText';
+import {tr, useTr } from '../../../lib/i18n/uiText';
 import React, { useEffect, useState } from 'react';
 import { Pencil, X } from 'lucide-react';
 import type { DatasetLayer } from '../../../services/datasetService';
@@ -13,6 +15,7 @@ interface InformationTabProps {
 }
 
 export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, canManageDataDelivery, onLayerUpdated }) => {
+  const tr = useTr();
   const bounds = layer.bounds;
   const [isEditing, setIsEditing] = useState(false);
   const [displayName, setDisplayName] = useState(layer.display_name);
@@ -87,16 +90,14 @@ export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, 
     <div className="space-y-4">
       <section className="rounded-md border border-slate-800 bg-slate-950/60 p-3">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-blue-300">General</h3>
+          <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-blue-300">{tr("General")}</h3>
           {canEdit && !isEditing && (
             <button
               type="button"
               onClick={() => setIsEditing(true)}
               className="flex items-center gap-1 rounded-md border border-slate-800 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-400 transition-colors hover:border-slate-700 hover:text-white"
             >
-              <Pencil size={11} />
-              Edit
-            </button>
+              <Pencil size={11} />{tr("Edit ")}</button>
           )}
           {isEditing && (
             <button
@@ -104,28 +105,24 @@ export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, 
               onClick={handleCancel}
               className="flex items-center gap-1 rounded-md border border-slate-800 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-400 transition-colors hover:border-slate-700 hover:text-white"
             >
-              <X size={11} />
-              Cancel
-            </button>
+              <X size={11} />{tr("Cancel ")}</button>
           )}
         </div>
 
         {isEditing ? (
           <div className="space-y-3">
-            <EditRow label="Name" value={displayName} onChange={setDisplayName} placeholder="Layer name" />
-            <EditRow label="Category" value={category} onChange={setCategory} placeholder="Category" />
+            <EditRow label={tr("Name")} value={displayName} onChange={setDisplayName} placeholder={tr("Layer name")} />
+            <EditRow label={tr("Category")} value={category} onChange={setCategory} placeholder={tr("Category")} />
             <EditRow
-              label="Subcategory"
+              label={tr("Subcategory")}
               value={subcategory}
               onChange={setSubcategory}
-              placeholder="Optional"
+              placeholder={tr("Optional")}
             />
 
             {layer.geometry_family === 'line' && (
               <div className="space-y-2 rounded-md border border-slate-800 bg-slate-900/60 p-3">
-                <label className="flex items-center justify-between gap-3 text-xs font-bold text-slate-300">
-                  Use for nearest road
-                  <input
+                <label className="flex items-center justify-between gap-3 text-xs font-bold text-slate-300">{tr("Use for nearest road ")}<input
                     type="checkbox"
                     checked={nearestRoadEnabled}
                     onChange={(event) => setNearestRoadEnabled(event.target.checked)}
@@ -133,17 +130,15 @@ export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, 
                   />
                 </label>
                 {nearestRoadEnabled && (
-                  <label className="flex flex-col gap-1.5 text-xs font-bold text-slate-400">
-                    Road status
-                    <select
+                  <label className="flex flex-col gap-1.5 text-xs font-bold text-slate-400">{tr("Road status ")}<select
                       value={roadStatus}
                       onChange={(event) => setRoadStatus(event.target.value as NonNullable<DatasetLayer['road_status']>)}
                       className="h-9 rounded-md border border-slate-800 bg-slate-950 px-2 text-xs font-bold text-white outline-none focus:border-blue-500/70"
                     >
-                      <option value="existing">Existing</option>
-                      <option value="planned">Planned</option>
-                      <option value="reconstruction">Reconstruction</option>
-                      <option value="unknown">Unknown</option>
+                      <option value="existing">{tr("Existing")}</option>
+                      <option value="planned">{tr("Planned")}</option>
+                      <option value="reconstruction">{tr("Reconstruction")}</option>
+                      <option value="unknown">{tr("Unknown")}</option>
                     </select>
                   </label>
                 )}
@@ -152,7 +147,7 @@ export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, 
 
             {error && (
               <div className="rounded-md border border-red-500/30 bg-red-500/10 p-2 text-xs font-bold text-red-200">
-                {error}
+                {tr(error)}
               </div>
             )}
 
@@ -162,58 +157,58 @@ export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, 
               onClick={handleSave}
               className="h-9 w-full rounded-md bg-blue-600 text-[11px] font-black uppercase tracking-[0.14em] text-white transition-colors hover:bg-blue-500 disabled:opacity-50"
             >
-              {isSaving ? 'Saving...' : 'Save information'}
+              {isSaving ? tr("Saving...") : tr("Save information")}
             </button>
           </div>
         ) : (
           <div className="space-y-2">
-            <InfoRow label="Name" value={layer.display_name} />
-            <InfoRow label="Category" value={layer.category} />
-            <InfoRow label="Subcategory" value={layer.subcategory || 'None'} />
-            <InfoRow label="Layer kind" value={layer.layer_kind || 'vector'} />
+            <InfoRow label={tr("Name")} value={layer.display_name} />
+            <InfoRow label={tr("Category")} value={layer.category} />
+            <InfoRow label={tr("Subcategory")} value={layer.subcategory || "None"} />
+            <InfoRow label={tr("Layer kind")} value={layer.layer_kind || "vector"} />
             {layer.layer_kind === 'raster' && (
               <>
                 {layer.bounds?.acquisition_date ? (
                   <>
-                    <InfoRow label="Acquired" value={layer.bounds.acquisition_date} />
-                    <InfoRow label="Resolution" value={`${layer.bounds.resolution_m ?? 'Unknown'} m`} />
-                    <InfoRow label="Meaning" value={{
+                    <InfoRow label={tr("Acquired")} value={layer.bounds.acquisition_date} />
+                    <InfoRow label={tr("Resolution")} value={`${layer.bounds.resolution_m ?? "Unknown"} m`} />
+                    <InfoRow label={tr("Meaning")} value={{
                       ndvi: 'Higher means greener vegetation.',
                       ndii: 'Higher means more vegetation moisture.',
                       dryness: 'Higher means drier vegetation relative to this acquisition.',
-                    }[layer.style.raster_scale ?? ''] ?? 'Satellite-derived vegetation index.'} />
+                    }[layer.style.raster_scale ?? ''] ?? "Satellite-derived vegetation index."} />
                   </>
                 ) : layer.latest_scene ? (
                   <>
-                    <InfoRow label="Latest scene" value={layer.latest_scene.name} />
-                    <InfoRow label="Provider" value={layer.latest_scene.provider} />
-                    <InfoRow label="Acquired" value={new Date(layer.latest_scene.acquired_at).toLocaleString()} />
+                    <InfoRow label={tr("Latest scene")} value={layer.latest_scene.name} />
+                    <InfoRow label={tr("Provider")} value={layer.latest_scene.provider} />
+                    <InfoRow label={tr("Acquired")} value={formatUiDateTime(new Date(layer.latest_scene.acquired_at))} />
                   </>
                 ) : null}
               </>
             )}
             {layer.geometry_family === 'line' && (
               <>
-                <InfoRow label="Nearest-road search" value={layer.nearest_road_enabled ? 'Enabled' : 'Disabled'} />
-                <InfoRow label="Road status" value={layer.road_status || 'None'} />
+                <InfoRow label={tr("Nearest-road search")} value={layer.nearest_road_enabled ? "Enabled" : "Disabled"} />
+                <InfoRow label={tr("Road status")} value={layer.road_status || "None"} />
               </>
             )}
-            <InfoRow label="Layer ID" value={String(layer.id)} />
-            <InfoRow label={layer.layer_kind === 'raster' ? 'Dataset' : 'Features'} value={layer.layer_kind === 'raster' ? 'Cloud Optimized GeoTIFF' : layer.feature_count.toLocaleString()} />
-            {layer.layer_kind === 'raster' && <InfoRow label="Map resolution" value={formatResolution(bounds?.resolution_m)} />}
+            <InfoRow label={tr("Layer ID")} value={String(layer.id)} />
+            <InfoRow label={layer.layer_kind === 'raster' ? "Dataset" : "Features"} value={layer.layer_kind === 'raster' ? "Cloud Optimized GeoTIFF" : layer.feature_count.toLocaleString()} />
+            {layer.layer_kind === 'raster' && <InfoRow label={tr("Map resolution")} value={formatResolution(bounds?.resolution_m)} />}
           </div>
         )}
       </section>
 
-      <Section title={layer.layer_kind === 'raster' ? 'Raster reference' : 'Geometry'}>
-        <InfoRow label="Family" value={layer.geometry_family} />
-        <InfoRow label="Type" value={layer.geometry_type || 'Unknown'} />
-        <InfoRow label="SRID" value={String(layer.srid)} />
+      <Section title={layer.layer_kind === 'raster' ? tr("Raster reference") : tr("Geometry")}>
+        <InfoRow label={tr("Family")} value={layer.geometry_family} />
+        <InfoRow label={tr("Type")} value={layer.geometry_type || "Unknown"} />
+        <InfoRow label={tr("SRID")} value={String(layer.srid)} />
       </Section>
 
       {layer.layer_kind === 'raster' && isEsaWorldCoverLayer(layer.table_name, layer.display_name) && (
-        <Section title="Land-cover legend">
-          <p className="text-[11px] font-medium leading-5 text-slate-500">ESA WorldCover 2021 classes</p>
+        <Section title={tr("Land-cover legend")}>
+          <p className="text-[11px] font-medium leading-5 text-slate-500">{tr("ESA WorldCover 2021 classes")}</p>
           <div className="grid grid-cols-2 gap-x-3 gap-y-2">
             {ESA_WORLDCOVER_CLASSES.map(item => (
               <div key={item.value} className="flex min-w-0 items-center gap-2 text-xs">
@@ -234,35 +229,31 @@ export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, 
       )}
 
       {canManageDataDelivery && layer.layer_kind !== 'raster' && (
-        <Section title="Data delivery">
-          <label className="flex flex-col gap-1.5 text-xs font-bold text-slate-400">
-            Renderer input
-            <select
-              value={layer.data_delivery || 'geojson'}
+        <Section title={tr("Data delivery")}>
+          <label className="flex flex-col gap-1.5 text-xs font-bold text-slate-400">{tr("Renderer input ")}<select
+              value={layer.data_delivery || "geojson"}
               disabled={isSavingDelivery}
               onChange={(event) => void handleDataDeliveryChange(event.target.value as NonNullable<DatasetLayer['data_delivery']>)}
               className="h-9 rounded-md border border-slate-800 bg-slate-950 px-2 text-xs font-bold text-white outline-none focus:border-blue-500/70 disabled:opacity-50"
             >
-              <option value="geojson">GeoJSON (standard)</option>
-              <option value="vector_tile">Vector tiles (experimental)</option>
+              <option value="geojson">{tr("GeoJSON (standard)")}</option>
+              <option value="vector_tile">{tr("Vector tiles (experimental)")}</option>
             </select>
           </label>
-          <p className="text-[11px] font-medium leading-5 text-slate-500">
-            Vector tiles load the visible map tiles only. Use them for large layers with id and geometry columns.
-          </p>
+          <p className="text-[11px] font-medium leading-5 text-slate-500">{tr("Vector tiles load the visible map tiles only. Use them for large layers with id and geometry columns. ")}</p>
         </Section>
       )}
 
-      <Section title="Bounds">
+      <Section title={tr("Bounds")}>
         {hasSpatialBounds(bounds) ? (
           <>
-            <InfoRow label="West" value={formatCoordinate(bounds?.minx)} />
-            <InfoRow label="South" value={formatCoordinate(bounds?.miny)} />
-            <InfoRow label="East" value={formatCoordinate(bounds?.maxx)} />
-            <InfoRow label="North" value={formatCoordinate(bounds?.maxy)} />
+            <InfoRow label={tr("West")} value={formatCoordinate(bounds?.minx)} />
+            <InfoRow label={tr("South")} value={formatCoordinate(bounds?.miny)} />
+            <InfoRow label={tr("East")} value={formatCoordinate(bounds?.maxx)} />
+            <InfoRow label={tr("North")} value={formatCoordinate(bounds?.maxy)} />
           </>
         ) : (
-          <div className="text-xs font-bold text-slate-600">No bounds available</div>
+          <div className="text-xs font-bold text-slate-600">{tr("No bounds available")}</div>
         )}
       </Section>
     </div>
@@ -270,17 +261,18 @@ export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, 
 };
 
 function VegetationLegend({ layer, scale }: { layer: DatasetLayer; scale: keyof typeof VEGETATION_RASTER_SCALES }) {
+  const tr = useTr();
   const legend = VEGETATION_RASTER_SCALES[scale];
   const min = Number(layer.style.min);
   const max = Number(layer.style.max);
   const hasRange = Number.isFinite(min) && Number.isFinite(max) && max > min;
 
   return (
-    <Section title="Colour legend">
+    <Section title={tr("Colour legend")}>
       <p className="text-xs font-semibold text-slate-200">{legend.title}</p>
       <div
         role="img"
-        aria-label={`${legend.title}: ${legend.low} on the left, ${legend.high} on the right`}
+        aria-label={tr("{0}: {1} on the left, {2} on the right", [legend.title, legend.low, legend.high])}
         className="h-4 w-full rounded-sm border border-white/20"
         style={{ background: `linear-gradient(to right, ${legend.colors.join(', ')})` }}
       />
@@ -296,9 +288,7 @@ function VegetationLegend({ layer, scale }: { layer: DatasetLayer; scale: keyof 
         <span className="text-right">{legend.high}</span>
       </div>
       <p className="text-[11px] leading-5 text-slate-400">{legend.note}</p>
-      <p className="text-[11px] leading-5 text-slate-500">
-        The colour scale stops at its end values; larger or smaller values use the end colour. Transparent areas have no data.
-      </p>
+      <p className="text-[11px] leading-5 text-slate-500">{tr("The colour scale stops at its end values; larger or smaller values use the end colour. Transparent areas have no data. ")}</p>
     </Section>
   );
 }
@@ -325,9 +315,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function InfoRow({ label, value }: { label: string; value: string }) {
+  const tr = useTr();
   return (
     <div className="grid grid-cols-[96px_1fr] gap-3 text-xs">
-      <span className="font-bold text-slate-500">{label}</span>
+      <span className="font-bold text-slate-500">{tr(label)}</span>
       <span className="min-w-0 break-words font-semibold text-slate-200">{value}</span>
     </div>
   );
@@ -344,9 +335,10 @@ function EditRow({
   onChange: (value: string) => void;
   placeholder?: string;
 }) {
+  const tr = useTr();
   return (
     <label className="grid grid-cols-[96px_1fr] items-center gap-3 text-xs">
-      <span className="font-bold text-slate-500">{label}</span>
+      <span className="font-bold text-slate-500">{tr(label)}</span>
       <input
         value={value}
         placeholder={placeholder}

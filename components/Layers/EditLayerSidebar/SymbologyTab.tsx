@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../../lib/i18n/uiText';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Settings2 } from 'lucide-react';
 import type { DatasetLayer, DatasetLayerStyle } from '../../../services/datasetService';
@@ -14,6 +15,7 @@ export const SymbologyTab: React.FC<SymbologyTabProps> = ({
   onUpdateLayerStyle,
   onSaveLayerStyle,
 }) => {
+  const tr = useTr();
   const [style, setStyle] = useState<DatasetLayerStyle>(layer.style || {});
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
@@ -41,25 +43,25 @@ export const SymbologyTab: React.FC<SymbologyTabProps> = ({
   return (
     <div className="space-y-4">
       <section className="rounded-md border border-slate-800 bg-slate-950/60 p-3">
-        <h3 className="mb-3 text-[11px] font-black uppercase tracking-[0.16em] text-blue-300">Symbol</h3>
+        <h3 className="mb-3 text-[11px] font-black uppercase tracking-[0.16em] text-blue-300">{tr("Symbol")}</h3>
         <div className="space-y-3">
           <ColorControl
-            label="Stroke"
+            label={tr("Stroke")}
             value={resolved.color}
             onChange={(value) => updateStyle({ color: value })}
           />
           <ColorControl
-            label="Fill"
+            label={tr("Fill")}
             value={resolved.fillColor}
             onChange={(value) => updateStyle({ fillColor: value })}
           />
           <ColorControl
-            label="Marker"
+            label={tr("Marker")}
             value={resolved.markerColor}
             onChange={(value) => updateStyle({ markerColor: value })}
           />
           <ColorControl
-            label="Point outline"
+            label={tr("Point outline")}
             value={resolved.strokeColor}
             onChange={(value) => updateStyle({ strokeColor: value })}
           />
@@ -67,10 +69,10 @@ export const SymbologyTab: React.FC<SymbologyTabProps> = ({
       </section>
 
       <section className="rounded-md border border-slate-800 bg-slate-950/60 p-3">
-        <h3 className="mb-3 text-[11px] font-black uppercase tracking-[0.16em] text-blue-300">Rendering</h3>
+        <h3 className="mb-3 text-[11px] font-black uppercase tracking-[0.16em] text-blue-300">{tr("Rendering")}</h3>
         <div className="space-y-4">
           <RangeControl
-            label="Opacity"
+            label={tr("Opacity")}
             value={resolved.opacity}
             min={0}
             max={1}
@@ -78,7 +80,7 @@ export const SymbologyTab: React.FC<SymbologyTabProps> = ({
             onChange={(value) => updateStyle({ opacity: value })}
           />
           <RangeControl
-            label="Fill opacity"
+            label={tr("Fill opacity")}
             value={resolved.fillOpacity}
             min={0}
             max={1}
@@ -86,7 +88,7 @@ export const SymbologyTab: React.FC<SymbologyTabProps> = ({
             onChange={(value) => updateStyle({ fillOpacity: value })}
           />
           <RangeControl
-            label="Weight"
+            label={tr("Weight")}
             value={resolved.weight}
             min={0.5}
             max={8}
@@ -94,7 +96,7 @@ export const SymbologyTab: React.FC<SymbologyTabProps> = ({
             onChange={(value) => updateStyle({ weight: value })}
           />
           <RangeControl
-            label="Point radius"
+            label={tr("Point radius")}
             value={resolved.radius}
             min={2}
             max={16}
@@ -109,9 +111,7 @@ export const SymbologyTab: React.FC<SymbologyTabProps> = ({
         onClick={() => setAdvancedOpen(true)}
         className="flex h-10 w-full items-center justify-center gap-2 rounded-md border border-blue-500/40 bg-blue-600 text-xs font-black uppercase tracking-[0.16em] text-white transition-colors hover:bg-blue-500"
       >
-        <Settings2 size={15} />
-        Advanced Symbology
-      </button>
+        <Settings2 size={15} />{tr("Advanced Symbology ")}</button>
 
       {advancedOpen && (
         <AdvancedSymbologyModal
@@ -130,9 +130,10 @@ export const SymbologyTab: React.FC<SymbologyTabProps> = ({
 };
 
 function ColorControl({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const tr = useTr();
   return (
     <label className="grid grid-cols-[96px_1fr_40px] items-center gap-2 text-xs">
-      <span className="font-bold text-slate-500">{label}</span>
+      <span className="font-bold text-slate-500">{tr(label)}</span>
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -163,10 +164,11 @@ function RangeControl({
   step: number;
   onChange: (value: number) => void;
 }) {
+  const tr = useTr();
   return (
     <label className="space-y-2">
       <div className="flex items-center justify-between gap-3 text-xs">
-        <span className="font-bold text-slate-500">{label}</span>
+        <span className="font-bold text-slate-500">{tr(label)}</span>
         <input
           type="number"
           value={value}

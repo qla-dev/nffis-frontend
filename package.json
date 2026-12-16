@@ -4,8 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "i18n:check": "node scripts/check-translation-keys.mjs --check && node scripts/export-pdr-translations.mjs --check",
+    "i18n:export": "node scripts/export-pdr-translations.mjs",
     "dev": "vite",
     "build": "vite build",
+    "prebuild": "npm run i18n:check",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

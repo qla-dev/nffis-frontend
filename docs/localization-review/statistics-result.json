@@ -1,0 +1,8 @@
+{
+  "checks": [
+    "en: live statistics incident and weather labels localized",
+    "bs: live statistics incident and weather labels localized",
+    "ja: live statistics incident and weather labels localized"
+  ],
+  "javascript_errors": []
+}

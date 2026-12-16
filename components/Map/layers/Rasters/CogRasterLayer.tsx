@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { fromCustomClient, type GeoTIFF } from 'geotiff';
 import { useMap } from 'react-leaflet';
 import * as plotty from 'plotty';
 import { EFFIS_FWI_COLOR_STOPS, EFFIS_FWI_DISPLAY_MAX } from '../../../../lib/fwi/effisFwiScale';
@@ -6,7 +7,7 @@ import { ESA_WORLDCOVER_CLASSES } from '../../../../lib/gis/worldCoverLegend';
 import { VEGETATION_RASTER_SCALES } from '../../../../lib/gis/vegetationRasterScales';
 import { indexColorStops, SUPPLEMENTARY_INDICES, SUPPLEMENTARY_INDEX_TYPES, type SupplementaryIndexType } from '../../../../lib/fwi/supplementaryIndices';
 import { createLeafletRasterOverlay } from '../../../../lib/gis/leafletRasterOverlay';
-import { API_BASE_URL } from '../../../../services/api';
+import { API_BASE_URL, AUTH_INVALIDATED_EVENT } from '../../../../services/api';
 
 const EFFIS_SCALE = 'effis-fwi-cog-2021';
 const WORLD_COVER_SCALE = 'esa-worldcover-2021';
@@ -14,8 +15,8 @@ const TERRAIN_SCALE = 'nffis-terrain';
 const NDVI_SCALE = 'nffis-ndvi';
 const NDII_SCALE = 'nffis-ndii';
 const DRYNESS_SCALE = 'nffis-vegetation-dryness';
-const RASTER_BUFFER_CACHE_LIMIT = 8;
-const rasterBufferCache = new Map<string, Promise<ArrayBuffer>>();
+const RASTER_SOURCE_CACHE_LIMIT = 8;
+const rasterSourceCache = new Map<string, Promise<GeoTIFF>>();
 
 function registerScale(name: string, colors: string[], positions: number[]) {
   plotty.addColorScale(name, colors, positions);
@@ -39,46 +40,78 @@ function resolveRasterUrl(url: string) {
   return url.startsWith('/api/') ? `${API_BASE_URL}${url.slice('/api'.length)}` : url;
 }
 
-function fetchRasterBuffer(url: string): Promise<ArrayBuffer> {
+function fetchRasterSource(url: string): Promise<GeoTIFF> {
   const rasterUrl = resolveRasterUrl(url);
-  const cached = rasterBufferCache.get(rasterUrl);
+  const cached = rasterSourceCache.get(rasterUrl);
   if (cached) {
-    rasterBufferCache.delete(rasterUrl);
-    rasterBufferCache.set(rasterUrl, cached);
+    rasterSourceCache.delete(rasterUrl);
+    rasterSourceCache.set(rasterUrl, cached);
     return cached;
   }
 
-  const request = fetch(rasterUrl, { credentials: 'include', headers: { Accept: 'image/tiff' } })
-    .then(async response => {
-      if (!response.ok) throw new Error(`COG request failed (${response.status})`);
-      const buffer = await response.arrayBuffer();
-      const header = new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 4));
-      const isTiff = header.length === 4 && (
-        (header[0] === 0x49 && header[1] === 0x49 && (header[2] === 0x2a || header[2] === 0x2b) && header[3] === 0x00) ||
-        (header[0] === 0x4d && header[1] === 0x4d && header[2] === 0x00 && (header[3] === 0x2a || header[3] === 0x2b))
-      );
-      if (!isTiff) {
-        const contentType = response.headers.get('content-type') || 'unknown content type';
-        throw new Error(`COG response is not a TIFF (${contentType}; ${buffer.byteLength} bytes).`);
+  let fullBuffer: ArrayBuffer | undefined;
+  // A few larger blocks avoid hundreds of authenticated PHP requests and
+  // use a small compressed-block cache per open raster.
+  const sourceOptions = { allowFullFile: true, maxRanges: 0, blockSize: 4 * 1024 * 1024, cacheSize: 4 };
+  const request = fromCustomClient({
+    url: rasterUrl,
+    async request(options = {}) {
+      const headers = new Headers(options.headers);
+      const range = headers.get('Range')?.match(/^bytes=(\d+)-(\d+)$/);
+      // Servers without Range support are downloaded once, then sliced locally.
+      if (fullBuffer && range) {
+        const start = Number(range[1]), end = Math.min(Number(range[2]), fullBuffer.byteLength - 1);
+        return { ok: true, status: 206,
+          getHeader: (name: string) => name.toLowerCase() === 'content-range' ? `bytes ${start}-${end}/${fullBuffer!.byteLength}` : name.toLowerCase() === 'content-type' ? 'image/tiff' : undefined,
+          getData: async () => fullBuffer!.slice(start, end + 1),
+        };
       }
-      return buffer;
-    })
+      headers.set('Accept', 'application/json, image/tiff');
+      headers.set('X-Requested-With', 'XMLHttpRequest');
+      const response = await fetch(rasterUrl, { ...options, credentials: 'include', headers });
+      if (response.status === 401 || response.status === 419) {
+        window.dispatchEvent(new Event(AUTH_INVALIDATED_EVENT));
+        throw new Error('auth_required');
+      }
+      if (response.status === 403) throw new Error('forbidden');
+      if (response.status === 404) throw new Error('missing_raster');
+      if (!response.ok) throw new Error(`COG request failed (${response.status})`);
+      let data: Promise<ArrayBuffer> | undefined;
+      return { ok: response.ok, status: response.status,
+        getHeader: (name: string) => response.headers.get(name) ?? undefined,
+        getData: () => data ??= response.arrayBuffer().then(buffer => {
+          if (response.status === 200) fullBuffer = buffer;
+          if (range && Number(range[1]) !== 0) return buffer;
+          const header = new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 4));
+          const isTiff = header.length === 4 && (
+            (header[0] === 0x49 && header[1] === 0x49 && (header[2] === 0x2a || header[2] === 0x2b) && header[3] === 0x00) ||
+            (header[0] === 0x4d && header[1] === 0x4d && header[2] === 0x00 && (header[3] === 0x2a || header[3] === 0x2b))
+          );
+          if (!isTiff) {
+            const contentType = response.headers.get('content-type') || 'unknown content type';
+            throw new Error(`COG response is not a TIFF (${contentType}; ${buffer.byteLength} bytes).`);
+          }
+          return buffer;
+        }),
+      };
+    },
+  }, sourceOptions)
     .catch(error => {
-      rasterBufferCache.delete(rasterUrl);
+      rasterSourceCache.delete(rasterUrl);
       throw error;
     });
 
-  rasterBufferCache.set(rasterUrl, request);
-  while (rasterBufferCache.size > RASTER_BUFFER_CACHE_LIMIT) {
-    const oldest = rasterBufferCache.keys().next().value as string | undefined;
+  rasterSourceCache.set(rasterUrl, request);
+  while (rasterSourceCache.size > RASTER_SOURCE_CACHE_LIMIT) {
+    const oldest = rasterSourceCache.keys().next().value as string | undefined;
     if (!oldest) break;
-    rasterBufferCache.delete(oldest);
+    rasterSourceCache.delete(oldest);
   }
   return request;
 }
 
 export function preloadCogRaster(url: string) {
-  void fetchRasterBuffer(url).catch(() => undefined);
+  void fetchRasterSource(url).catch(() => undefined);
 }
 
 export interface CogRasterStyle {
@@ -96,19 +129,29 @@ interface CogRasterLayerProps {
   /** Polygons that retain raster pixels; everything outside is transparent. */
   boundaryMask?: GeoJSON.FeatureCollection;
   onLoadingChange?: (loading: boolean) => void;
+  onError?: (message: string | null) => void;
 }
 
-export function CogRasterLayer({ url, pane, style, opacity = .78, boundaryMask, onLoadingChange }: CogRasterLayerProps) {
+export function CogRasterLayer({ url, pane, style, opacity = .78, boundaryMask, onLoadingChange, onError }: CogRasterLayerProps) {
   const map = useMap();
+  const [viewVersion, setViewVersion] = useState(0);
   const layerRef = useRef<any>(null);
   const releaseRef = useRef<(() => void) | null>(null);
   const requestVersionRef = useRef(0);
 
   useEffect(() => {
+    const update = () => setViewVersion(version => version + 1);
+    map.on('moveend', update);
+    return () => { map.off('moveend', update); };
+  }, [map]);
+
+  useEffect(() => {
     let cancelled = false;
+    let pending: Awaited<ReturnType<typeof createLeafletRasterOverlay>> | null = null;
     const requestVersion = ++requestVersionRef.current;
     onLoadingChange?.(true);
-    fetchRasterBuffer(url)
+    onError?.(null);
+    fetchRasterSource(url)
       .then(async buffer => {
         if (cancelled || requestVersion !== requestVersionRef.current) return;
         const colorScale = {
@@ -117,22 +160,43 @@ export function CogRasterLayer({ url, pane, style, opacity = .78, boundaryMask, 
           angstrom: indexScaleName('ANGSTROM'), gfdi: indexScaleName('GFDI'), kbdi: indexScaleName('KBDI'),
         }[style.scale];
         const rendered = await createLeafletRasterOverlay(buffer, {
-          colorScale, displayMin: style.min, displayMax: style.max, pane, opacity,
+          colorScale, displayMin: style.min, displayMax: style.max, pane, opacity: 0,
           boundaryMask, smooth: style.smooth,
+          viewport: (() => { const bounds = map.getBounds().pad(.15); return { west: bounds.getWest(), south: bounds.getSouth(), east: bounds.getEast(), north: bounds.getNorth() }; })(),
         });
         if (cancelled || requestVersion !== requestVersionRef.current) { rendered.release(); return; }
-        const previousLayer = layerRef.current;
-        const previousRelease = releaseRef.current;
+        pending = rendered;
+        // Keep the last day until the browser has decoded the replacement
+        // image, not just until its TIFF has been fetched and rendered.
+        rendered.layer.once('load', () => {
+          if (cancelled || requestVersion !== requestVersionRef.current) return;
+          const previousLayer = layerRef.current;
+          const previousRelease = releaseRef.current;
+          // Transparent rasters must not cross-fade on top of one another:
+          // their opacity adds up into a dark viewport-shaped patch. Keep the
+          // previous decoded image during loading, then swap in one JS turn.
+          previousLayer?.remove?.();
+          rendered.layer.setOpacity(opacity);
+          layerRef.current = rendered.layer;
+          releaseRef.current = rendered.release;
+          pending = null;
+          previousRelease?.();
+          onLoadingChange?.(false);
+        });
+        rendered.layer.once('error', () => {
+          rendered.layer.remove();
+          rendered.release();
+          pending = null;
+          if (!cancelled) { onLoadingChange?.(false); onError?.('Unable to display raster image'); }
+        });
         rendered.layer.addTo(map);
-        layerRef.current = rendered.layer;
-        releaseRef.current = rendered.release;
-        previousLayer?.remove?.();
-        previousRelease?.();
-        onLoadingChange?.(false);
       })
-      .catch(error => { if (!cancelled && requestVersion === requestVersionRef.current) { console.error('Unable to render COG raster.', error); onLoadingChange?.(false); } });
-    return () => { cancelled = true; };
-  }, [boundaryMask, map, onLoadingChange, opacity, pane, style.max, style.min, style.scale, style.smooth, url]);
+      .catch(error => { rasterSourceCache.delete(resolveRasterUrl(url)); if (!cancelled && requestVersion === requestVersionRef.current) { console.error('Unable to render COG raster.', error); onLoadingChange?.(false); onError?.(error instanceof Error ? error.message : 'Unable to render raster'); } });
+    return () => {
+      cancelled = true;
+      if (pending) { pending.layer.off(); pending.layer.remove(); pending.release(); pending = null; }
+    };
+  }, [boundaryMask, map, onError, onLoadingChange, opacity, pane, style.max, style.min, style.scale, style.smooth, url, viewVersion]);
 
   useEffect(() => () => {
     requestVersionRef.current += 1;

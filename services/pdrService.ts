@@ -34,16 +34,16 @@ export interface PdrMetadata {
 
 export interface LandCoverClass { code: string; label: Bilingual; group: string; area_ha: number; share: number; features: number }
 export interface LandCoverGroup { key: string; label: Bilingual; area_ha: number; share: number }
-export interface DataSource { dataset: string; label: string; source: string; table: string; scale: string; features_used: number | null; data_as_of: string | null }
+export interface DataSource { dataset: string; label: string; source: string; table: string; scale: string; features_used: number | null; feature_unit?: string; data_as_of: string | null }
 export interface DamageItem { category: string; key: string; label: Bilingual; quantity: number; unit: string; rate: number; amount: number }
 
 export interface PdrResults {
   perimeter: { area_ha: number };
-  land_cover: { classes: LandCoverClass[]; groups: LandCoverGroup[]; covered_ha: number; unclassified_ha: number; overlap_ha: number } | null;
+  land_cover: { classification?: string; dataset_label?: string; resolution_m?: number; classes: LandCoverClass[]; groups: LandCoverGroup[]; covered_ha: number; unclassified_ha: number; overlap_ha: number } | null;
   roads: { inside_km: number; buffer_km: number; by_class: { class: string; inside_km: number; buffer_km: number; inside_segments: number }[] } | null;
   buildings: { inside_count: number; buffer_count: number; inside_footprint_m2: number; residential_inside: number; residential_buffer: number; by_type: { type: string; inside: number; buffer: number; inside_footprint_m2: number }[] } | null;
   protected_areas: { total_ha: number; share: number; sites: { name: string; designation: string | null; burnt_ha: number; site_ha: number; share_of_site: number }[] } | null;
-  population: { inside_estimate: number; buffer_estimate: number; persons_per_building: number; method: string } | null;
+  population: { inside_estimate: number | null; buffer_estimate: number | null; persons_per_building: number; method: string } | null;
   damage: {
     available: boolean;
     reason?: string;
@@ -135,8 +135,8 @@ export function listPdrReports(filters: { status?: string; jurisdiction?: string
   return apiRequest<Paginated<PdrReport>>(`/pdr-reports${query ? `?${query}` : ''}`, { signal });
 }
 
-export function pdrExportUrl(id: number, format: 'pdf' | 'json'): string {
-  return `${API_BASE_URL}/pdr-reports/${id}/export.${format}`;
+export function pdrExportUrl(id: number, format: 'pdf' | 'json', language?: string): string {
+  return `${API_BASE_URL}/pdr-reports/${id}/export.${format}${language ? `?lang=${encodeURIComponent(language)}` : ''}`;
 }
 
 export interface PdrSummary {

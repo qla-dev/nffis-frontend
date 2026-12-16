@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "en: rapid FWI zoom/pan leaves one raster",
+    "bs: rapid FWI zoom/pan leaves one raster",
+    "ja: rapid FWI zoom/pan leaves one raster",
+    "NDVI rapid zoom and frame-by-frame opacity validation"
+  ],
+  "javascript_errors": [],
+  "frames": 591,
+  "maxOpacity": 0.78,
+  "maxOpacityAnimations": 0,
+  "maxImages": 2
+}

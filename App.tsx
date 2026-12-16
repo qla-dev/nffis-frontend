@@ -30,7 +30,7 @@ import {
 import { installExternalApiUsageTracker } from './services/apiUsageService';
 import { parsePdrHash } from './components/Pdr/pdrRoute';
 import { pdrText } from './lib/pdr/i18n';
-import { setUiLanguage, tr } from './lib/i18n/uiText';
+import { savedLanguage, setUiLanguage, tr } from './lib/i18n/uiText';
 
 const mapEnvironment = (import.meta as ImportMeta & { env: Record<string, string | boolean | undefined> }).env;
 const mapboxAccessToken = String(mapEnvironment.VITE_MAPBOX_ACCESS_TOKEN || '');
@@ -92,7 +92,7 @@ const App: React.FC = () => {
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   useEffect(() => authUser ? installExternalApiUsageTracker() : undefined, [authUser?.id]);
   const [state, setState] = useState<AppState>({
-    language: Language.EN,
+    language: savedLanguage(),
     // Enable only the operational overlays that are intended to be on at startup.
     activeLayers: new Set([
       MapLayer.FIRE_RISK, 
@@ -751,7 +751,7 @@ const App: React.FC = () => {
       
       <main className="flex-1 relative md:ml-auto h-full min-h-0 min-w-0 overflow-hidden transition-all duration-300">
         {authUser && state.view === 'map' && (
-          <Suspense fallback={<ScreenLoader label="Loading map" />}>
+          <Suspense fallback={<ScreenLoader label={tr("Loading map")} />}>
           <GISMap 
             incidents={state.incidents} 
             activeLayers={state.activeLayers} 
@@ -802,9 +802,9 @@ const App: React.FC = () => {
         {authUser && isSuperAdmin && state.view === 'map' && fwiDetailsOpen && !isPickingFwiLocation && <FwiCalculationSidebar
           isSuperAdmin={isSuperAdmin} date={fwiCalculationDate} location={fwiLocation} onDateChange={changeFwiDate}
           onPickLocation={() => setIsPickingFwiLocation(true)} onClose={() => { setFwiDetailsOpen(false); setIsPickingFwiLocation(false); }} />}
-        {authUser && isSuperAdmin && state.view === 'map' && isPickingFwiLocation && <div className="absolute left-20 top-24 z-[2600] rounded-xl bg-purple-700 px-4 py-3 text-sm text-white">Select an FWI location on the map.<button onClick={() => setIsPickingFwiLocation(false)} className="ml-4 rounded border border-white/40 px-2 py-1">Cancel</button></div>}
+        {authUser && isSuperAdmin && state.view === 'map' && isPickingFwiLocation && <div className="absolute left-20 top-24 z-[2600] rounded-xl bg-purple-700 px-4 py-3 text-sm text-white">{tr("Select an FWI location on the map.")}<button onClick={() => setIsPickingFwiLocation(false)} className="ml-4 rounded border border-white/40 px-2 py-1">{tr("Cancel")}</button></div>}
         {state.view !== 'map' && (
-          <div className={`h-full w-full overflow-y-auto p-8 ${state.isDarkMode ? 'bg-slate-950' : 'bg-slate-50'}`}>
+          <div className={`h-full w-full overflow-y-auto p-8 ${state.isDarkMode ? "bg-slate-950" : "bg-slate-50"}`}>
             <div className="max-w-6xl mx-auto">
               <header className={`mb-10 flex items-center justify-between border-b pb-6 ${state.isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
                 <div>
@@ -820,16 +820,16 @@ const App: React.FC = () => {
 
               {state.view === 'reports' && <IncidentReportGrid incidents={state.incidents} dark={state.isDarkMode} fireLabel={t.fireAlert} floodLabel={t.floodAlert} />}
               {state.view === 'stats' && (
-                <Suspense fallback={<ScreenLoader label="Loading statistics" />}><StatisticsDashboard language={state.language} isDarkMode={state.isDarkMode} /></Suspense>
+                <Suspense fallback={<ScreenLoader label={tr("Loading statistics")} />}><StatisticsDashboard language={state.language} isDarkMode={state.isDarkMode} /></Suspense>
               )}
               {state.view === 'pdr' && canViewPdr && (
-                <Suspense fallback={<ScreenLoader label="Loading damage reports" />}><PdrModule language={state.language} isDarkMode={state.isDarkMode} canCreate={canCreatePdr} canReview={canReviewPdr} canViewIncidents={canViewReports} canUpdateIncidents={hasPermission(authUser, 'reports', 'update')} /></Suspense>
+                <Suspense fallback={<ScreenLoader label={tr("Loading damage reports")} />}><PdrModule language={state.language} isDarkMode={state.isDarkMode} canCreate={canCreatePdr} canReview={canReviewPdr} canViewIncidents={canViewReports} canUpdateIncidents={hasPermission(authUser, 'reports', 'update')} /></Suspense>
               )}
               {state.view === 'admin' && canViewUsers && authUser && (
-                <Suspense fallback={<ScreenLoader label="Loading users" />}><UserManagement language={state.language} isDarkMode={state.isDarkMode} currentUserId={authUser.id} canCreate={hasPermission(authUser, 'users', 'create')} canUpdate={hasPermission(authUser, 'users', 'update')} /></Suspense>
+                <Suspense fallback={<ScreenLoader label={tr("Loading users")} />}><UserManagement language={state.language} isDarkMode={state.isDarkMode} currentUserId={authUser.id} canCreate={hasPermission(authUser, 'users', 'create')} canUpdate={hasPermission(authUser, 'users', 'update')} /></Suspense>
               )}
               {state.view === 'fires' && canViewFireMonitoring && (
-                <Suspense fallback={<ScreenLoader label="Loading fire operations" />}><FireMonitoringDashboard isDarkMode={state.isDarkMode} canViewPdr={canViewPdr} language={state.language} canManage={canManageFireMonitoring} canViewIntelligence={canViewFireIntelligence} canRunIntelligence={canRunFireIntelligence} canReviewIntelligence={canReviewFireIntelligence} /></Suspense>
+                <Suspense fallback={<ScreenLoader label={tr("Loading fire operations")} />}><FireMonitoringDashboard isDarkMode={state.isDarkMode} canViewPdr={canViewPdr} language={state.language} canManage={canManageFireMonitoring} canViewIntelligence={canViewFireIntelligence} canRunIntelligence={canRunFireIntelligence} canReviewIntelligence={canReviewFireIntelligence} /></Suspense>
               )}
             </div>
           </div>
@@ -911,7 +911,7 @@ const App: React.FC = () => {
 };
 
 const ScreenLoader = ({ label }: { label: string }) => (
-  <div className="flex h-full w-full items-center justify-center bg-slate-950 text-sm font-bold text-slate-400">{label}...</div>
+  <div className="flex h-full w-full items-center justify-center bg-slate-950 text-sm font-bold text-slate-400">{tr(label)}...</div>
 );
 
 export default App;

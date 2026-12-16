@@ -1,0 +1,69 @@
+{
+  "checks": [
+    {
+      "language": "en",
+      "width": 1280,
+      "map_tops": [
+        413,
+        413,
+        413
+      ],
+      "inline": true
+    },
+    {
+      "language": "en",
+      "width": 1024,
+      "map_tops": [
+        413,
+        413,
+        413
+      ],
+      "inline": true
+    },
+    {
+      "language": "bs",
+      "width": 1280,
+      "map_tops": [
+        413,
+        413,
+        413
+      ],
+      "inline": true
+    },
+    {
+      "language": "bs",
+      "width": 1024,
+      "map_tops": [
+        413,
+        413,
+        413
+      ],
+      "inline": true
+    },
+    {
+      "language": "ja",
+      "width": 1280,
+      "map_tops": [
+        413,
+        413,
+        413
+      ],
+      "inline": true
+    },
+    {
+      "language": "ja",
+      "width": 1024,
+      "map_tops": [
+        413,
+        413,
+        413
+      ],
+      "inline": true
+    },
+    {
+      "width": 390,
+      "no_overflow": true
+    }
+  ],
+  "javascript_errors": []
+}

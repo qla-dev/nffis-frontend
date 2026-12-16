@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useEffect, useState } from 'react';
 import { Calculator, FileText, Flame, History, Map as MapIcon, RefreshCw } from 'lucide-react';
 import { Language } from '../../types';
@@ -22,6 +23,7 @@ interface Props {
 
 /** Preliminary Damage Report module shell with hash deep links (#/pdr/...). */
 export default function PdrModule({ language, isDarkMode, canCreate, canReview, canViewIncidents = false, canUpdateIncidents = false }: Props) {
+  const tr = useTr();
   const t = pdrText(language);
   const [route, setRoute] = useState<PdrRoute>(() => parsePdrHash(window.location.hash) || { page: 'list' });
 
@@ -34,11 +36,11 @@ export default function PdrModule({ language, isDarkMode, canCreate, canReview, 
 
   const tab = (page: PdrRoute['page'], label: string, Icon: typeof FileText, path: string) => {
     const active = route.page === page || (page === 'list' && route.page === 'report');
-    return <button type="button" onClick={() => navigatePdr(path)} aria-current={active ? 'page' : undefined} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-bold ${active ? 'bg-blue-600 text-white' : isDarkMode ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-100'}`}><Icon size={15} />{label}</button>;
+    return <button type="button" onClick={() => navigatePdr(path)} aria-current={active ? "page" : undefined} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-bold ${active ? 'bg-blue-600 text-white' : isDarkMode ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-100'}`}><Icon size={15} />{tr(label)}</button>;
   };
 
   return (
-    <div className={isDarkMode ? 'pdr-dark text-slate-100' : 'text-slate-900'} data-testid="pdr-module">
+    <div className={isDarkMode ? "pdr-dark text-slate-100" : "text-slate-900"} data-testid="pdr-module">
       <style>{`
         /* color-scheme must match the background: the app root is dark, so a white
            input was getting Chrome's dark calendar and spinner widgets — a white

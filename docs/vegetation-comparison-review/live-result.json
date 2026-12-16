@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "bs: actual matched September/November rasters and localized statistics",
+    "bs: legacy archive with conservative source-mask age bound renders",
+    "bs: simulated unknown observation dates excluded",
+    "bs: mobile comparison fits viewport",
+    "en: actual matched September/November rasters and localized statistics",
+    "en: legacy archive with conservative source-mask age bound renders",
+    "en: simulated unknown observation dates excluded",
+    "en: mobile comparison fits viewport",
+    "ja: actual matched September/November rasters and localized statistics",
+    "ja: legacy archive with conservative source-mask age bound renders",
+    "ja: simulated unknown observation dates excluded",
+    "ja: mobile comparison fits viewport",
+    "Japanese persists on reload"
+  ],
+  "errors": []
+}

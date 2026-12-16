@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n/uiText';
 import React from 'react';
 import {
   Building2,

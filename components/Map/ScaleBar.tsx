@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../lib/i18n/uiText';
 import React from 'react';
 import { Ruler } from 'lucide-react';
 
@@ -33,11 +34,12 @@ export function scaleReading(spanMeters: number): ScaleReading {
 }
 
 export function ScaleBar({ scale, positionClassName }: { scale: ScaleReading; positionClassName: string }) {
+  const tr = useTr();
   return <div className={`pointer-events-none absolute z-[2200] hidden flex-col rounded-xl border border-slate-800 bg-slate-950/90 px-4 py-3 shadow-2xl backdrop-blur-md md:flex ${positionClassName}`}>
     <div className="mb-2 flex items-center justify-between gap-6">
       <div className="flex items-center gap-2">
         <Ruler size={13} className="text-blue-500" />
-        <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Scale</span>
+        <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">{tr("Scale")}</span>
       </div>
       <span className="font-mono text-[11px] font-black tabular-nums text-white">
         {scale.meters >= 1000 ? `${scale.meters / 1000} km` : `${scale.meters} m`}

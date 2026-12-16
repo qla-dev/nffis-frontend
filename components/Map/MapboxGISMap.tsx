@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n/uiText';
 import React from 'react';
 import * as mapboxgl from 'mapbox-gl/esm';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -20,6 +21,6 @@ export const MapboxGISMap: React.FC<GISMapProps> = (props) => (
     {...props}
     engine={engine}
     renderer="mapbox"
-    configurationError={hasUsableMapboxToken(accessToken) ? null : 'Mapbox requires VITE_MAPBOX_ACCESS_TOKEN with a valid public pk.* token.'}
+    configurationError={hasUsableMapboxToken(accessToken) ? null : "Mapbox requires VITE_MAPBOX_ACCESS_TOKEN with a valid public pk.* token."}
   />
 );

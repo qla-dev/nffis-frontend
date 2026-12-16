@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../../lib/i18n/uiText';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
@@ -115,6 +116,7 @@ export const EditLayerSidebar: React.FC<EditLayerSidebarProps> = ({
   onGeoEditorSave,
   onGeoEditorReset,
 }) => {
+  const tr = useTr();
   const [activeTab, setActiveTab] = useState<EditLayerSidebarTabId>(initialTab);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
 
@@ -129,9 +131,7 @@ export const EditLayerSidebar: React.FC<EditLayerSidebarProps> = ({
   const renderTab = () => {
     if (!layer) {
       return (
-        <div className="flex flex-1 items-center justify-center p-6 text-center text-sm font-bold text-slate-600">
-          Select a layer
-        </div>
+        <div className="flex flex-1 items-center justify-center p-6 text-center text-sm font-bold text-slate-600">{tr("Select a layer ")}</div>
       );
     }
 
@@ -193,9 +193,9 @@ export const EditLayerSidebar: React.FC<EditLayerSidebarProps> = ({
         <div className="flex min-w-0 items-center gap-2">
           <TableProperties size={17} className="shrink-0 text-blue-400" />
           <div className="min-w-0">
-            <div className="truncate text-sm font-black text-white">{layer?.display_name || 'Layer editor'}</div>
+            <div className="truncate text-sm font-black text-white">{layer?.display_name || tr("Layer editor")}</div>
             <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
-              {layer ? (layer.layer_kind === 'raster' ? 'Raster dataset' : `${layer.feature_count.toLocaleString()} features`) : 'No layer selected'}
+              {layer ? (layer.layer_kind === 'raster' ? tr("Raster dataset") : tr("{0} features", [layer.feature_count.toLocaleString()])) : tr("No layer selected")}
             </div>
           </div>
         </div>
@@ -203,7 +203,7 @@ export const EditLayerSidebar: React.FC<EditLayerSidebarProps> = ({
           type="button"
           className="rounded-md p-2 text-slate-500 transition-colors hover:bg-slate-800 hover:text-white"
           onClick={onCollapse}
-          title="Collapse editor"
+          title={tr("Collapse editor")}
         >
           <PanelRightClose size={17} />
         </button>
@@ -215,7 +215,7 @@ export const EditLayerSidebar: React.FC<EditLayerSidebarProps> = ({
             type="button"
             className="flex h-9 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-800 hover:text-white"
             onClick={() => scrollTabs(-180)}
-            title="Scroll tabs left"
+            title={tr("Scroll tabs left")}
           >
             <ChevronLeft size={16} />
           </button>
@@ -241,11 +241,9 @@ export const EditLayerSidebar: React.FC<EditLayerSidebarProps> = ({
                 <button
                   key={tab.id}
                   type="button"
-                  className={`flex h-9 shrink-0 snap-start items-center gap-2 rounded-md border px-3 text-[11px] font-black uppercase tracking-[0.14em] transition-all ${
-                    isActive
+                  className={`flex h-9 shrink-0 snap-start items-center gap-2 rounded-md border px-3 text-[11px] font-black uppercase tracking-[0.14em] transition-all ${isActive
                       ? 'border-blue-500/50 bg-blue-600 text-white shadow-lg shadow-blue-950/30'
-                      : 'border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-700 hover:text-white'
-                  }`}
+                      : 'border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-700 hover:text-white'}`}
                   onClick={() => setActiveTab(tab.id)}
                 >
                   <Icon size={14} />
@@ -258,7 +256,7 @@ export const EditLayerSidebar: React.FC<EditLayerSidebarProps> = ({
             type="button"
             className="flex h-9 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-800 hover:text-white"
             onClick={() => scrollTabs(180)}
-            title="Scroll tabs right"
+            title={tr("Scroll tabs right")}
           >
             <ChevronRight size={16} />
           </button>

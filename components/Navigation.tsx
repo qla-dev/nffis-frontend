@@ -7,7 +7,7 @@ import type { AuthUser } from '../lib/auth/session';
 import { ApiUsageDashboard } from './Admin/ApiUsageDashboard';
 import { AwsUploadPanel } from './AwsUploadPanel';
 import { canUploadAws } from '../lib/auth/session';
-import { tr } from '../lib/i18n/uiText';
+import {tr, useTr } from '../lib/i18n/uiText';
 
 interface NavProps {
   state: AppState;
@@ -46,6 +46,7 @@ export const Navigation: React.FC<NavProps> = ({
   canViewUsers = false,
   onLogout,
 }) => {
+  const tr = useTr();
   const t = TRANSLATIONS[state.language];
   const languages = Object.values(Language);
   const activeLanguageIndex = languages.indexOf(state.language);
@@ -55,25 +56,24 @@ export const Navigation: React.FC<NavProps> = ({
   const isSuperAdmin = user.role?.slug === 'super-admin';
 
   const NavItem = ({ icon: Icon, label, id, onClick, color = "text-slate-400" }: any) => {
+  const tr = useTr();
     const isActive = id === 'layers' ? isLayersOpen : id === 'fwi-calculations' ? isFwiCalculationsOpen : state.view === id && !onClick;
     return (
       <button
         onClick={() => onClick ? onClick() : onSetView(id)}
-        aria-label={typeof label === 'string' ? label : undefined}
-        className={`group relative flex items-center w-full h-10 transition-all duration-150 ${
-          isActive 
-            ? 'bg-blue-600/10 text-blue-400' 
-            : 'hover:bg-slate-800/50 text-slate-400 hover:text-slate-200'
-        }`}
+        aria-label={typeof label === 'string' ? tr(label) : undefined}
+        className={`group relative flex items-center w-full h-10 transition-all duration-150 ${isActive
+            ? 'bg-blue-600/10 text-blue-400'
+            : 'hover:bg-slate-800/50 text-slate-400 hover:text-slate-200'}`}
       >
         {isActive && (
           <div className="absolute left-0 top-0 bottom-0 w-1 bg-blue-500 rounded-r-sm" />
         )}
         <div className="flex items-center justify-center min-w-[56px]">
-          <Icon size={18} strokeWidth={isActive ? 2.5 : 2} className={isActive ? 'text-blue-500' : color} />
+          <Icon size={18} strokeWidth={isActive ? 2.5 : 2} className={isActive ? "text-blue-500" : color} />
         </div>
         <span className="pointer-events-none absolute left-14 z-[5001] whitespace-nowrap rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white opacity-0 shadow-xl transition-all duration-150 group-hover:translate-x-1 group-hover:opacity-100 group-focus-visible:translate-x-1 group-focus-visible:opacity-100">
-          {label}
+          {tr(label)}
         </span>
       </button>
     );
@@ -97,15 +97,15 @@ export const Navigation: React.FC<NavProps> = ({
         {/* Navigation Groups */}
         <div className="flex-1 py-4 flex flex-col gap-1">
           <NavItem icon={Map} label={t.map} id="map" />
-          {canViewFireMonitoring && <NavItem icon={Flame} label={tr('Fire monitoring')} id="fires" color="text-orange-500" />}
+          {canViewFireMonitoring && <NavItem icon={Flame} label={"Fire monitoring"} id="fires" color="text-orange-500" />}
           {canViewPdr && <NavItem icon={FileSpreadsheet} label={pdrText(state.language).module} id="pdr" color="text-amber-500" />}
           {canViewReports && <NavItem icon={BarChart3} label={t.stats} id="stats" />}
           {canViewLayers && <NavItem icon={ListFilter} label={t.layers} id="layers" onClick={onOpenLayers} />}
-          {isSuperAdmin && onOpenFwiCalculations && <NavItem icon={Calculator} label="FWI calculations" id="fwi-calculations" onClick={onOpenFwiCalculations} />}
-          {canUploadAws(user) && <NavItem icon={UploadCloud} label={tr('Upload AWS data')} onClick={() => setShowAwsUpload(true)} />}
-          
+          {isSuperAdmin && onOpenFwiCalculations && <NavItem icon={Calculator} label={tr("FWI calculations")} id="fwi-calculations" onClick={onOpenFwiCalculations} />}
+          {canUploadAws(user) && <NavItem icon={UploadCloud} label={"Upload AWS data"} onClick={() => setShowAwsUpload(true)} />}
+
           <div className="my-2 border-t border-slate-800/30 mx-2" />
-          
+
           {canCreateReports && (
             <NavItem
               icon={AlertTriangle}
@@ -126,16 +126,16 @@ export const Navigation: React.FC<NavProps> = ({
              />
              <NavItem icon={Settings} label={t.system} id="admin" onClick={canViewUsers ? undefined : () => {}} />
              <NavItem icon={HelpCircle} label={t.support} onClick={() => {}} />
-             <NavItem icon={UserRound} label={`${user.username} · ${user.role?.name || 'No role'}${isSuperAdmin ? ' · API usage' : ''}`} onClick={() => isSuperAdmin && setShowApiUsage(true)} />
-             <NavItem icon={LogOut} label={tr('Sign out')} onClick={onLogout} color="text-red-400" />
+             <NavItem icon={UserRound} label={`${user.username} · ${user.role?.name || "No role"}${isSuperAdmin ? " · " + tr("API usage") : ''}`} onClick={() => isSuperAdmin && setShowApiUsage(true)} />
+             <NavItem icon={LogOut} label={"Sign out"} onClick={onLogout} color="text-red-400" />
            </div>
         </div>
       </nav>
 
       {/* Mobile bottom navigation */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 grid grid-cols-5 items-center p-2 pb-[max(1rem,env(safe-area-inset-bottom))] z-[5000] shadow-[0_-10px_40px_rgba(0,0,0,0.8)]">
-        <button 
-          onClick={() => onSetView('map')} 
+        <button
+          onClick={() => onSetView('map')}
           className={`flex flex-col items-center justify-center gap-1 transition-colors w-full ${state.view === 'map' ? 'text-blue-500' : 'text-slate-500'}`}
         >
           <Map size={20} />
@@ -151,7 +151,7 @@ export const Navigation: React.FC<NavProps> = ({
             <Flame size={20} /><span className="w-full truncate px-1 text-center text-[10px] font-bold uppercase tracking-widest">{tr('Fires')}</span>
           </button>
         ) : <span />}
-        
+
         {/* Middle action */}
         <div className="flex justify-center w-full">
           {canCreateReports && (
@@ -190,8 +190,8 @@ export const Navigation: React.FC<NavProps> = ({
         type="button"
         onClick={onLogout}
         className="fixed left-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[5000] flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-900/95 text-slate-300 shadow-xl md:hidden"
-        title={`Sign out ${user.username}`}
-        aria-label={`Sign out ${user.username}`}
+        title={tr("Sign out {0}", [user.username])}
+        aria-label={tr("Sign out {0}", [user.username])}
       >
         <LogOut size={14} className="text-red-400" />
       </button>

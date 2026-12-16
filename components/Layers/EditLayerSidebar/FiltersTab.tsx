@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../../lib/i18n/uiText';
 import React, { useEffect, useState } from 'react';
 import { Check, Search, X } from 'lucide-react';
 import type {
@@ -31,6 +32,7 @@ export const FiltersTab: React.FC<FiltersTabProps> = ({
   onUpdateFilter,
   onClearFilter,
 }) => {
+  const tr = useTr();
   const [options, setOptions] = useState<DatasetFilterOption[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -69,16 +71,14 @@ export const FiltersTab: React.FC<FiltersTabProps> = ({
             value={currentFilter.q || ''}
             onChange={(event) => updateFilter((current) => ({ ...current, q: event.target.value }))}
             className="h-full min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-slate-600"
-            placeholder="Search attributes"
+            placeholder={tr("Search attributes")}
           />
         </div>
 
         {isLoading ? (
-          <div className="p-3 text-sm font-bold text-slate-500">Loading filters...</div>
+          <div className="p-3 text-sm font-bold text-slate-500">{tr("Loading filters...")}</div>
         ) : options.length === 0 ? (
-          <div className="rounded-md border border-slate-800 bg-slate-950/70 p-3 text-sm font-bold text-slate-500">
-            No indexed filters
-          </div>
+          <div className="rounded-md border border-slate-800 bg-slate-950/70 p-3 text-sm font-bold text-slate-500">{tr("No indexed filters ")}</div>
         ) : (
           <div className="space-y-4">
             {options.map((option) => (
@@ -99,9 +99,7 @@ export const FiltersTab: React.FC<FiltersTabProps> = ({
         onClick={() => onClearFilter(layer.id)}
         className="flex h-10 w-full items-center justify-center gap-2 rounded-md border border-slate-800 bg-slate-950 text-xs font-black uppercase tracking-[0.16em] text-slate-400 transition-colors hover:border-slate-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
       >
-        <X size={15} />
-        Clear {count > 0 ? count : ''} Filters
-      </button>
+        <X size={15} />{tr("Clear ")}{count > 0 ? count : ''}{tr(" Filters ")}</button>
     </div>
   );
 };
@@ -113,6 +111,7 @@ interface FilterFieldProps {
 }
 
 const FilterField: React.FC<FilterFieldProps> = ({ option, filter, onChange }) => {
+  const tr = useTr();
   const selectedValues = filter.values?.[option.name] || [];
 
   if (option.kind === 'range') {
@@ -122,7 +121,7 @@ const FilterField: React.FC<FilterFieldProps> = ({ option, filter, onChange }) =
           <h4 className="truncate text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
             {option.name}
           </h4>
-          <span className="text-[10px] font-bold text-slate-600">Range</span>
+          <span className="text-[10px] font-bold text-slate-600">{tr("Range")}</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <input
@@ -132,7 +131,7 @@ const FilterField: React.FC<FilterFieldProps> = ({ option, filter, onChange }) =
               min: { ...(current.min || {}), [option.name]: event.target.value },
             }))}
             className="h-9 rounded-md border border-slate-800 bg-slate-950 px-3 text-xs text-white outline-none placeholder:text-slate-600 focus:border-blue-500/70"
-            placeholder={option.min !== null && option.min !== undefined ? String(option.min) : 'Min'}
+            placeholder={option.min !== null && option.min !== undefined ? String(option.min) : tr("Min")}
           />
           <input
             value={filter.max?.[option.name] || ''}
@@ -141,7 +140,7 @@ const FilterField: React.FC<FilterFieldProps> = ({ option, filter, onChange }) =
               max: { ...(current.max || {}), [option.name]: event.target.value },
             }))}
             className="h-9 rounded-md border border-slate-800 bg-slate-950 px-3 text-xs text-white outline-none placeholder:text-slate-600 focus:border-blue-500/70"
-            placeholder={option.max !== null && option.max !== undefined ? String(option.max) : 'Max'}
+            placeholder={option.max !== null && option.max !== undefined ? String(option.max) : tr("Max")}
           />
         </div>
       </section>
@@ -176,7 +175,7 @@ const FilterField: React.FC<FilterFieldProps> = ({ option, filter, onChange }) =
               })}
               className="text-[10px] font-black uppercase tracking-[0.1em] text-blue-400 transition-colors hover:text-blue-300"
             >
-              {allSelected ? 'None' : 'All'}
+              {allSelected ? tr("None") : tr("All")}
             </button>
           )}
         </div>
@@ -206,16 +205,14 @@ const FilterField: React.FC<FilterFieldProps> = ({ option, filter, onChange }) =
                   };
                 });
               }}
-              className={`flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left transition-colors ${
-                checked
+              className={`flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left transition-colors ${checked
                   ? 'border-blue-500/50 bg-blue-600/10'
-                  : 'border-transparent bg-slate-950/70 hover:border-slate-800'
-              }`}
+                  : 'border-transparent bg-slate-950/70 hover:border-slate-800'}`}
             >
               <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${checked ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700'}`}>
                 {checked && <Check size={11} />}
               </span>
-              <span className="min-w-0 flex-1 truncate text-xs font-bold text-slate-300">{entry.label || value || 'Blank'}</span>
+              <span className="min-w-0 flex-1 truncate text-xs font-bold text-slate-300">{entry.label || value || tr("Blank")}</span>
               <span className="text-[10px] font-bold text-slate-600">{entry.count}</span>
             </button>
           );

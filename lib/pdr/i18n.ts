@@ -1,4 +1,5 @@
 import { Language } from '../../types';
+import { localizeDictionary, localeFor, translate } from '../i18n/uiText';
 
 const en = {
   module: 'Damage reports (PDR)',
@@ -301,20 +302,25 @@ const bs: PdrText = {
 };
 
 export function pdrText(language: Language): PdrText {
-  return language === Language.BS ? bs : en;
+  return language === Language.BS ? bs : language === Language.JA ? localizeDictionary(en, language) : en;
 }
 
 export function bilingual(label: { en: string; bs: string } | undefined, language: Language): string {
   if (!label) return '';
-  return language === Language.BS ? label.bs : label.en;
+  return language === Language.BS ? label.bs : translate(label.en, language);
+}
+
+export function formatHistoryDate(date: Date, language: Language): string {
+  const locale = language === Language.BS ? 'en-GB' : localeFor(language);
+  return new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date);
 }
 
 export function formatNumber(value: number | null | undefined, digits = 2, language: Language = Language.EN): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—';
-  return new Intl.NumberFormat(language === Language.BS ? 'bs-BA' : 'en-GB', { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(value);
+  return new Intl.NumberFormat(localeFor(language), { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(value);
 }
 
 export function formatMoney(value: number | undefined, currency = 'EUR', language: Language = Language.EN): string {
   if (value === undefined) return '—';
-  return new Intl.NumberFormat(language === Language.BS ? 'bs-BA' : 'en-GB', { style: 'currency', currency, maximumFractionDigits: 0 }).format(value);
+  return new Intl.NumberFormat(localeFor(language), { style: 'currency', currency, maximumFractionDigits: 0 }).format(value);
 }

@@ -1,0 +1,102 @@
+{
+  "checks": [
+    "fwi: real authenticated raster rendered",
+    "Previous day stays visible while next raster request is held",
+    "FWI oldest date selected",
+    "angstrom: real authenticated raster rendered",
+    "gfdi: real authenticated raster rendered",
+    "kbdi: real authenticated raster rendered",
+    "ndvi: real authenticated raster rendered",
+    "ndii: real authenticated raster rendered",
+    "vegetation-dryness: real authenticated raster rendered",
+    "AWS explanation displayed; no false raster",
+    "Mobile fits viewport"
+  ],
+  "javascript_errors": [],
+  "failed_artifacts": [],
+  "environment": "pdrdev",
+  "dates": {
+    "fwi": 308,
+    "angstrom": 308,
+    "gfdi": 308,
+    "kbdi": 308,
+    "fwi_aws": 0,
+    "vegetation-dryness": 2,
+    "ndvi": 2,
+    "ndii": 2,
+    "hotspots": 0
+  },
+  "vegetation_refresh": {
+    "status": "success",
+    "started_at": "2026-11-04T15:41:04+00:00",
+    "finished_at": "2026-11-04T15:51:37+00:00"
+  },
+  "vegetation": {
+    "vegetation-dryness": {
+      "date": "2026-11-04",
+      "title": "BiH vegetation dryness (2026-10-20\u20132026-11-04)",
+      "acquisition_date_range": [
+        "2026-10-20",
+        "2026-11-04"
+      ],
+      "source": "Element 84 Earth Search Sentinel-2 L2A",
+      "freshness": {
+        "newest_age_days": 0,
+        "oldest_age_days": 15,
+        "state": "recent",
+        "stale_after_days": 14
+      },
+      "quality": {
+        "vegetation_coverage_fraction": 0.7519364960460067,
+        "minimum_coverage_fraction": 0.1,
+        "cloud_mask": "Sentinel-2 SCL=4",
+        "max_scene_cloud_cover_pct": 65
+      },
+      "relative_dryness": true
+    },
+    "ndvi": {
+      "date": "2026-11-04",
+      "title": "BiH NDVI vegetation greenness (2026-10-20\u20132026-11-04)",
+      "acquisition_date_range": [
+        "2026-10-20",
+        "2026-11-04"
+      ],
+      "source": "Element 84 Earth Search Sentinel-2 L2A",
+      "freshness": {
+        "newest_age_days": 0,
+        "oldest_age_days": 15,
+        "state": "recent",
+        "stale_after_days": 14
+      },
+      "quality": {
+        "vegetation_coverage_fraction": 0.7519364960460067,
+        "minimum_coverage_fraction": 0.1,
+        "cloud_mask": "Sentinel-2 SCL=4",
+        "max_scene_cloud_cover_pct": 65
+      },
+      "relative_dryness": false
+    },
+    "ndii": {
+      "date": "2026-11-04",
+      "title": "BiH NDII vegetation moisture (2026-10-20\u20132026-11-04)",
+      "acquisition_date_range": [
+        "2026-10-20",
+        "2026-11-04"
+      ],
+      "source": "Element 84 Earth Search Sentinel-2 L2A",
+      "freshness": {
+        "newest_age_days": 0,
+        "oldest_age_days": 15,
+        "state": "recent",
+        "stale_after_days": 14
+      },
+      "quality": {
+        "vegetation_coverage_fraction": 0.7519364960460067,
+        "minimum_coverage_fraction": 0.1,
+        "cloud_mask": "Sentinel-2 SCL=4",
+        "max_scene_cloud_cover_pct": 65
+      },
+      "relative_dryness": false
+    }
+  }
+}

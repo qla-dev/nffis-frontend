@@ -1,0 +1,328 @@
+/** English source | Bosnian | Japanese. Scientific symbols and acronyms stay unchanged. */
+const rows = `
+Bosnian NFFIS FWI uses the original ISI and BUI estimates from temperature, humidity, wind and dry days. Canadian FWI is a separate COG layer.|Bosanski NFFIS FWI koristi originalne procjene ISI i BUI iz temperature, vlažnosti, vjetra i suhih dana. Kanadski FWI je zaseban COG sloj.|ボスニア方式NFFIS FWIは気温・湿度・風速・乾燥日数から元のISIとBUI推定値を使用します。カナダ方式FWIは別のCOGレイヤーです。
+No saved daily products yet ({0}).|Još nema sačuvanih dnevnih proizvoda ({0}).|保存済みの日次プロダクトはまだありません（{0}）。
+Forest type: 100 m overview when zoomed out; 20 m detail when zoomed in. Green = broad-leaved, blue = coniferous; the 100 m layer also includes mixed forest.|Tip šume: pregled na 100 m pri udaljavanju, detalj na 20 m pri približavanju. Zeleno = listopadna, plavo = četinarska; sloj od 100 m uključuje i mješovitu šumu.|森林種別：縮小時は100 mの概要、拡大時は20 mの詳細です。緑＝広葉樹林、青＝針葉樹林。100 mレイヤーには混交林も含まれます。
+{0} providers exceed the configured 70% warning threshold.|Broj pružalaca iznad zadanog praga upozorenja od 70%: {0}.|設定された70%の警告しきい値を超えたプロバイダー数：{0}。
+Surface moisture|Površinska vlažnost|表層水分
+Deep drought|Duboka suša|深層の乾燥
+Dry days = count of daily precipitation totals < 2 mm in the displayed window|Suhi dani = broj dana s ukupnim padavinama < 2 mm u prikazanom periodu|乾燥日数 = 表示期間内の日降水量が2 mm未満の日数
+ISI = wind × 0.12 × (1 + max(0, 30 − humidity) / 60) × (max(0, temperature) / 15)|ISI = vjetar × 0.12 × (1 + max(0, 30 − vlaga) / 60) × (max(0, temperatura) / 15)|ISI = 風速 × 0.12 × (1 + max(0, 30 − 湿度) / 60) × (max(0, 気温) / 15)
+BUI = dry days × 6 + max(0, temperature) / 8|BUI = suhi dani × 6 + max(0, temperatura) / 8|BUI = 乾燥日数 × 6 + max(0, 気温) / 8
+fD = 0.626 × BUI^0.809 + 2 (BUI ≤ 80); otherwise 1000 / (25 + 108.64 × exp(−0.023 × BUI))|fD = 0.626 × BUI^0.809 + 2 (BUI ≤ 80); inače 1000 / (25 + 108.64 × exp(−0.023 × BUI))|fD = 0.626 × BUI^0.809 + 2 (BUI ≤ 80)、それ以外は 1000 / (25 + 108.64 × exp(−0.023 × BUI))
+FWI = exp(2.72 × (0.434 × ln(B))^0.647) when B > 1; otherwise max(0, B)|FWI = exp(2.72 × (0.434 × ln(B))^0.647) kada je B > 1; inače max(0, B)|FWI = B > 1 の場合 exp(2.72 × (0.434 × ln(B))^0.647)、それ以外は max(0, B)
+No saved {0} product for {1}.|Nema sačuvanog proizvoda {0} za {1}.|{1}の保存済み{0}プロダクトはありません。
+Automatic stations|Automatske Stanice|自動観測所
+Broad-leaved trees|Bjelogorica|広葉樹
+Historical FWI raster date|Datum historijskog FWI rastera|過去のFWIラスターの日付
+Date displayed on the map|Datum prikazan na mapi|地図の表示日付
+FWI end date|FWI do datuma|FWI終了日
+FWI start date|FWI od datuma|FWI開始日
+Historical {0}|Historijski {0}|過去の{0}
+INPUT PARAMETERS|INPUT PARAMETRI|入力パラメーター
+Unclassified sensors|Neklasifikovani senzori|未分類センサー
+Select another location|Odaberi drugu lokaciju|別の地点を選択
+Select a location|Odaberi lokaciju|地点を選択
+Response time 12–15 days|Odziv 12-15 dana|応答時間12～15日
+Response time < 1h|Odziv na promjene < 1h|変化への応答時間1時間未満
+Precipitation station|Padavinska|降水観測所
+Previous FWI date|Prethodni FWI datum|前のFWI日付
+Click on the map for analysis|Pritisnite na mapu za analizu|地図をクリックして分析
+FORMULA STRUCTURE|STRUKTURA FORMULE|計算式の構造
+Middle layer|Srednji sloj|中間層
+VEGETATION FACTOR|VEGETACIJSKI FAKTOR|植生係数
+Wind|Vjetar|風
+Humidity|Vlaga|湿度
+Never|nikad|なし
+Unable to initialize the secure session.|Nije moguće pokrenuti sigurnu sesiju.|安全なセッションを開始できません。
+Unauthenticated.|Niste prijavljeni.|ログインしていません。
+This action is unauthorized.|Nemate dozvolu za ovu radnju.|この操作は許可されていません。
+The weather service has reached its request limit (429). Try again later.|Vremenski servis je dostigao ograničenje zahtjeva (429). Pokušajte kasnije.|気象サービスのリクエスト上限（429）に達しました。後ほどお試しください。
+Weather data is unavailable right now. Please try again.|Vremenski podaci trenutno nisu dostupni. Pokušajte ponovo.|現在、気象データを取得できません。もう一度お試しください。
+API request failed with {0}.|API zahtjev nije uspio (status {0}).|APIリクエストに失敗しました（状態{0}）。
+Calculations|Proračuni|計算
+Formula comparison|Poređenje formula|計算式の比較
+Selected location|Odabrana lokacija|選択地点
+National overview|Državni pregled|全国概要
+FWI calculations|FWI proračuni|FWI計算
+FWI calculation details|Detalji FWI proračuna|FWI計算の詳細
+FWI calculator sections|Sekcije FWI kalkulatora|FWI計算のタブ
+Close FWI calculations|Zatvori FWI proračune|FWI計算を閉じる
+Superadmin · Bosnian and Canadian|Superadmin · bosanski i kanadski|スーパー管理者・ボスニア方式とカナダ方式
+Calculation date|Datum proračuna|計算日
+FWI calculation date|Datum FWI proračuna|FWI計算日
+Today|Danas|今日
+Current weather - refreshes every 15 minutes|Trenutno vrijeme - osvježava se svakih 15 minuta|現在の気象・15分ごとに更新
+Historical weather|Historijski vremenski podaci|過去の気象
+ - fetched {0}| - preuzeto {0}|・取得時刻 {0}
+Refresh weather|Osvježi vremenske podatke|気象を更新
+Saved Canadian map dates (archive)|Datumi sačuvanih kanadskih mapa (arhiva)|保存済みカナダ方式地図の日付（アーカイブ）
+Saved Canadian FWI date|Datum sačuvanog kanadskog FWI-ja|保存済みカナダ方式FWIの日付
+Choose a saved date|Odaberi sačuvani datum|保存日を選択
+Saved map archive ends on|Arhiva sačuvanih mapa završava|保存地図の最終日
+. Choose Today for the current-weather calculation; it does not require a saved map.|. Odaberite Danas za proračun s trenutnim vremenom; sačuvana mapa nije potrebna.|。現在の気象で計算するには「今日」を選択します。保存地図は不要です。
+Select a location to inspect its FWI.|Odaberite lokaciju za pregled FWI-ja.|FWIを確認する地点を選択してください。
+Select location on map|Odaberi lokaciju na mapi|地図上で地点を選択
+Bosnian: arithmetic mean of|Bosanski: aritmetička sredina za|ボスニア方式：算術平均の対象は
+map sampling locations, not an area-weighted national index. The parameter comparison below uses the selected individual sample for both formulas. The saved Canadian raster mean is a separate reference.|uzorkovanih lokacija na mapi, a ne državni indeks ponderisan površinom. Poređenje parametara koristi isti odabrani uzorak za obje formule. Sredina sačuvanog kanadskog rastera je zasebna referenca.|か所の地図上の標本地点であり、面積加重の全国指数ではありません。以下の比較では両方式に同じ標本を使用します。保存済みカナダ方式ラスターの平均値は別の参考値です。
+Loading calculation inputs…|Učitavanje ulaznih podataka…|計算入力を読み込み中…
+Inspect an individual sample|Pregledaj pojedinačni uzorak|個別の標本を確認
+FWI sample location|Lokacija FWI uzorka|FWI標本地点
+Bosnian NFFIS FWI · original formula|Bosanski NFFIS FWI · izvorna formula|ボスニア方式NFFIS FWI・元の計算式
+Inputs and intermediate values|Ulazi i međurezultati|入力値と中間値
+Temperature (°C)|Temperatura (°C)|気温 (°C)
+Humidity (%)|Vlažnost (%)|湿度 (%)
+Wind (km/h)|Vjetar (km/h)|風速 (km/h)
+Dry days (< 2 mm)|Suhi dani (< 2 mm)|乾燥日数 (< 2 mm)
+ISI estimate|Procjena ISI|ISI推定値
+BUI estimate|Procjena BUI|BUI推定値
+Drought function fD|Funkcija suše fD|干ばつ関数 fD
+Daily precipitation and dry-day count|Dnevne padavine i broj suhih dana|日降水量と乾燥日数
+. Current-day calculations retain the original window, including forecast days; historical calculations use only dates through the selected day.|. Današnji proračuni zadržavaju izvorni period, uključujući prognozu; historijski proračuni koriste datume do odabranog dana.|。当日の計算は予報日を含む元の期間を使用し、過去の計算は選択日までのデータを使用します。
+Original formula|Izvorna formula|元の計算式
+The original NFFIS estimates of ISI and BUI are distinct from the stateful Canadian moisture codes.|Izvorne NFFIS procjene ISI-ja i BUI-ja razlikuju se od kanadskih kodova vlažnosti koji zavise od prethodnog stanja.|元のNFFISのISI・BUI推定値は、前日から状態を引き継ぐカナダ方式の水分コードとは異なります。
+Daily Angstr?m, GFDI and KBDI|Dnevni Angström, GFDI i KBDI|日次Angström・GFDI・KBDI
+13:00 Angstr?m, noon GFDI and daily KBDI for this location. KBDI replays|Za ovu lokaciju: Angström u 13:00, podnevni GFDI i dnevni KBDI. KBDI koristi|この地点の13時のAngström、正午のGFDI、日次KBDI。KBDIの再計算日数：
+available days; saved raster values can differ. Open Formula comparison to inspect or edit these inputs.|dostupnih dana; sačuvani raster može se razlikovati. Otvorite Poređenje formula za pregled ili izmjenu ulaza.|日分のデータを使用します。保存ラスターとは異なる場合があります。「計算式の比較」で入力を確認・編集できます。
+Canadian FWI -|Kanadski FWI -|カナダ方式FWI -
+. Previous moisture codes come from the available daily replay. This calculation uses the displayed weather hour.|. Prethodni kodovi vlažnosti potiču iz dostupnih dnevnih podataka. Proračun koristi prikazani sat vremenskih podataka.|。前回の水分コードは利用可能な日次データから再計算します。この計算には表示された時刻の気象を使用します。
+Canadian inputs and intermediate values|Kanadski ulazi i međurezultati|カナダ方式の入力値と中間値
+Saved Canadian map (optional reference)|Sačuvana kanadska mapa (opcionalna referenca)|保存済みカナダ方式地図（参考）
+Canadian FWI COG · saved product|Kanadski FWI COG · sačuvani proizvod|カナダ方式FWI COG・保存済みプロダクト
+Checking saved map dates...|Provjera datuma sačuvanih mapa...|保存地図の日付を確認中...
+No Canadian COG is saved for|Kanadski COG nije sačuvan za|カナダ方式COGが保存されていない日付：
+This refers only to the saved map archive. The Formula comparison tab calculates Canadian FWI directly and does not require a saved raster.|Ovo se odnosi samo na arhivu mapa. Poređenje formula računa kanadski FWI direktno i ne zahtijeva sačuvani raster.|これは保存地図のアーカイブに関する情報です。「計算式の比較」では保存ラスターなしでカナダ方式FWIを直接計算できます。
+Saved grid mean; detailed inputs below are for the grid point nearest the selected Bosnian sample|Sredina sačuvane mreže; detaljni ulazi su za tačku najbližu odabranom bosanskom uzorku|保存グリッドの平均値。以下の入力は選択したボスニア方式標本に最も近いグリッド地点の値です
+Nearest saved grid point: {0}, {1}|Najbliža sačuvana tačka: {0}, {1}|最寄りの保存グリッド地点：{0}, {1}
+Exact input records are unavailable for this older Canadian product.|Tačni ulazni zapisi nisu dostupni za ovaj stariji kanadski proizvod.|この古いカナダ方式プロダクトには正確な入力記録がありません。
+New products retain weather inputs, previous moisture codes and all intermediate indices.|Novi proizvodi čuvaju vremenske ulaze, prethodne kodove vlažnosti i sve međuindekse.|新しいプロダクトでは気象入力、前回の水分コード、全中間指数を保存します。
+Loading saved product…|Učitavanje sačuvanog proizvoda…|保存プロダクトを読み込み中…
+Canadian current-weather calculation requires a complete 24-hour rainfall window. Use the Formula comparison tab to enter the missing parameter.|Kanadski proračun zahtijeva potpune 24-satne padavine. Unesite nedostajući parametar u Poređenju formula.|カナダ方式の計算には完全な24時間降水量が必要です。「計算式の比較」で不足する値を入力してください。
+Canadian point recalculation ·|Kanadski proračun tačke ·|カナダ方式の地点再計算・
+daily updates. FFMC → DMC → DC → ISI → BUI → FWI.|dnevnih koraka. FFMC → DMC → DC → ISI → BUI → FWI.|回の日次更新。FFMC → DMC → DC → ISI → BUI → FWI。
+Compare formulas · same weather inputs|Poredi formule · isti vremenski ulazi|計算式の比較・同一の気象入力
+FWI parameter comparison|Poređenje FWI parametara|FWIパラメータの比較
+Both formulas use the temperature, humidity and wind below. Bosnian FWI uses the dry-day count; Canadian FWI uses 24-hour rain and previous moisture codes. Edit parameters to compare their response.|Obje formule koriste temperaturu, vlažnost i vjetar ispod. Bosanski FWI koristi broj suhih dana; kanadski FWI koristi 24-satnu kišu i prethodne kodove vlažnosti. Izmijenite parametre radi poređenja.|両方式は以下の気温・湿度・風速を使用します。ボスニア方式は乾燥日数、カナダ方式は24時間降水量と前回の水分コードを使用します。パラメータを編集して変化を比較してください。
+Reset to loaded inputs|Vrati učitane ulaze|読み込んだ入力に戻す
+Previous codes come from the available daily replay before the selected day, starting at FFMC 85, DMC 6, DC 15. Without earlier observations these defaults are used. This scenario applies one update at the displayed hour; the saved map and daily noon replay may differ.|Prethodni kodovi računaju se iz dostupnih dana prije odabranog datuma, počevši od FFMC 85, DMC 6, DC 15. Bez ranijih opažanja koriste se te početne vrijednosti. Scenarij primjenjuje jedan korak u prikazanom satu; sačuvana mapa i podnevni proračun mogu se razlikovati.|前回のコードは選択日前の利用可能な日次データからFFMC 85、DMC 6、DC 15を初期値として計算します。以前の観測がなければ初期値を使用します。このシナリオは表示時刻で1回更新するため、保存地図や正午の日次再計算とは異なる場合があります。
+A complete 24-hour rain window is unavailable. Enter a rain total to calculate the Canadian result.|Potpuni 24-satni podaci o kiši nisu dostupni. Unesite zbir padavina za kanadski proračun.|完全な24時間降水量がありません。カナダ方式の計算には合計降水量を入力してください。
+Enter valid values for every parameter; month and dry days must be whole numbers.|Unesite ispravne vrijednosti za sve parametre; mjesec i suhi dani moraju biti cijeli brojevi.|すべてのパラメータに有効な値を入力してください。月と乾燥日数は整数です。
+- = not used by this formula or unavailable. Bosnian ISI and BUI are estimates.|- = formula ne koristi vrijednost ili ona nije dostupna. Bosanski ISI i BUI su procjene。|- = この方式では未使用、または利用不可。ボスニア方式のISIとBUIは推定値です。
+Bosnian and Canadian FWI comparison|Poređenje bosanskog i kanadskog FWI-ja|ボスニア方式とカナダ方式のFWI比較
+Parameter|Parametar|パラメータ
+Bosnian|Bosanski|ボスニア方式
+Canadian|Kanadski|カナダ方式
+Canadian − Bosnian:|Kanadski − bosanski:|カナダ方式 − ボスニア方式：
+FWI difference|FWI razlika|FWIの差
+Rain, previous 24 h (mm)|Kiša, prethodna 24 h (mm)|過去24時間の降水量 (mm)
+Month|Mjesec|月
+Previous FFMC|Prethodni FFMC|前回のFFMC
+Previous DMC|Prethodni DMC|前回のDMC
+Previous DC|Prethodni DC|前回のDC
+Updated FFMC|Ažurirani FFMC|更新後のFFMC
+Updated DMC|Ažurirani DMC|更新後のDMC
+Updated DC|Ažurirani DC|更新後のDC
+Fine-fuel moisture m|Vlažnost sitnog goriva m|微細燃料の含水率 m
+Wind function fW|Funkcija vjetra fW|風関数 fW
+Fuel function fF|Funkcija goriva fF|燃料関数 fF
+Point FWI|FWI tačke|地点FWI
+Observation|Opažanje|観測
+What does {0} stand for?|Šta znači {0}?|{0}とは何ですか？
+Fine Fuel Moisture Code: describes moisture in surface litter and small dead fuels. Higher values indicate drier fine fuels.|Kod vlažnosti sitnog goriva: opisuje vlažnost površinske prostirke i sitnog mrtvog goriva. Više vrijednosti znače suhlje gorivo.|微細燃料水分コード：地表の落葉や細かい枯死燃料の水分を示します。値が大きいほど乾燥しています。
+Duff Moisture Code: describes moisture in loosely compacted organic material below the surface and medium-sized woody fuels. Higher values indicate drier fuels.|Kod vlažnosti humusa: opisuje vlažnost rastresitog organskog materijala ispod površine i srednje krupnog drvnog goriva. Više vrijednosti znače suhlje gorivo.|腐植水分コード：地表下の緩く堆積した有機物と中程度の木質燃料の水分を示します。値が大きいほど乾燥しています。
+Drought Code: describes moisture in deep, compact organic layers. It tracks longer-term drying; higher values indicate drier deep fuels.|Kod suše: opisuje vlažnost dubokih, zbijenih organskih slojeva. Prati dugotrajno isušivanje; više vrijednosti znače suhlje duboko gorivo.|干ばつコード：深部の密な有機層の水分を示します。長期的な乾燥を追跡し、値が大きいほど深部燃料が乾燥しています。
+13:00 temperature (°C)|Temperatura u 13:00 (°C)|13時の気温 (°C)
+13:00 humidity (%)|Vlažnost u 13:00 (%)|13時の湿度 (%)
+Noon temperature (°C)|Podnevna temperatura (°C)|正午の気温 (°C)
+Noon humidity (%)|Podnevna vlažnost (%)|正午の湿度 (%)
+Noon wind (km/h)|Podnevni vjetar (km/h)|正午の風速 (km/h)
+Noon-to-noon rainfall (mm)|Padavine od podneva do podneva (mm)|正午から正午までの降水量 (mm)
+Daily maximum temperature (°C)|Najviša dnevna temperatura (°C)|日最高気温 (°C)
+Grass curing (%)|Osušenost trave (%)|草の枯死率 (%)
+Previous KBDI (mm)|Prethodni KBDI (mm)|前回のKBDI (mm)
+Remaining interception allowance (mm)|Preostalo zadržavanje kiše (mm)|残りの遮断雨量 (mm)
+Mean annual rainfall (mm)|Prosječne godišnje padavine (mm)|平均年降水量 (mm)
+Daily supplementary index results|Rezultati dnevnih dodatnih indeksa|日次補助指数の結果
+Supplementary index formula comparison|Poređenje formula dodatnih indeksa|補助指数の計算式比較
+Angström, GFDI and KBDI calculations|Proračuni Angströma, GFDI-ja i KBDI-ja|Angström・GFDI・KBDIの計算
+Custom scenario|Prilagođeni scenarij|カスタムシナリオ
+Loaded daily weather|Učitani dnevni vremenski podaci|読み込み済み日次気象
+. Angström uses 13:00; GFDI uses noon; KBDI uses the daily maximum and complete noon-to-noon rainfall. These daily inputs differ from the current-hour FWI scenario above.|. Angström koristi 13:00; GFDI podne; KBDI dnevni maksimum i potpune padavine od podneva do podneva. Ovi dnevni ulazi razlikuju se od gornjeg FWI scenarija za trenutni sat.|。Angströmは13時、GFDIは正午、KBDIは日最高気温と正午間の完全な降水量を使用します。上の現在時刻のFWIシナリオとは入力が異なります。
+Supplementary {0}|Dodatni indeks: {0}|補助指数：{0}
+Reset supplementary inputs|Vrati ulaze dodatnih indeksa|補助指数の入力を戻す
+Grass curing and annual rainfall are configured assumptions. Previous KBDI replays|Osušenost trave i godišnje padavine su podešene pretpostavke. Prethodni KBDI koristi|草の枯死率と年降水量は設定された仮定値です。前回KBDIの再計算日数：
+available days from the configured initial state. This independent point calculation can differ from the saved grid's longer warm-up. Missing inputs remain blank.|dostupnih dana od početnog stanja. Nezavisni proračun tačke može se razlikovati od sačuvane mreže s dužim početnim periodom. Nedostajući ulazi ostaju prazni.|日分を初期状態から再計算します。保存グリッドはより長い初期期間を使うため、この独立した地点計算と異なる場合があります。不足する入力は空欄のままです。
+Angström formula and terms|Angströmova formula i članovi|Angströmの計算式と各項
+Humidity term:|Član vlažnosti:|湿度項：
+; temperature term:|; temperaturni član:|；気温項：
+. Lower values mean greater danger.|. Niže vrijednosti znače veću opasnost.|。低い値ほど危険です。
+GFDI formula and assumptions|GFDI formula i pretpostavke|GFDIの計算式と仮定
+T in °C, RH and curing C in %, wind V in km/h. C = 0 produces zero. This is McArthur Mark 3, not a measured grass moisture value.|T u °C, RH i osušenost C u %, vjetar V u km/h. C = 0 daje nulu. Ovo je McArthur Mark 3, a ne izmjerena vlažnost trave.|Tは°C、RHと枯死率Cは%、風速Vはkm/hです。C = 0の結果は0です。McArthur Mark 3であり、実測の草水分ではありません。
+KBDI water balance and drying|KBDI vodni bilans i sušenje|KBDIの水収支と乾燥
+Q = max(0, previous KBDI − effective rain)|Q = max(0, prethodni KBDI − efektivna kiša)|Q = max(0, 前回のKBDI − 有効降雨)
+Today = clamp(Q + D, 0, 203.2) mm. R is mean annual rainfall in mm. The first 5.08 mm of each rain spell is intercepted; unused allowance carries into consecutive wet days and resets after a dry day.|Danas = clamp(Q + D, 0, 203.2) mm. R su prosječne godišnje padavine u mm. Prvih 5,08 mm svakog kišnog perioda se zadržava; neiskorišteni dio prenosi se kroz uzastopne kišne dane i resetuje nakon suhog dana.|当日値 = clamp(Q + D, 0, 203.2) mm。Rは平均年降水量（mm）です。各降雨期間の最初の5.08 mmを遮断し、未使用分は連続する降雨日に繰り越され、乾燥日の後にリセットされます。
+KBDI calculation steps|Koraci KBDI proračuna|KBDIの計算手順
+Intercepted rain (mm)|Zadržana kiša (mm)|遮断降雨量 (mm)
+Effective rain (mm)|Efektivna kiša (mm)|有効降雨量 (mm)
+Deficit after rain (mm)|Deficit nakon kiše (mm)|降雨後の不足量 (mm)
+Drying increment (mm)|Povećanje zbog sušenja (mm)|乾燥増分 (mm)
+Next interception allowance (mm)|Sljedeće zadržavanje (mm)|次回の遮断雨量 (mm)
+Saved Angström, GFDI and KBDI maps|Sačuvane mape Angströma, GFDI-ja i KBDI-ja|保存済みAngström・GFDI・KBDI地図
+Saved index|Sačuvani indeks|保存済み指数
+Saved supplementary index|Sačuvani dodatni indeks|保存済み補助指数
+Select a location first.|Prvo odaberite lokaciju.|先に地点を選択してください。
+Loading saved index…|Učitavanje sačuvanog indeksa…|保存指数を読み込み中…
+Saved national grid mean|Sačuvana državna sredina mreže|保存済み全国グリッド平均
+Nearest saved grid point|Najbliža sačuvana tačka mreže|最寄りの保存グリッド地点
+Saved supplementary value|Sačuvana vrijednost dodatnog indeksa|保存済み補助指数値
+Audit point:|Tačka zapisa proračuna:|計算記録の地点：
+Detailed inputs below belong to this individual grid point, not to the national mean.|Detaljni ulazi ispod odnose se na pojedinačnu tačku, a ne na državni prosjek.|以下の入力はこの個別グリッド地点の値であり、全国平均ではありません。
+Saved supplementary calculation inputs|Sačuvani ulazi dodatnog proračuna|保存済み補助指数の計算入力
+Exact inputs are unavailable for this older product. The saved raster value is retained; it is not replaced with a new calculation.|Tačni ulazi nisu dostupni za ovaj stariji proizvod. Sačuvana vrijednost rastera ostaje i ne zamjenjuje se novim proračunom.|この古いプロダクトには正確な入力がありません。保存ラスター値を保持し、新しい計算には置き換えません。
+Canadian archive is unavailable.|Kanadska arhiva nije dostupna.|カナダ方式のアーカイブを利用できません。
+Very low|Vrlo niska|非常に低い
+Very Low|Vrlo niska|非常に低い
+Low|Niska|低い
+Moderate|Umjerena|中程度
+High|Visoka|高い
+Very high|Vrlo visoka|非常に高い
+Very High|Vrlo visoka|非常に高い
+Extreme|Ekstremna|極めて高い
+Very extreme|Vrlo ekstremna|最大級
+No data|Nema podataka|データなし
+Angström index|Angströmov indeks|Angström指数
+McArthur GFDI|McArthur GFDI|McArthur GFDI
+KBDI drought index|KBDI indeks suše|KBDI干ばつ指数
+Active events|Aktivni događaji|活動中の事象
+Fire monitoring|Praćenje požara|火災監視
+Fires|Požari|火災
+Upload AWS data|Učitaj AWS podatke|AWSデータをアップロード
+Sign out|Odjava|ログアウト
+User administration|Administracija korisnika|ユーザー管理
+New in 1 hour|Novo u 1 satu|過去1時間の新規
+New in 24 hours|Novo u 24 sata|過去24時間の新規
+High priority|Visok prioritet|優先度高
+Extinguished (24h)|Ugašeno (24 h)|鎮火（24時間）
+Highest current FRP|Najveći trenutni FRP|現在の最大FRP
+Event|Događaj|事象
+Location|Lokacija|場所
+Source|Izvor|情報源
+Reports|Prijave|報告
+Suggested response|Preporučeni odgovor|推奨対応
+Last seen / reported|Zadnje viđeno / prijavljeno|最終検知・報告
+Operational status|Operativni status|運用状況
+Loading fire monitoring...|Učitavanje praćenja požara...|火災監視を読み込み中...
+Fire monitoring unavailable.|Praćenje požara nije dostupno.|火災監視を利用できません。
+Interpretation:|Tumačenje:|解釈：
+Fuel class help|Pomoć za klase goriva|燃料区分のヘルプ
+Close fuel-class help|Zatvori pomoć za klase goriva|燃料区分のヘルプを閉じる
+BiH fuel-class catalogue|Katalog klasa goriva BiH|BiH燃料区分一覧
+FireWatch events and incident reports|FireWatch događaji i prijave incidenata|FireWatch事象とインシデント報告
+Reported fire|Prijavljen požar|報告された火災
+Reported location|Prijavljena lokacija|報告された場所
+Incident reports|Prijave incidenata|インシデント報告
+Satellite|Satelit|衛星
+Verify first|Prvo provjeriti|要確認
+No fire alerts.|Nema upozorenja o požarima.|火災警報はありません。
+Review note:|Napomena pregleda:|確認メモ：
+Alerts|Upozorenja|警報
+satellite detections and public incident reports are grouped when they are within 3.5 km and 8 hours. They are not automatically confirmed fires.|satelitske detekcije i prijave građana grupišu se kad su unutar 3,5 km i 8 sati. To nisu automatski potvrđeni požari.|衛星検知と市民報告は3.5 km・8時間以内の場合にまとめられます。確認済み火災とは限りません。
+blocking gaps|blokirajućih nedostataka|処理を妨げる不足項目
+Missing:|Nedostaje:|不足：
+Day|Dan|日
+Pyretechnics-compatible proxy classes derived from ESA WorldCover. These descriptions support review; they are not local institutional approval.|Proxy klase kompatibilne s Pyretechnics, izvedene iz ESA WorldCover. Opisi služe za pregled i nisu lokalno institucionalno odobrenje.|ESA WorldCover由来のPyretechnics互換の代理区分です。これらは確認用の説明であり、地域機関の承認ではありません。
+Response readiness|Spremnost za odgovor|対応準備状況
+Building response-readiness preview...|Priprema pregleda spremnosti za odgovor...|対応準備状況のプレビューを作成中...
+Live preview · not saved|Pregled uživo · nije sačuvano|ライブプレビュー・未保存
+Mapped road|Kartirana cesta|地図上の道路
+Water source|Izvor vode|水源
+Unavailable|Nedostupno|利用不可
+Ranked stations|Rangirane stanice|拠点の順位
+No verified station coordinates available.|Nema provjerenih koordinata stanica.|確認済みの拠点座標がありません。
+Staging screening point|Tačka za okupljanje (provjera)|集結候補地点
+Save new plan snapshot|Sačuvaj novu verziju plana|計画の新しい版を保存
+Required review evidence or operational note|Obavezan dokaz pregleda ili operativna napomena|確認証拠または運用メモ（必須）
+Approve|Odobri|承認
+Reject|Odbij|却下
+National coverage · advisory|Državna pokrivenost · savjetodavno|全国対象・参考情報
+Bosnia and Herzegovina Fire Intelligence|Analitika požara Bosne i Hercegovine|ボスニア・ヘルツェゴビナ火災分析
+Inputs ready|Ulazni podaci spremni|入力準備完了
+Loading BiH intelligence...|Učitavanje analitike za BiH...|BiH分析を読み込み中...
+No product|Nema proizvoda|プロダクトなし
+EFFIS Europe scale|EFFIS evropska skala|EFFIS欧州スケール
+Build provisional BiH fuel model|Izradi privremeni model goriva BiH|BiHの暫定燃料モデルを作成
+All entries begin as|Svi unosi počinju kao|すべての項目の初期状態：
+Awaiting institutional review|Čeka institucionalni pregled|機関による審査待ち
+Approve entries and sign|Odobri unose i potpiši|項目を承認して署名
+Evidence/reviewer note required|Obavezna napomena / dokaz recenzenta|証拠・審査メモ（必須）
+Final approval requires separate Forestry Service and Civil Protection sign-offs.|Konačno odobrenje traži odvojene potpise šumarske službe i civilne zaštite.|最終承認には森林局と市民保護機関それぞれの署名が必要です。
+Approved BiH FWI COG · today|Odobreni FWI COG za BiH · danas|承認済みBiH FWI COG・本日
+Download COG|Preuzmi COG|COGをダウンロード
+No evidence note|Nema napomene o dokazu|証拠メモなし
+Fire incident details|Detalji požara|火災インシデントの詳細
+Close|Zatvori|閉じる
+Loading event...|Učitavanje događaja...|事象を読み込み中...
+Loading...|Učitavanje...|読み込み中...
+Status|Status|状態
+Priority|Prioritet|優先度
+Coordinates|Koordinate|座標
+Confidence|Pouzdanost|信頼度
+Peak / latest FRP|Najveći / zadnji FRP|最大・最新FRP
+Sources|Izvori|情報源
+Nearest road|Najbliža cesta|最寄りの道路
+Forest / protected area|Šuma / zaštićeno područje|森林・保護区
+Forest composition|Sastav šume|森林構成
+Land cover|Zemljišni pokrov|土地被覆
+Protected areas|Zaštićena područja|保護区
+Potential exposure|Potencijalna izloženost|潜在的な曝露
+Potentially exposed|Potencijalno izloženo|曝露の可能性
+Operational case|Operativni slučaj|運用案件
+Response workflow|Tok odgovora|対応手順
+Assign to me|Dodijeli meni|自分に割り当て
+Operational note|Operativna napomena|運用メモ
+Verification, resources, access or command note|Napomena o provjeri, resursima, pristupu ili komandi|確認・資源・アクセス・指令メモ
+Save update|Sačuvaj izmjenu|変更を保存
+Operations|Operacije|運用
+Operational audit|Operativni zapis|運用監査
+Satellite lifecycle|Satelitski životni ciklus|衛星検知の経過
+No activity recorded.|Nema zabilježenih aktivnosti.|活動の記録はありません。
+Unassigned|Nije dodijeljeno|未割り当て
+Unknown|Nepoznato|不明
+Unresolved|Neriješeno|未解決
+Reporter|Prijavio|報告者
+System|Sistem|システム
+Field report|Terenska prijava|現地報告
+Fire Intelligence|Analitika požara|火災分析
+Advisory intelligence.|Savjetodavna analitika.|参考分析。
+These products never change incident status, dispatch resources, or issue public warnings.|Ovi proizvodi nikad ne mijenjaju status incidenta, ne upućuju resurse i ne izdaju javna upozorenja.|これらのプロダクトは、インシデント状態の変更、資源派遣、一般向け警報の発令を行いません。
+Fire Intelligence is available only within Bosnia and Herzegovina.|Analitika požara dostupna je samo unutar Bosne i Hercegovine.|火災分析はボスニア・ヘルツェゴビナ国内のみ利用できます。
+Verified perimeter and version history|Provjereni perimetar i historija verzija|確認済み外周と版履歴
+Paste GeoJSON Polygon or MultiPolygon|Zalijepite GeoJSON Polygon ili MultiPolygon|GeoJSON PolygonまたはMultiPolygonを貼り付け
+Add perimeter version|Dodaj verziju perimetra|外周の版を追加
+No perimeter versions.|Nema verzija perimetra.|外周の版はありません。
+Perimeter saved for review.|Perimetar sačuvan za pregled.|確認用に外周を保存しました。
+Perimeter approved.|Perimetar odobren.|外周を承認しました。
+Perimeter rejected.|Perimetar odbijen.|外周を却下しました。
+Sentinel-2 burn severity|Sentinel-2 intenzitet opožarenosti|Sentinel-2焼損度
+Run severity assessment|Pokreni procjenu intenziteta|焼損度評価を実行
+Severity assessment queued.|Procjena intenziteta je u redu čekanja.|焼損度評価を待ち行列に追加しました。
+No assessments.|Nema procjena.|評価はありません。
+Assessment approved.|Procjena odobrena.|評価を承認しました。
+Assessment rejected.|Procjena odbijena.|評価を却下しました。
+Assessment pending. Run the fire GIS enrichment backfill for older events.|Procjena na čekanju. Za starije događaje pokrenite GIS dopunu podataka.|評価待ちです。古い事象には火災GIS補完処理を実行してください。
+Impact records|Zapisi o uticaju|影響の記録
+Recovery observations|Opažanja oporavka|回復の観測
+Pyretechnics spread scenarios|Pyretechnics scenariji širenja|Pyretechnics延焼シナリオ
+Run Pyretechnics test scenario|Pokreni Pyretechnics testni scenarij|Pyretechnicsテストシナリオを実行
+No Pyretechnics scenarios yet.|Još nema Pyretechnics scenarija.|Pyretechnicsシナリオはまだありません。
+Arrival-time COG|COG vremena dolaska|到達時刻COG
+Perimeters GeoJSON|Perimetri GeoJSON|外周GeoJSON
+`;
+
+export const messages: Record<string, readonly [string, string]> = Object.fromEntries(
+  rows.trim().split('\n').map(line => {
+    const [en, bs, ja] = line.split('|');
+    if (!en || !bs || !ja) throw new Error(`Invalid translation row: ${line}`);
+    return [en, [bs, ja]];
+  }),
+);

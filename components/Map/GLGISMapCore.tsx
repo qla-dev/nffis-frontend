@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Map as MapLibreMap,
@@ -249,6 +250,7 @@ function switchToLeaflet(): void {
 }
 
 export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
+  const tr = useTr();
   const {
     engine,
     renderer,
@@ -380,7 +382,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
   const dailyIndexType = activeLayers.has(MapLayer.FWI_BOSNIAN) ? null : timelineIndexType(activeLayers);
   const fwiVisible = canViewFwi && (Boolean(dailyIndexType) || activeLayers.has(MapLayer.FWI_BOSNIAN));
   const indexDefinition = dailyIndexType && dailyIndexType !== 'FWI' ? SUPPLEMENTARY_INDICES[dailyIndexType] : null;
-  const indexName = indexDefinition?.label[language === Language.BS ? 'bs' : 'en'] ?? 'FWI';
+  const indexName = indexDefinition ? tr(indexDefinition.label.en) : 'FWI';
   const indexMax = indexDefinition?.displayMax ?? EFFIS_FWI_DISPLAY_MAX;
   const canadianFwiVisible = canViewFwi && activeLayers.has(MapLayer.FIRE_INTELLIGENCE_FWI);
   const displayedFwiProduct = fwiDate ? allFwiArchive.find(product => product.valid_at.slice(0, 10) === fwiDate) : fwiArchive[fwiIndex];
@@ -860,9 +862,9 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
     return (
       <div className="flex h-full w-full items-center justify-center bg-slate-950 p-6 text-white">
         <div className="max-w-lg rounded-xl border border-red-500/40 bg-slate-900 p-6 shadow-2xl">
-          <div className="text-xs font-black uppercase tracking-widest text-red-400">{renderer === 'mapbox' ? 'Mapbox unavailable' : 'MapLibre unavailable'}</div>
+          <div className="text-xs font-black uppercase tracking-widest text-red-400">{renderer === 'mapbox' ? tr("Mapbox unavailable") : tr("MapLibre unavailable")}</div>
           <p className="mt-3 text-sm text-slate-300">{fatalError}</p>
-          <button onClick={switchToLeaflet} className="mt-5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold hover:bg-blue-500">Return to Leaflet</button>
+          <button onClick={switchToLeaflet} className="mt-5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold hover:bg-blue-500">{tr("Return to Leaflet")}</button>
         </div>
       </div>
     );
@@ -907,12 +909,12 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
 
       <div className="pointer-events-none absolute left-4 right-4 top-[calc(env(safe-area-inset-top)+4.5rem)] z-[2000] md:left-20 md:right-auto md:top-4">
         <div className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-cyan-500/40 bg-slate-950/90 px-4 py-2 text-[10px] font-bold text-slate-300 shadow-2xl backdrop-blur-md">
-          <span className="uppercase tracking-widest text-cyan-400">{renderer === 'mapbox' ? 'Mapbox GL' : 'MapLibre GL'}</span>
-          <span>load {metrics.mapLoadMs === null ? '…' : `${Math.round(metrics.mapLoadMs)} ms`}</span>
-          <span>idle {metrics.operationalMs === null ? '…' : `${Math.round(metrics.operationalMs)} ms`}</span>
-          <span>errors {metrics.sourceErrors}</span>
-          <span>long tasks {metrics.longTasks}</span>
-          <button onClick={switchToLeaflet} className="rounded bg-slate-700 px-2 py-1 text-white hover:bg-slate-600">Use Leaflet</button>
+          <span className="uppercase tracking-widest text-cyan-400">{renderer === 'mapbox' ? tr("Mapbox GL") : tr("MapLibre GL")}</span>
+          <span>{tr("load ")}{metrics.mapLoadMs === null ? '…' : tr("{0} ms", [Math.round(metrics.mapLoadMs)])}</span>
+          <span>{tr("idle ")}{metrics.operationalMs === null ? '…' : tr("{0} ms", [Math.round(metrics.operationalMs)])}</span>
+          <span>{tr("errors ")}{metrics.sourceErrors}</span>
+          <span>{tr("long tasks ")}{metrics.longTasks}</span>
+          <button onClick={switchToLeaflet} className="rounded bg-slate-700 px-2 py-1 text-white hover:bg-slate-600">{tr("Use Leaflet")}</button>
         </div>
       </div>
 
@@ -939,7 +941,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
       {showLegend && (
         <div className="pointer-events-none absolute bottom-28 left-4 right-4 z-[1900] flex flex-row gap-2 md:bottom-28 md:left-[4.5rem] md:right-auto md:flex-col">
           <div className="pointer-events-auto order-1 min-w-0 flex-1 rounded-xl border border-slate-800 bg-slate-950/90 p-3 text-[10px] font-bold text-slate-400 shadow-2xl backdrop-blur-md md:order-2 md:min-w-[160px] md:flex-none">
-            <div className="mb-3 flex items-center justify-between gap-2"><div className="flex items-center gap-2"><Info size={14} className="text-blue-500"/><span className="font-black uppercase tracking-widest text-slate-500">{t.gisLegend}</span></div><button type="button" onClick={() => setShowLegend(false)} className="text-slate-600 hover:text-slate-400 md:hidden" aria-label="Close legend"><ChevronRight size={12} className="rotate-90"/></button></div>
+            <div className="mb-3 flex items-center justify-between gap-2"><div className="flex items-center gap-2"><Info size={14} className="text-blue-500"/><span className="font-black uppercase tracking-widest text-slate-500">{t.gisLegend}</span></div><button type="button" onClick={() => setShowLegend(false)} className="text-slate-600 hover:text-slate-400 md:hidden" aria-label={tr("Close legend")}><ChevronRight size={12} className="rotate-90"/></button></div>
             <div className="space-y-2">
               <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-red-600 shadow-[0_0_8px_rgba(220,38,38,0.5)]"/>{t.legend.activeFire}</div>
               <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.5)]"/>{t.legend.activeFlood}</div>
@@ -957,7 +959,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
       {fwiVisible && (
         <div className="absolute bottom-8 right-24 z-[1900] hidden w-[min(560px,calc(100vw_-_8rem))] rounded-xl border border-slate-800 bg-slate-950/90 p-4 text-white shadow-2xl backdrop-blur-md md:block">
           <div className="flex items-center justify-between gap-3">
-            <div className="text-[11px] font-black">{activeLayers.has(MapLayer.FWI_BOSNIAN) ? 'Bosnian NFFIS FWI · original formula' : 'Canadian FWI COG · EFFIS scale'}</div>
+            <div className="text-[11px] font-black">{activeLayers.has(MapLayer.FWI_BOSNIAN) ? tr("Bosnian NFFIS FWI · original formula") : indexDefinition ? indexName : tr("Canadian FWI COG · EFFIS scale")}</div>
             {displayedFwiMean != null && Number.isFinite(displayedFwiMean) && <div className="shrink-0 text-sm font-black text-orange-300" aria-live="polite">
               {indexDefinition ? indexName : 'FWI'} {displayedFwiMean!.toFixed(1)}
             </div>}
@@ -993,21 +995,17 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
               setFwiPlaying(value => !value);
             }}
             onSelect={(index) => { setFwiPlaying(false); setFwiIndex(index); onFwiDateChange?.(fwiArchive[index]?.valid_at.slice(0, 10)); }} language={language} />}
-          {!activeLayers.has(MapLayer.FWI_BOSNIAN) && (fwiError || !fwiArchive.length) && <p role="status" className="mt-2 text-xs text-amber-300">{fwiError || (fwiLoading ? 'Loading raster products?' : 'No approved raster products for this date range.')}</p>}
+          {!activeLayers.has(MapLayer.FWI_BOSNIAN) && (fwiError || !fwiArchive.length) && <p role="status" className="mt-2 text-xs text-amber-300">{fwiError || (fwiLoading ? tr("Loading raster products?") : tr("No approved raster products for this date range."))}</p>}
         </div>
       )}
 
       {isReporting && (
-        <div className="absolute left-20 top-20 z-[2500] rounded-xl border border-blue-400 bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-2xl">
-          Select the incident location on the map.
-          <button onClick={onCancelReport} className="ml-4 rounded bg-white/15 px-2 py-1 hover:bg-white/25">Cancel</button>
+        <div className="absolute left-20 top-20 z-[2500] rounded-xl border border-blue-400 bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-2xl">{tr("Select the incident location on the map. ")}<button onClick={onCancelReport} className="ml-4 rounded bg-white/15 px-2 py-1 hover:bg-white/25">{tr("Cancel")}</button>
         </div>
       )}
 
       {isPickingWeather && (
-        <div className="absolute left-20 top-20 z-[2500] rounded-xl border border-cyan-400 bg-cyan-700 px-5 py-3 text-sm font-bold text-white shadow-2xl">
-          Click the map to calculate local fire weather.
-          <button onClick={() => setIsPickingWeather(false)} className="ml-4 rounded bg-white/15 px-2 py-1">Cancel</button>
+        <div className="absolute left-20 top-20 z-[2500] rounded-xl border border-cyan-400 bg-cyan-700 px-5 py-3 text-sm font-bold text-white shadow-2xl">{tr("Click the map to calculate local fire weather. ")}<button onClick={() => setIsPickingWeather(false)} className="ml-4 rounded bg-white/15 px-2 py-1">{tr("Cancel")}</button>
         </div>
       )}
 
@@ -1015,18 +1013,18 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
         <div className="fixed inset-0 z-[4000] overflow-y-auto bg-slate-950/95 p-6 text-white backdrop-blur-sm md:pl-24">
           <button onClick={() => setWeatherLocation(null)} className="fixed right-6 top-6 rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-xl">×</button>
           <div className="mx-auto max-w-5xl pt-12">
-            <div className="text-xs font-black uppercase tracking-[.2em] text-cyan-400">Fire weather location</div>
+            <div className="text-xs font-black uppercase tracking-[.2em] text-cyan-400">{tr("Fire weather location")}</div>
             <h2 className="mt-2 text-4xl font-black">{weatherLocation.name}</h2>
             <div className="mt-2 font-mono text-sm text-slate-400">{weatherLocation.lat.toFixed(4)}, {weatherLocation.lng.toFixed(4)}</div>
             {weatherStale && <p className="mt-4 text-sm text-amber-300" role="status">
-              {language === Language.BS ? 'Prikazani su posljednji sačuvani vremenski podaci dok servis nije dostupan.' : 'Showing the last saved weather data while the provider is unavailable.'}
+              {tr("Showing the last saved weather data while the provider is unavailable.")}
             </p>}
-            {weatherLoading ? <div className="mt-16 text-slate-400">{language === Language.BS ? 'Učitavanje vremena…' : 'Loading weather…'}</div>
+            {weatherLoading ? <div className="mt-16 text-slate-400">{tr("Loading weather…")}</div>
               : weatherError ? <div className="mt-16 text-slate-300" role="alert">
-                <p>{weatherError}</p>
+                <p>{tr(weatherError)}</p>
                 <button type="button" onClick={() => setWeatherRetry(value => value + 1)}
                   className="mt-4 rounded-md border border-slate-600 bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:border-orange-400">
-                  {language === Language.BS ? 'Pokušaj ponovo' : 'Retry'}
+                  {language === Language.BS ? tr("Pokušaj ponovo") : tr("Retry")}
                 </button>
               </div> : !weather ? null : <>
               <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -1034,14 +1032,14 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
                   ['Temperature', `${Math.round(weather.current.temperature_2m)} °C`],
                   ['Feels like', `${Math.round(weather.current.apparent_temperature)} °C`],
                   ['Humidity', `${weather.current.relative_humidity_2m}%`],
-                  ['Wind', `${weather.current.wind_speed_10m} km/h`],
-                  ['Gusts', `${weather.current.wind_gusts_10m} km/h`],
-                  ['Pressure', `${Math.round(weather.current.pressure_msl)} hPa`],
+                  ['Wind', tr("{0} km/h", [weather.current.wind_speed_10m])],
+                  ['Gusts', tr("{0} km/h", [weather.current.wind_gusts_10m])],
+                  ['Pressure', tr("{0} hPa", [Math.round(weather.current.pressure_msl)])],
                   ['Precipitation', `${weather.current.precipitation} mm`],
                   ['Wind direction', `${weather.current.wind_direction_10m}°`],
-                ].map(([label,value]) => <div key={label} className="rounded-2xl border border-slate-800 bg-slate-900 p-5"><div className="text-[10px] font-black uppercase tracking-wider text-slate-500">{label}</div><div className="mt-2 text-2xl font-black">{value}</div></div>)}
+                ].map(([label,value]) => <div key={label} className="rounded-2xl border border-slate-800 bg-slate-900 p-5"><div className="text-[10px] font-black uppercase tracking-wider text-slate-500">{tr(label)}</div><div className="mt-2 text-2xl font-black">{value}</div></div>)}
               </div>
-              <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-5"><div className="mb-4 text-xs font-black uppercase tracking-wider text-slate-500">7-day forecast</div><div className="grid grid-cols-2 gap-3 md:grid-cols-7">{weather.daily.time.slice(0,7).map((day,index)=><div key={day} className="rounded-xl bg-slate-950 p-3 text-center"><div className="text-[10px] text-slate-500">{day.slice(5)}</div><div className="mt-2 font-black">{Math.round(weather.daily.temperature_2m_max[index])}°</div><div className="text-xs text-slate-500">{Math.round(weather.daily.temperature_2m_min[index])}°</div></div>)}</div></div>
+              <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-5"><div className="mb-4 text-xs font-black uppercase tracking-wider text-slate-500">{tr("7-day forecast")}</div><div className="grid grid-cols-2 gap-3 md:grid-cols-7">{weather.daily.time.slice(0,7).map((day,index)=><div key={day} className="rounded-xl bg-slate-950 p-3 text-center"><div className="text-[10px] text-slate-500">{day.slice(5)}</div><div className="mt-2 font-black">{Math.round(weather.daily.temperature_2m_max[index])}°</div><div className="text-xs text-slate-500">{Math.round(weather.daily.temperature_2m_min[index])}°</div></div>)}</div></div>
             </>}
           </div>
         </div>
@@ -1049,7 +1047,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
 
       <button
         type="button"
-        title="My location"
+        title={tr("My location")}
         onClick={() => navigator.geolocation?.getCurrentPosition(position => {
           const location: [number, number] = [position.coords.longitude, position.coords.latitude];
           setUserLocation(location);

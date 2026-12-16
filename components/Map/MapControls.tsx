@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../lib/i18n/uiText';
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Sun, Moon, Wind, Thermometer, Trees, Settings2, Info, Satellite, X, Map as MapIcon, Globe2, ShieldCheck, Trash2, Flame, Waves, Eye, Cloud, Radar, Mountain, ThermometerSun, MapPin, Maximize } from 'lucide-react';
@@ -48,6 +49,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
   canViewFireMonitoring,
   canViewAws, isSuperAdmin,
 }) => {
+  const tr = useTr();
   const [activePanel, setActivePanel] = useState<'assets' | 'layers' | 'satellite' | 'fwi' | 'aws' | null>(null);
   const localRef = useRef<HTMLDivElement>(null);
   const effectiveRef = containerRef || localRef;
@@ -67,14 +69,14 @@ export const MapControls: React.FC<MapControlsProps> = ({
     if (activePanel) {
       document.addEventListener('mousedown', handleClickOutside);
     }
-    
+
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [activePanel, containerRef]);
 
   const isBaseLayerActive = (layer: MapLayer) => activeLayers.has(layer);
-  
+
   // List of known base layers to check if any is active for the main button state
   const isAnyBaseLayerActive = [
     MapLayer.SATELLITE, MapLayer.SATELLITE_CLARITY, MapLayer.SATELLITE_GOOGLE,
@@ -103,65 +105,63 @@ export const MapControls: React.FC<MapControlsProps> = ({
         >
           <div className="min-w-max bg-slate-950/95 backdrop-blur-md border border-slate-800 rounded-xl md:shadow-2xl p-1 flex items-center gap-1">
             {/* Theme */}
-            <button onClick={onToggleTheme} className={`p-2.5 rounded-lg transition-colors ${isDarkMode ? 'text-amber-400 bg-amber-400/5 hover:bg-amber-400/10' : 'text-slate-400 hover:bg-slate-800'}`} title={t.theme}>
+            <button onClick={onToggleTheme} className={`p-2.5 rounded-lg transition-colors ${isDarkMode ? "text-amber-400 bg-amber-400/5 hover:bg-amber-400/10" : "text-slate-400 hover:bg-slate-800"}`} title={t.theme}>
               {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            
+
             <div className="w-px h-6 bg-slate-800 mx-1" />
 
             {/* Wind */}
             <button
               hidden={!canViewMapLayers}
               onClick={() => onToggleLayer(MapLayer.WIND_VECTOR)}
-              className={`p-2.5 rounded-lg transition-colors ${activeLayers.has(MapLayer.WIND_VECTOR) ? 'text-cyan-400 bg-cyan-950/30 shadow-[0_0_10px_rgba(34,211,238,0.2)]' : 'text-slate-400 hover:bg-slate-800'}`}
+              className={`p-2.5 rounded-lg transition-colors ${activeLayers.has(MapLayer.WIND_VECTOR) ? "text-cyan-400 bg-cyan-950/30 shadow-[0_0_10px_rgba(34,211,238,0.2)]" : "text-slate-400 hover:bg-slate-800"}`}
               title={t.liveWindVector}
             >
-              <Wind size={18} className={activeLayers.has(MapLayer.WIND_VECTOR) ? 'animate-pulse' : ''} />
+              <Wind size={18} className={activeLayers.has(MapLayer.WIND_VECTOR) ? "animate-pulse" : ''} />
             </button>
 
             {/* Meteoblue Temp Toggle */}
-            <button 
+            <button
               hidden={!canViewMapLayers}
               onClick={() => onToggleLayer(MapLayer.METEOBLUE)}
-              className={`p-2.5 rounded-lg transition-colors ${activeLayers.has(MapLayer.METEOBLUE) ? 'text-blue-400 bg-blue-950/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]' : 'text-slate-400 hover:bg-slate-800'}`}
-              title="Meteoblue Temperature"
+              className={`p-2.5 rounded-lg transition-colors ${activeLayers.has(MapLayer.METEOBLUE) ? "text-blue-400 bg-blue-950/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]" : "text-slate-400 hover:bg-slate-800"}`}
+              title={tr("Meteoblue Temperature")}
             >
-              <ThermometerSun size={18} className={activeLayers.has(MapLayer.METEOBLUE) ? 'animate-pulse' : ''} />
+              <ThermometerSun size={18} className={activeLayers.has(MapLayer.METEOBLUE) ? "animate-pulse" : ''} />
             </button>
 
             {/* FWI */}
             <button
               hidden={!canViewFireMonitoring}
               onClick={() => onToggleLayer(MapLayer.ACTIVE_FIRES)}
-              className={`p-2.5 rounded-lg transition-colors ${activeLayers.has(MapLayer.ACTIVE_FIRES) ? 'text-orange-400 bg-orange-950/30 shadow-[0_0_10px_rgba(249,115,22,0.25)]' : 'text-slate-400 hover:bg-slate-800'}`}
-              title={language === Language.BS ? 'Aktivni požari / termalne anomalije' : 'Active fires / thermal anomalies'}
+              className={`p-2.5 rounded-lg transition-colors ${activeLayers.has(MapLayer.ACTIVE_FIRES) ? "text-orange-400 bg-orange-950/30 shadow-[0_0_10px_rgba(249,115,22,0.25)]" : "text-slate-400 hover:bg-slate-800"}`}
+              title={language === Language.BS ? tr("Aktivni požari / termalne anomalije") : tr("Active fires / thermal anomalies")}
             >
-              <Flame size={18} className={activeLayers.has(MapLayer.ACTIVE_FIRES) ? 'animate-pulse' : ''} />
+              <Flame size={18} className={activeLayers.has(MapLayer.ACTIVE_FIRES) ? "animate-pulse" : ''} />
             </button>
 
             {/* FWI */}
-            <button 
+            <button
               hidden={!canViewFwi}
               onClick={() => togglePanel('fwi')}
-              className={`inline-flex items-center justify-center px-3 py-2.5 rounded-lg leading-none transition-colors ${activePanel === 'fwi' || isAnyFwiActive ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:bg-slate-800'}`}
-              title="FWI"
+              className={`inline-flex items-center justify-center px-3 py-2.5 rounded-lg leading-none transition-colors ${activePanel === 'fwi' || isAnyFwiActive ? "bg-blue-600 text-white shadow-lg" : "text-slate-400 hover:bg-slate-800"}`}
+              title={tr("FWI")}
             >
               <span className="text-[11px] font-black leading-none tracking-[0.18em]">FWI</span>
             </button>
 
-            <button 
+            <button
               hidden={!canViewAws}
               onClick={() => togglePanel('aws')}
-              className={`inline-flex items-center justify-center px-3 py-2.5 rounded-lg leading-none transition-colors ${
-                activePanel === 'aws' || 
-                activeLayers.has('AWS Precipitation' as MapLayer) || 
-                activeLayers.has('AWS Agro' as MapLayer) || 
-                activeLayers.has('AWS Meteo' as MapLayer) ||
+              className={`inline-flex items-center justify-center px-3 py-2.5 rounded-lg leading-none transition-colors ${activePanel === 'aws' ||
+                activeLayers.has("AWS Precipitation" as MapLayer) ||
+                activeLayers.has("AWS Agro" as MapLayer) ||
+                activeLayers.has("AWS Meteo" as MapLayer) ||
                 activeLayers.has(MapLayer.AWS_SENSORS)
-                  ? 'bg-blue-600 text-white shadow-lg'
-                  : 'text-slate-400 hover:bg-slate-800'
-              }`}
-              title="Automatic Weather Stations"
+                  ? "bg-blue-600 text-white shadow-lg"
+                  : "text-slate-400 hover:bg-slate-800"}`}
+              title={tr("Automatic Weather Stations")}
             >
               <span className="text-[11px] font-black leading-none tracking-[0.18em]">AWS</span>
             </button>
@@ -169,32 +169,32 @@ export const MapControls: React.FC<MapControlsProps> = ({
             <div className="w-px h-6 bg-slate-800 mx-1" />
 
             {/* Assets & Regions */}
-            <button 
+            <button
               hidden={!canViewMapLayers}
-              onClick={() => togglePanel('assets')} 
-              className={`p-2.5 rounded-lg transition-colors ${activePanel === 'assets' || isAnyAssetLayerActive ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:bg-slate-800'}`}
+              onClick={() => togglePanel('assets')}
+              className={`p-2.5 rounded-lg transition-colors ${activePanel === 'assets' || isAnyAssetLayerActive ? "bg-blue-600 text-white shadow-lg" : "text-slate-400 hover:bg-slate-800"}`}
               title={t.assetsRegions}
             >
               <Trees size={18} />
             </button>
 
             {/* Data Overlays */}
-            <button 
+            <button
               hidden={!canViewMapLayers}
-              onClick={() => togglePanel('layers')} 
-              className={`p-2.5 rounded-lg transition-colors ${activePanel === 'layers' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:bg-slate-800'}`}
+              onClick={() => togglePanel('layers')}
+              className={`p-2.5 rounded-lg transition-colors ${activePanel === 'layers' ? "bg-blue-600 text-white shadow-lg" : "text-slate-400 hover:bg-slate-800"}`}
               title={t.dataOverlays}
             >
               <Settings2 size={18} />
             </button>
 
             <div className="w-px h-6 bg-slate-800 mx-1" />
-            
+
             {/* Legend */}
-            <button 
+            <button
               hidden={!canViewMapLayers}
-              onClick={onToggleLegend} 
-              className={`p-2.5 rounded-lg transition-colors ${showLegend ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:bg-slate-800'}`}
+              onClick={onToggleLegend}
+              className={`p-2.5 rounded-lg transition-colors ${showLegend ? "bg-blue-600 text-white shadow-lg" : "text-slate-400 hover:bg-slate-800"}`}
               title={t.gisLegend}
             >
               <Info size={18} />
@@ -205,8 +205,8 @@ export const MapControls: React.FC<MapControlsProps> = ({
               hidden={!canViewMapLayers}
               onClick={onFitBosnia}
               className="hidden p-2.5 text-slate-400 transition-colors hover:bg-slate-800 md:block rounded-lg"
-              title="Fit Bosnia and Herzegovina"
-              aria-label="Fit Bosnia and Herzegovina"
+              title={tr("Fit Bosnia and Herzegovina")}
+              aria-label={tr("Fit Bosnia and Herzegovina")}
             >
               <Maximize size={18} />
             </button>
@@ -214,10 +214,10 @@ export const MapControls: React.FC<MapControlsProps> = ({
             <div className="w-px h-6 bg-slate-800 mx-1" />
 
             {/* Imagery Source (Satellite Icon) */}
-            <button 
+            <button
               hidden={!canViewMapLayers}
-              onClick={() => togglePanel('satellite')} 
-              className={`p-2.5 rounded-lg transition-colors ${activePanel === 'satellite' || isAnyBaseLayerActive ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:bg-slate-800'}`}
+              onClick={() => togglePanel('satellite')}
+              className={`p-2.5 rounded-lg transition-colors ${activePanel === 'satellite' || isAnyBaseLayerActive ? "bg-blue-600 text-white shadow-lg" : "text-slate-400 hover:bg-slate-800"}`}
               title={t.imagerySource}
             >
               <Satellite size={18} />
@@ -227,7 +227,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
       </div>
 
       {/* Dropdown Panels Container */}
-      <div className={`relative mr-4 md:mr-0 pointer-events-auto ${activePanel === 'fwi' ? 'w-[min(20rem,calc(100vw-2rem))]' : 'w-64'}`}>
+      <div className={`relative mr-4 md:mr-0 pointer-events-auto ${activePanel === 'fwi' ? "w-[min(20rem,calc(100vw-2rem))]" : 'w-64'}`}>
         {canViewMapLayers && activePanel === 'layers' && (
           <div className="bg-slate-950/95 backdrop-blur-lg border border-slate-800 rounded-xl shadow-2xl p-4 w-72 animate-in slide-in-from-top-2 duration-200 max-h-[80vh] overflow-y-auto">
             <h4 className="text-[11px] font-black text-slate-500 uppercase tracking-widest mb-4 flex items-center justify-between sticky top-0 bg-slate-950/95 z-10 py-1">
@@ -238,7 +238,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
             </h4>
 
             <div className="mt-4 border-t border-slate-800 pt-3">
-              <div className="mb-2 text-[9px] font-black uppercase tracking-[0.18em] text-red-400">Hazards</div>
+              <div className="mb-2 text-[9px] font-black uppercase tracking-[0.18em] text-red-400">{tr("Hazards")}</div>
               <div className="space-y-1">
                 {[
                   { id: MapLayer.FIRE_RISK, label: t.fireThreats, icon: Flame, color: 'text-red-500' },
@@ -247,15 +247,13 @@ export const MapControls: React.FC<MapControlsProps> = ({
                   <button
                     key={layer.id}
                     onClick={() => onToggleLayer(layer.id)}
-                    className={`w-full flex items-center justify-between p-2 rounded-lg border transition-all ${
-                      activeLayers.has(layer.id)
+                    className={`w-full flex items-center justify-between p-2 rounded-lg border transition-all ${activeLayers.has(layer.id)
                         ? 'bg-blue-600/10 border-blue-600/50'
-                        : 'bg-slate-900/50 border-transparent hover:border-slate-700'
-                    }`}
+                        : 'bg-slate-900/50 border-transparent hover:border-slate-700'}`}
                   >
                     <div className="flex items-center gap-3">
-                      <layer.icon size={16} className={activeLayers.has(layer.id) ? layer.color : 'text-slate-600'} />
-                      <span className={`text-[11px] font-bold ${activeLayers.has(layer.id) ? 'text-white' : 'text-slate-500'}`}>{layer.label}</span>
+                      <layer.icon size={16} className={activeLayers.has(layer.id) ? layer.color : "text-slate-600"} />
+                      <span className={`text-[11px] font-bold ${activeLayers.has(layer.id) ? 'text-white' : 'text-slate-500'}`}>{tr(layer.label)}</span>
                     </div>
                     {activeLayers.has(layer.id) && <ShieldCheck size={12} className="text-blue-500" />}
                   </button>
@@ -264,7 +262,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
             </div>
           </div>
         )}
-        
+
         {/* Satellite Panel */}
         {canViewMapLayers && activePanel === 'satellite' && (
           <div className="bg-slate-950/95 backdrop-blur-lg border border-slate-800 rounded-xl shadow-2xl p-4 w-64 animate-in slide-in-from-top-2 duration-200">
@@ -273,103 +271,83 @@ export const MapControls: React.FC<MapControlsProps> = ({
               <button onClick={() => setActivePanel(null)} className="hover:text-white"><X size={14} /></button>
             </h4>
             <div className="grid grid-cols-2 gap-2">
-              <button 
+              <button
                 onClick={() => { onSetBaseLayer(null); setActivePanel(null); }}
-                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${
-                  !isAnyBaseLayerActive ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'
-                }`}
+                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${!isAnyBaseLayerActive ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'}`}
               >
-                <MapIcon size={20} className={!isAnyBaseLayerActive ? 'text-blue-500' : 'text-slate-500'} />
-                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">Vector</span>
+                <MapIcon size={20} className={!isAnyBaseLayerActive ? "text-blue-500" : "text-slate-500"} />
+                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">{tr("Vector")}</span>
               </button>
 
-              <button 
+              <button
                 onClick={() => { onSetBaseLayer(MapLayer.SATELLITE); setActivePanel(null); }}
-                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${
-                  isBaseLayerActive(MapLayer.SATELLITE) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'
-                }`}
+                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${isBaseLayerActive(MapLayer.SATELLITE) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'}`}
               >
-                <Satellite size={20} className={isBaseLayerActive(MapLayer.SATELLITE) ? 'text-blue-500' : 'text-slate-500'} />
-                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">Standard</span>
+                <Satellite size={20} className={isBaseLayerActive(MapLayer.SATELLITE) ? "text-blue-500" : "text-slate-500"} />
+                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">{tr("Standard")}</span>
               </button>
 
-              <button 
+              <button
                 onClick={() => { onSetBaseLayer(MapLayer.SATELLITE_CLARITY); setActivePanel(null); }}
-                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${
-                  isBaseLayerActive(MapLayer.SATELLITE_CLARITY) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'
-                }`}
+                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${isBaseLayerActive(MapLayer.SATELLITE_CLARITY) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'}`}
               >
-                <Eye size={20} className={isBaseLayerActive(MapLayer.SATELLITE_CLARITY) ? 'text-blue-500' : 'text-slate-500'} />
-                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">Clarity</span>
+                <Eye size={20} className={isBaseLayerActive(MapLayer.SATELLITE_CLARITY) ? "text-blue-500" : "text-slate-500"} />
+                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">{tr("Clarity")}</span>
               </button>
 
-              <button 
+              <button
                 onClick={() => { onSetBaseLayer(MapLayer.SATELLITE_GOOGLE); setActivePanel(null); }}
-                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${
-                  isBaseLayerActive(MapLayer.SATELLITE_GOOGLE) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'
-                }`}
+                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${isBaseLayerActive(MapLayer.SATELLITE_GOOGLE) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'}`}
               >
-                <Globe2 size={20} className={isBaseLayerActive(MapLayer.SATELLITE_GOOGLE) ? 'text-blue-500' : 'text-slate-500'} />
-                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">Google</span>
+                <Globe2 size={20} className={isBaseLayerActive(MapLayer.SATELLITE_GOOGLE) ? "text-blue-500" : "text-slate-500"} />
+                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">{tr("Google")}</span>
               </button>
 
-              <button 
+              <button
                 onClick={() => { onSetBaseLayer(MapLayer.SENTINEL); setActivePanel(null); }}
-                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${
-                  isBaseLayerActive(MapLayer.SENTINEL) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'
-                }`}
+                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${isBaseLayerActive(MapLayer.SENTINEL) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'}`}
               >
-                <Radar size={20} className={isBaseLayerActive(MapLayer.SENTINEL) ? 'text-blue-500' : 'text-slate-500'} />
+                <Radar size={20} className={isBaseLayerActive(MapLayer.SENTINEL) ? "text-blue-500" : "text-slate-500"} />
                 <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">Sentinel</span>
               </button>
-              
-              <button 
+
+              <button
                 onClick={() => { onSetBaseLayer(MapLayer.TERRAIN); setActivePanel(null); }}
-                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${
-                  isBaseLayerActive(MapLayer.TERRAIN) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'
-                }`}
+                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${isBaseLayerActive(MapLayer.TERRAIN) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'}`}
               >
-                <Mountain size={20} className={isBaseLayerActive(MapLayer.TERRAIN) ? 'text-blue-500' : 'text-slate-500'} />
-                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">Terrain</span>
+                <Mountain size={20} className={isBaseLayerActive(MapLayer.TERRAIN) ? "text-blue-500" : "text-slate-500"} />
+                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">{tr("Terrain")}</span>
               </button>
 
-              <button 
+              <button
                 onClick={() => { onSetBaseLayer(MapLayer.INFRARED); setActivePanel(null); }}
-                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${
-                  isBaseLayerActive(MapLayer.INFRARED) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'
-                }`}
+                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${isBaseLayerActive(MapLayer.INFRARED) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'}`}
               >
-                <Sun size={20} className={isBaseLayerActive(MapLayer.INFRARED) ? 'text-blue-500' : 'text-slate-500'} />
-                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">Infrared</span>
+                <Sun size={20} className={isBaseLayerActive(MapLayer.INFRARED) ? "text-blue-500" : "text-slate-500"} />
+                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">{tr("Infrared")}</span>
               </button>
 
-              <button 
+              <button
                 onClick={() => { onSetBaseLayer(MapLayer.NASA_FIRMS); setActivePanel(null); }}
-                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${
-                  isBaseLayerActive(MapLayer.NASA_FIRMS) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'
-                }`}
+                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${isBaseLayerActive(MapLayer.NASA_FIRMS) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'}`}
               >
-                <Flame size={20} className={isBaseLayerActive(MapLayer.NASA_FIRMS) ? 'text-blue-500' : 'text-slate-500'} />
+                <Flame size={20} className={isBaseLayerActive(MapLayer.NASA_FIRMS) ? "text-blue-500" : "text-slate-500"} />
                 <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">NASA FIRMS</span>
               </button>
 
-              <button 
+              <button
                 onClick={() => { onSetBaseLayer(MapLayer.THERMAL); setActivePanel(null); }}
-                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${
-                  isBaseLayerActive(MapLayer.THERMAL) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'
-                }`}
+                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${isBaseLayerActive(MapLayer.THERMAL) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'}`}
               >
-                <Thermometer size={20} className={isBaseLayerActive(MapLayer.THERMAL) ? 'text-blue-500' : 'text-slate-500'} />
-                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">Thermal</span>
+                <Thermometer size={20} className={isBaseLayerActive(MapLayer.THERMAL) ? "text-blue-500" : "text-slate-500"} />
+                <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">{tr("Thermal")}</span>
               </button>
 
-              <button 
+              <button
                 onClick={() => { onSetBaseLayer(MapLayer.WINDY); setActivePanel(null); }}
-                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${
-                  isBaseLayerActive(MapLayer.WINDY) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'
-                }`}
+                className={`p-2 rounded-lg border flex flex-col items-center gap-2 transition-all ${isBaseLayerActive(MapLayer.WINDY) ? 'bg-blue-600/20 border-blue-500' : 'bg-slate-900 border-transparent hover:border-slate-700'}`}
               >
-                <Wind size={20} className={isBaseLayerActive(MapLayer.WINDY) ? 'text-blue-500' : 'text-slate-500'} />
+                <Wind size={20} className={isBaseLayerActive(MapLayer.WINDY) ? "text-blue-500" : "text-slate-500"} />
                 <span className="text-[9px] font-bold text-white uppercase text-center leading-tight">Windy</span>
               </button>
             </div>
@@ -389,15 +367,15 @@ export const MapControls: React.FC<MapControlsProps> = ({
                 { id: null, label: 'Off', icon: X, color: 'text-slate-400' },
                 { id: MapLayer.FWI_BOSNIAN, label: 'Bosnian NFFIS FWI (original)', icon: Flame, color: 'text-purple-500' },
                 { id: MapLayer.FIRE_INTELLIGENCE_FWI, label: 'Canadian FWI COG (EFFIS scale)', icon: Flame, color: 'text-orange-500' },
-                // Server-side daily index products (B13/F7). The merge in 22b5bd6 kept the
-                // SUPPLEMENTARY_INDICES import but dropped these three rows, so the layers
-                // existed with no way to switch them on.
-                { id: MapLayer.FWI_ANGSTROM, label: SUPPLEMENTARY_INDICES.ANGSTROM.label[language === Language.BS ? 'bs' : 'en'], icon: Flame, color: 'text-red-400' },
-                { id: MapLayer.FWI_GFI, label: SUPPLEMENTARY_INDICES.GFDI.label[language === Language.BS ? 'bs' : 'en'], icon: Flame, color: 'text-amber-400' },
-                { id: MapLayer.FWI_KBDI, label: SUPPLEMENTARY_INDICES.KBDI.label[language === Language.BS ? 'bs' : 'en'], icon: Flame, color: 'text-yellow-600' },
+                ...Object.values(SUPPLEMENTARY_INDICES).map(index => ({
+                  id: index.layer,
+                  label: tr(index.label.en),
+                  icon: Flame,
+                  color: index.type === 'KBDI' ? "text-yellow-500" : "text-red-500",
+                })),
               ].map((layer) => (
                 <button
-                  key={layer.id ?? 'fwi-off'}
+                  key={layer.id ?? "fwi-off"}
                   onClick={() => {
                     if (layer.id) {
                       onToggleLayer(layer.id);
@@ -405,19 +383,17 @@ export const MapControls: React.FC<MapControlsProps> = ({
                       onToggleLayer(activeFwiLayer);
                     }
                   }}
-                  className={`w-full flex items-center justify-between gap-2 p-2 rounded-lg border transition-all ${
-                    (layer.id ? activeLayers.has(layer.id) : !activeFwiLayer)
+                  className={`w-full flex items-center justify-between gap-2 p-2 rounded-lg border transition-all ${(layer.id ? activeLayers.has(layer.id) : !activeFwiLayer)
                       ? 'bg-blue-600/10 border-blue-600/50'
-                      : 'bg-slate-900/50 border-transparent hover:border-slate-700'
-                  }`}
+                      : 'bg-slate-900/50 border-transparent hover:border-slate-700'}`}
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
                     <layer.icon
                       size={16}
-                      className={`shrink-0 ${layer.id ? (activeLayers.has(layer.id) ? layer.color : 'text-slate-600') : (!activeFwiLayer ? layer.color : 'text-slate-600')}`}
+                      className={`shrink-0 ${layer.id ? (activeLayers.has(layer.id) ? layer.color : "text-slate-600") : (!activeFwiLayer ? layer.color : "text-slate-600")}`}
                     />
                     <span className={`truncate text-[11px] font-bold ${layer.id ? (activeLayers.has(layer.id) ? 'text-white' : 'text-slate-500') : (!activeFwiLayer ? 'text-white' : 'text-slate-500')}`}>
-                      {layer.label}
+                      {tr(layer.label)}
                     </span>
                   </div>
                   {(layer.id ? activeLayers.has(layer.id) : !activeFwiLayer) && <ShieldCheck size={12} className="shrink-0 text-blue-500" />}
@@ -428,17 +404,15 @@ export const MapControls: React.FC<MapControlsProps> = ({
                 <button
                   type="button"
                   onClick={() => onToggleLayer(MapLayer.FWI_FIRE_SPREAD)}
-                  className={`w-full flex items-center justify-between gap-2 p-2 rounded-lg border transition-all ${
-                    activeLayers.has(MapLayer.FWI_FIRE_SPREAD)
+                  className={`w-full flex items-center justify-between gap-2 p-2 rounded-lg border transition-all ${activeLayers.has(MapLayer.FWI_FIRE_SPREAD)
                       ? 'bg-orange-500/10 border-orange-500/50'
-                      : 'bg-slate-900/50 border-transparent hover:border-slate-700'
-                  }`}
+                      : 'bg-slate-900/50 border-transparent hover:border-slate-700'}`}
                   aria-pressed={activeLayers.has(MapLayer.FWI_FIRE_SPREAD)}
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                    <Wind size={16} className={activeLayers.has(MapLayer.FWI_FIRE_SPREAD) ? 'text-orange-400' : 'text-slate-600'} />
+                    <Wind size={16} className={activeLayers.has(MapLayer.FWI_FIRE_SPREAD) ? "text-orange-400" : "text-slate-600"} />
                     <span className={`truncate text-[11px] font-bold ${activeLayers.has(MapLayer.FWI_FIRE_SPREAD) ? 'text-white' : 'text-slate-500'}`}>
-                      {language === Language.BS ? 'Pyretechnics širenje (test)' : 'Pyretechnics spread (test)'}
+                      {language === Language.BS ? tr("Pyretechnics širenje (test)") : tr("Pyretechnics spread (test)")}
                     </span>
                   </div>
                   {activeLayers.has(MapLayer.FWI_FIRE_SPREAD) && <ShieldCheck size={12} className="text-orange-400" />}
@@ -459,10 +433,10 @@ export const MapControls: React.FC<MapControlsProps> = ({
                 </div>
                 <div className="flex flex-col items-start leading-tight">
                   <span className="text-[11px] font-bold">
-                    {language === Language.BS ? 'Odaberi lokaciju' : 'Select location'}
+                    {language === Language.BS ? tr("Odaberi lokaciju") : tr("Select location")}
                   </span>
                   <span className="text-[9px] text-slate-500 italic">
-                    {language === Language.BS ? 'Analiza tačke na mapi' : 'Analyse a point on the map'}
+                    {language === Language.BS ? tr("Analiza tačke na mapi") : tr("Analyse a point on the map")}
                   </span>
                 </div>
               </button>
@@ -474,32 +448,30 @@ export const MapControls: React.FC<MapControlsProps> = ({
         {canViewAws && activePanel === 'aws' && (
           <div className="bg-slate-950/95 backdrop-blur-lg border border-slate-800 rounded-xl shadow-2xl p-4 w-64 animate-in slide-in-from-top-2 duration-200">
             <h4 className="text-[11px] font-black text-slate-500 uppercase tracking-widest mb-4 flex items-center justify-between">
-              {(t as any).aws?.title || 'Automatske Stanice'}
+              {(t as any).aws?.title || tr("Automatske Stanice")}
               <button onClick={() => setActivePanel(null)} className="hover:text-white transition-colors">
                 <X size={14} />
               </button>
             </h4>
             <div className="space-y-1">
               {[
-                { id: 'AWS Precipitation' as MapLayer, label: (t as any).aws?.precipitation || 'Padavinska', dotColor: '#06b6d4' },
-                { id: 'AWS Agro' as MapLayer, label: (t as any).aws?.agro || 'Agrometeo', dotColor: '#eab308' },
-                { id: 'AWS Meteo' as MapLayer, label: (t as any).aws?.meteo || 'Meteorološka', dotColor: '#10b981' },
-                { id: MapLayer.AWS_SENSORS, label: language === Language.BS ? 'Neklasifikovani senzori' : 'Raw sensors', dotColor: '#f59e0b' },
+                { id: tr("AWS Precipitation") as MapLayer, label: (t as any).aws?.precipitation || tr("Padavinska"), dotColor: '#06b6d4' },
+                { id: tr("AWS Agro") as MapLayer, label: (t as any).aws?.agro || tr("Agrometeo"), dotColor: '#eab308' },
+                { id: tr("AWS Meteo") as MapLayer, label: (t as any).aws?.meteo || tr("Meteorološka"), dotColor: '#10b981' },
+                { id: MapLayer.AWS_SENSORS, label: language === Language.BS ? tr("Neklasifikovani senzori") : tr("Raw sensors"), dotColor: '#f59e0b' },
               ].map(layer => (
                 <button
                   key={layer.id}
                   onClick={() => onToggleLayer(layer.id)}
-                  className={`w-full flex items-center justify-between p-2 rounded-lg border transition-all ${
-                    activeLayers.has(layer.id)
+                  className={`w-full flex items-center justify-between p-2 rounded-lg border transition-all ${activeLayers.has(layer.id)
                       ? 'bg-blue-600/10 border-blue-600/50'
-                      : 'bg-slate-900/50 border-transparent hover:border-slate-700'
-                  }`}
+                      : 'bg-slate-900/50 border-transparent hover:border-slate-700'}`}
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-3 h-3 rounded-full shrink-0"
                          style={{ background: activeLayers.has(layer.id) ? layer.dotColor : '#334155' }} />
                     <span className={`text-[11px] font-bold ${activeLayers.has(layer.id) ? 'text-white' : 'text-slate-500'}`}>
-                      {layer.label}
+                      {tr(layer.label)}
                     </span>
                   </div>
                   {activeLayers.has(layer.id) && <ShieldCheck size={12} className="text-blue-500" />}
@@ -527,15 +499,13 @@ export const MapControls: React.FC<MapControlsProps> = ({
                 <button
                   key={layer.id}
                   onClick={() => onToggleLayer(layer.id)}
-                  className={`w-full flex items-center justify-between p-2 rounded-lg border transition-all ${
-                    activeLayers.has(layer.id)
+                  className={`w-full flex items-center justify-between p-2 rounded-lg border transition-all ${activeLayers.has(layer.id)
                       ? 'bg-blue-600/10 border-blue-600/50'
-                      : 'bg-slate-900/50 border-transparent hover:border-slate-700'
-                  }`}
+                      : 'bg-slate-900/50 border-transparent hover:border-slate-700'}`}
                 >
                   <div className="flex items-center gap-3">
-                    <layer.icon size={16} className={activeLayers.has(layer.id) ? layer.color : 'text-slate-600'} />
-                    <span className={`text-[11px] font-bold ${activeLayers.has(layer.id) ? 'text-white' : 'text-slate-500'}`}>{layer.label}</span>
+                    <layer.icon size={16} className={activeLayers.has(layer.id) ? layer.color : "text-slate-600"} />
+                    <span className={`text-[11px] font-bold ${activeLayers.has(layer.id) ? 'text-white' : 'text-slate-500'}`}>{tr(layer.label)}</span>
                   </div>
                   {activeLayers.has(layer.id) && <ShieldCheck size={12} className="text-blue-500" />}
                 </button>
@@ -543,7 +513,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
             </div>
             <div className="mt-4 pt-3 border-t border-slate-800">
               <div className="mb-2 text-[9px] font-black uppercase tracking-[0.18em] text-emerald-500">
-                {language === Language.BS ? 'Šume / Vrste drveća' : language === Language.JA ? '森林 / 樹種' : 'Forest / Tree species'}
+                {language === Language.BS ? tr("Forest / Tree species") : language === Language.JA ? '森林 / 樹種' : tr("Forest / Tree species")}
               </div>
               <div className="space-y-1">
                 {FOREST_RASTER_LAYERS.filter((layer) => layer.dataType === 'forest_type').map((layer) => {
@@ -553,18 +523,16 @@ export const MapControls: React.FC<MapControlsProps> = ({
                       key={layer.id}
                       type="button"
                       disabled={!configured}
-                      title={configured ? `${layer.dataset}; ${layer.resolution}; ${layer.unit}` : 'Raster is unavailable until a verified COG and WMS layer are configured.'}
+                      title={configured ? `${layer.dataset}; ${layer.resolution}; ${layer.unit}` : tr("Raster is unavailable until a verified COG and WMS layer are configured.")}
                       onClick={() => onToggleLayer(layer.id)}
-                      className={`w-full flex items-center justify-between p-2 rounded-lg border transition-all ${
-                        !configured
+                      className={`w-full flex items-center justify-between p-2 rounded-lg border transition-all ${!configured
                           ? 'opacity-45 cursor-not-allowed border-transparent bg-slate-900/30'
                           : activeLayers.has(layer.id)
                             ? 'bg-emerald-600/10 border-emerald-600/50'
-                            : 'bg-slate-900/50 border-transparent hover:border-slate-700'
-                      }`}
+                            : 'bg-slate-900/50 border-transparent hover:border-slate-700'}`}
                     >
                       <div className="min-w-0 flex items-center gap-2 text-left">
-                        <Trees size={14} className={activeLayers.has(layer.id) ? 'text-emerald-400 shrink-0' : 'text-slate-600 shrink-0'} />
+                        <Trees size={14} className={activeLayers.has(layer.id) ? "text-emerald-400 shrink-0" : "text-slate-600 shrink-0"} />
                         <span className={`truncate text-[10px] font-bold ${activeLayers.has(layer.id) ? 'text-white' : 'text-slate-500'}`}>
                           {layer.label[language]}
                         </span>
@@ -576,8 +544,8 @@ export const MapControls: React.FC<MapControlsProps> = ({
               </div>
               <p className="mt-2 text-[9px] leading-relaxed text-slate-600">
                 {language === Language.BS
-                  ? 'Tip šume: 100 m pregled pri udaljenom pogledu; 20 m detalj pri približavanju. Zeleno = listopadna, plavo = četinarska; 100 m sloj uključuje i mješovitu šumu.'
-                  : 'Modelled suitability is not forest-stand inventory.'}
+                  ? tr("Forest type: 100 m overview when zoomed out; 20 m detail when zoomed in. Green = broad-leaved, blue = coniferous; the 100 m layer also includes mixed forest.")
+                  : tr("Modelled suitability is not forest-stand inventory.")}
               </p>
             </div>
           </div>

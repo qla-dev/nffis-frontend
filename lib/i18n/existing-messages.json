@@ -1,0 +1,1570 @@
+{
+  "Create accounts, assign institutional roles and disable access. Only a super-admin can grant the super-admin role.": [
+    "Kreirajte naloge, dodijelite institucionalne uloge i onemogućite pristup. Ulogu super-admina može dodijeliti samo super-admin.",
+    ""
+  ],
+  "Search name, username or e-mail": [
+    "Pretraga po imenu, korisničkom imenu ili e-mailu",
+    ""
+  ],
+  "All roles": [
+    "Sve uloge",
+    ""
+  ],
+  "All accounts": [
+    "Svi nalozi",
+    ""
+  ],
+  "Active": [
+    "Aktivan",
+    ""
+  ],
+  "Disabled": [
+    "Onemogućen",
+    ""
+  ],
+  "New user": [
+    "Novi korisnik",
+    ""
+  ],
+  "Full name": [
+    "Ime i prezime",
+    ""
+  ],
+  "Username": [
+    "Korisničko ime",
+    ""
+  ],
+  "E-mail": [
+    "E-mail",
+    ""
+  ],
+  "Role": [
+    "Uloga",
+    ""
+  ],
+  "Initial password (min. 12, letters and numbers)": [
+    "Početna lozinka (min. 12, slova i brojevi)",
+    ""
+  ],
+  "Create account": [
+    "Kreiraj nalog",
+    ""
+  ],
+  "Cancel": [
+    "Odustani",
+    ""
+  ],
+  "Disable": [
+    "Onemogući",
+    ""
+  ],
+  "Enable": [
+    "Omogući",
+    ""
+  ],
+  "Status": [
+    "Status",
+    "ステータス"
+  ],
+  "Created": [
+    "Kreiran",
+    ""
+  ],
+  "Saved": [
+    "Sačuvano",
+    ""
+  ],
+  "No users match the filters.": [
+    "Nijedan korisnik ne odgovara filterima.",
+    ""
+  ],
+  "Total incidents": [
+    "Ukupno incidenata",
+    "インシデント総数"
+  ],
+  "Fire incidents": [
+    "Požari",
+    "火災"
+  ],
+  "Flood incidents": [
+    "Poplave",
+    "洪水"
+  ],
+  "Active days": [
+    "Aktivni dani",
+    "発生日数"
+  ],
+  "Incident trend": [
+    "Trend incidenata",
+    "インシデント推移"
+  ],
+  "Reports grouped by day": [
+    "Prijave grupisane po danima",
+    "日別の報告件数"
+  ],
+  "Incidents by type": [
+    "Incidenti po tipu",
+    "種類別インシデント"
+  ],
+  "Weather conditions": [
+    "Vremenski uslovi",
+    "気象条件"
+  ],
+  "Conditions recorded with incident reports": [
+    "Uslovi zabilježeni uz prijave incidenata",
+    "報告時に記録された気象条件"
+  ],
+  "From": [
+    "Od",
+    "開始日"
+  ],
+  "To": [
+    "Do",
+    "終了日"
+  ],
+  "Apply filters": [
+    "Primijeni filtere",
+    "フィルターを適用"
+  ],
+  "Reset": [
+    "Poništi",
+    "リセット"
+  ],
+  "Refresh": [
+    "Osvježi",
+    "更新"
+  ],
+  "No incidents were reported for the selected period.": [
+    "Nema prijavljenih incidenata za odabrani period.",
+    "選択した期間にはインシデント報告がありません。"
+  ],
+  "Try again": [
+    "Pokušaj ponovo",
+    "再試行"
+  ],
+  "Angström index": [
+    "Angströmov indeks",
+    ""
+  ],
+  "Very likely": [
+    "Vrlo vjerovatan",
+    ""
+  ],
+  "Favourable": [
+    "Povoljan",
+    ""
+  ],
+  "Unfavourable": [
+    "Nepovoljan",
+    ""
+  ],
+  "Unlikely": [
+    "Malo vjerovatan",
+    ""
+  ],
+  "Grass fire index (GFDI)": [
+    "Indeks požara trave (GFDI)",
+    ""
+  ],
+  "Low": [
+    "NIZAK",
+    "低"
+  ],
+  "Moderate": [
+    "UMJEREN",
+    "中"
+  ],
+  "High": [
+    "VISOK",
+    "高"
+  ],
+  "Very high": [
+    "Vrlo visok",
+    ""
+  ],
+  "Extreme": [
+    "Ekstreman",
+    ""
+  ],
+  "Keetch–Byram drought index": [
+    "Keetch–Byram indeks suše",
+    ""
+  ],
+  "Moist soil": [
+    "Vlažno tlo",
+    ""
+  ],
+  "Litter drying": [
+    "Stelja se suši",
+    ""
+  ],
+  "Active litter": [
+    "Aktivna stelja",
+    ""
+  ],
+  "Severe drought": [
+    "Teška suša",
+    ""
+  ],
+  "Forest Type — broadleaved / coniferous": [
+    "Tip šume — listopadna / četinarska",
+    "森林タイプ"
+  ],
+  "Damage reports (PDR)": [
+    "Izvještaji o šteti (PDR)",
+    ""
+  ],
+  "PDR": [
+    "PDR",
+    ""
+  ],
+  "Preliminary fire-damage assessment · ERCC / UCPM": [
+    "Preliminarna procjena štete od požara · ERCC / UCPM",
+    ""
+  ],
+  "Reports": [
+    "Izvještaji",
+    "レポート"
+  ],
+  "New report": [
+    "Novi izvještaj",
+    ""
+  ],
+  "Coefficient matrix": [
+    "Matrica koeficijenata",
+    ""
+  ],
+  "AOI statistics": [
+    "AOI statistika",
+    ""
+  ],
+  "All statuses": [
+    "Svi statusi",
+    ""
+  ],
+  "All entities": [
+    "Svi entiteti",
+    ""
+  ],
+  "Search title or reference": [
+    "Pretraga po nazivu ili oznaci",
+    ""
+  ],
+  "No preliminary damage reports yet.": [
+    "Još nema preliminarnih izvještaja o šteti.",
+    ""
+  ],
+  "No reports match the selected filters.": [
+    "Nijedan izvještaj ne odgovara odabranim filterima.",
+    ""
+  ],
+  "Draft": [
+    "Nacrt",
+    ""
+  ],
+  "Awaiting verification": [
+    "Čeka verifikaciju",
+    ""
+  ],
+  "Approved": [
+    "Odobren",
+    ""
+  ],
+  "Rejected": [
+    "Odbijen",
+    ""
+  ],
+  "FBiH": [
+    "FBiH",
+    ""
+  ],
+  "Republika Srpska": [
+    "Republika Srpska",
+    ""
+  ],
+  "Brčko District": [
+    "Brčko distrikt",
+    ""
+  ],
+  "National / shared": [
+    "Državni / zajednički",
+    ""
+  ],
+  "Reference": [
+    "Oznaka",
+    ""
+  ],
+  "Title": [
+    "Naziv",
+    ""
+  ],
+  "Burnt area": [
+    "Opožarena površina",
+    ""
+  ],
+  "Updated": [
+    "Ažurirano",
+    ""
+  ],
+  "Open": [
+    "Otvori",
+    ""
+  ],
+  "Back to reports": [
+    "Nazad na izvještaje",
+    ""
+  ],
+  "Incident": [
+    "Incident",
+    ""
+  ],
+  "Perimeter": [
+    "Perimetar",
+    ""
+  ],
+  "Metadata": [
+    "Metapodaci",
+    ""
+  ],
+  "Validation": [
+    "Validacija",
+    ""
+  ],
+  "Calculation": [
+    "Proračun",
+    ""
+  ],
+  "Report": [
+    "Izvještaj",
+    ""
+  ],
+  "Continue": [
+    "Nastavi",
+    ""
+  ],
+  "Back": [
+    "Nazad",
+    ""
+  ],
+  "Save": [
+    "Sačuvaj",
+    ""
+  ],
+  "Saving…": [
+    "Spašavanje…",
+    ""
+  ],
+  "Incident name": [
+    "Naziv incidenta",
+    ""
+  ],
+  "e.g. Trebević forest fire, August 2026": [
+    "npr. Šumski požar Trebević, august 2026.",
+    ""
+  ],
+  "Responsible entity": [
+    "Nadležni entitet",
+    ""
+  ],
+  "Linked satellite fire event ID (optional)": [
+    "ID povezanog satelitskog požara (opcionalno)",
+    ""
+  ],
+  "Create draft report": [
+    "Kreiraj nacrt izvještaja",
+    ""
+  ],
+  "Upload the burnt-area polygon as a zipped Shapefile, KML/KMZ or GeoJSON, or draw it on the map.": [
+    "Učitajte poligon opožarene površine kao zipovani Shapefile, KML/KMZ ili GeoJSON, ili ga nacrtajte na mapi.",
+    ""
+  ],
+  "Upload file": [
+    "Učitaj datoteku",
+    ""
+  ],
+  "Draw on map": [
+    "Crtaj na mapi",
+    ""
+  ],
+  "Source EPSG code (only for projected Shapefiles, e.g. 3908)": [
+    "Izvorni EPSG kod (samo za projicirane Shapefile datoteke, npr. 3908)",
+    ""
+  ],
+  "Click on the map to add vertices. At least three are needed.": [
+    "Kliknite na mapu da dodate tjemena. Potrebna su najmanje tri.",
+    ""
+  ],
+  "Undo vertex": [
+    "Poništi tjeme",
+    ""
+  ],
+  "Clear": [
+    "Očisti",
+    ""
+  ],
+  "Validate perimeter": [
+    "Validiraj perimetar",
+    ""
+  ],
+  "Save perimeter": [
+    "Sačuvaj perimetar",
+    ""
+  ],
+  "Perimeter saved": [
+    "Perimetar sačuvan",
+    ""
+  ],
+  "vertices": [
+    "tjemena",
+    ""
+  ],
+  "Warnings": [
+    "Upozorenja",
+    ""
+  ],
+  "Fire started": [
+    "Početak požara",
+    ""
+  ],
+  "Detected": [
+    "Otkriven",
+    ""
+  ],
+  "Contained": [
+    "Lokaliziran",
+    ""
+  ],
+  "Region / entity": [
+    "Regija / entitet",
+    ""
+  ],
+  "Canton / region": [
+    "Kanton / regija",
+    ""
+  ],
+  "Municipality": [
+    "Opcina",
+    "自治体"
+  ],
+  "Locality": [
+    "Lokalitet",
+    ""
+  ],
+  "Probable cause": [
+    "Vjerovatni uzrok",
+    ""
+  ],
+  "Situation description": [
+    "Opis situacije",
+    ""
+  ],
+  "Intervention details": [
+    "Detalji intervencije",
+    ""
+  ],
+  "Personnel deployed": [
+    "Angažovano osoblje",
+    ""
+  ],
+  "Vehicles": [
+    "Broj vozila",
+    "車両"
+  ],
+  "Aerial assets": [
+    "Zračna sredstva",
+    ""
+  ],
+  "Fatalities": [
+    "Smrtno stradali",
+    ""
+  ],
+  "Injured": [
+    "Povrijeđeni",
+    ""
+  ],
+  "Evacuated persons": [
+    "Evakuisane osobe",
+    ""
+  ],
+  "Dangerous substances": [
+    "Opasne materije",
+    ""
+  ],
+  "Assistance required": [
+    "Potrebna pomoć",
+    ""
+  ],
+  "Contact person": [
+    "Kontakt osoba",
+    ""
+  ],
+  "Contact phone": [
+    "Kontakt telefon",
+    ""
+  ],
+  "Timing and location": [
+    "Vrijeme i lokacija",
+    ""
+  ],
+  "Response": [
+    "Intervencija",
+    ""
+  ],
+  "Casualties and hazards": [
+    "Stradali i opasnosti",
+    ""
+  ],
+  "Contact": [
+    "Kontakt",
+    ""
+  ],
+  "Geometry is valid and inside Bosnia and Herzegovina.": [
+    "Geometrija je ispravna i nalazi se u Bosni i Hercegovini.",
+    ""
+  ],
+  "Run damage calculation": [
+    "Pokreni proračun štete",
+    ""
+  ],
+  "Recalculate": [
+    "Ponovi proračun",
+    ""
+  ],
+  "Calculating…": [
+    "Proračun u toku…",
+    ""
+  ],
+  "Calculated in": [
+    "Izračunato za",
+    ""
+  ],
+  "The damage calculation has not been run yet.": [
+    "Proračun štete još nije pokrenut.",
+    ""
+  ],
+  "Submit for methodological verification": [
+    "Pošalji na metodološku verifikaciju",
+    ""
+  ],
+  "Submitted for verification": [
+    "Poslano na verifikaciju",
+    ""
+  ],
+  "Summary": [
+    "Sažetak",
+    ""
+  ],
+  "Burnt area by land cover (CLC 2018)": [
+    "Opožarena površina po zemljišnom pokrovu (CLC 2018)",
+    ""
+  ],
+  "EU reporting groups": [
+    "EU grupe za izvještavanje",
+    ""
+  ],
+  "Land-cover class": [
+    "Klasa pokrova",
+    ""
+  ],
+  "Share": [
+    "Udio",
+    ""
+  ],
+  "Infrastructure exposure": [
+    "Ugroženost infrastrukture",
+    ""
+  ],
+  "Roads inside perimeter": [
+    "Ceste unutar perimetra",
+    ""
+  ],
+  "Roads in buffer": [
+    "Ceste u tampon zoni",
+    ""
+  ],
+  "Buildings inside perimeter": [
+    "Objekti unutar perimetra",
+    ""
+  ],
+  "Buildings in buffer": [
+    "Objekti u tampon zoni",
+    ""
+  ],
+  "Protected areas": [
+    "Zaštićena područja",
+    ""
+  ],
+  "Burnt protected area": [
+    "Opožareno zaštićeno područje",
+    ""
+  ],
+  "Population exposure": [
+    "Ugroženost stanovništva",
+    ""
+  ],
+  "Estimated residents inside": [
+    "Procijenjeni stanovnici unutar",
+    ""
+  ],
+  "Estimated residents in buffer": [
+    "Procijenjeni stanovnici u tampon zoni",
+    ""
+  ],
+  "Estimated economic damage": [
+    "Procijenjena ekonomska šteta",
+    ""
+  ],
+  "Economic damage is not available": [
+    "Ekonomska šteta nije dostupna",
+    ""
+  ],
+  "Coefficient set": [
+    "Set koeficijenata",
+    ""
+  ],
+  "Item": [
+    "Stavka",
+    ""
+  ],
+  "Incidents": [
+    "Incidenti",
+    ""
+  ],
+  "No incident reports.": [
+    "Nema prijava incidenata.",
+    ""
+  ],
+  "Affected area (ha)": [
+    "Zahvaćena površina (ha)",
+    ""
+  ],
+  "Reported": [
+    "Prijavljeno",
+    "報告値"
+  ],
+  "Confirmed": [
+    "Potvrđen",
+    ""
+  ],
+  "Extinguished": [
+    "Ugašen",
+    ""
+  ],
+  "False alarm": [
+    "Lažna uzbuna",
+    ""
+  ],
+  "History": [
+    "Historija",
+    ""
+  ],
+  "Inspect historized fire-danger rasters, vegetation rasters and satellite hotspot detections for any available date.": [
+    "Pregledajte arhivirane rastere požarne opasnosti, vegetacije i satelitske detekcije žarišta za bilo koji dostupan datum.",
+    ""
+  ],
+  "Fire danger indices": [
+    "Indeksi požarne opasnosti",
+    ""
+  ],
+  "Vegetation": [
+    "Vegetacija",
+    ""
+  ],
+  "Detections": [
+    "Detekcije",
+    ""
+  ],
+  "Date": [
+    "Datum",
+    ""
+  ],
+  "Timeline": [
+    "Vremenska linija",
+    ""
+  ],
+  "detections": [
+    "detekcija",
+    ""
+  ],
+  "BiH mean": [
+    "Prosjek BiH",
+    ""
+  ],
+  "No archived dates for this layer yet.": [
+    "Za ovaj sloj još nema arhiviranih datuma.",
+    ""
+  ],
+  "Drafts": [
+    "Nacrti",
+    ""
+  ],
+  "Approved burnt area (this year)": [
+    "Odobrena opožarena površina (ova godina)",
+    ""
+  ],
+  "Approved damage (this year)": [
+    "Odobrena šteta (ova godina)",
+    ""
+  ],
+  "sync failures in 24 h": [
+    "grešaka sinhronizacije u 24 h",
+    ""
+  ],
+  "Data synchronisation": [
+    "Sinhronizacija podataka",
+    ""
+  ],
+  "Every scheduled retrieval of external datasets (satellite hotspots, land cover, infrastructure) is logged with its outcome.": [
+    "Svako zakazano preuzimanje vanjskih podataka (satelitske žarišne tačke, pokrov, infrastruktura) bilježi se s rezultatom.",
+    ""
+  ],
+  "Last success": [
+    "Posljednji uspjeh",
+    ""
+  ],
+  "failures": [
+    "grešaka",
+    ""
+  ],
+  "No synchronisation runs recorded yet.": [
+    "Još nema zabilježenih sinhronizacija.",
+    ""
+  ],
+  "Source": [
+    "Izvor",
+    ""
+  ],
+  "Started": [
+    "Početak",
+    ""
+  ],
+  "Duration": [
+    "Trajanje",
+    ""
+  ],
+  "Fetched": [
+    "Preuzeto",
+    ""
+  ],
+  "Stored": [
+    "Spremljeno",
+    ""
+  ],
+  "Details": [
+    "Detalji",
+    ""
+  ],
+  "ERCC report (PDF)": [
+    "ERCC izvještaj (PDF)",
+    ""
+  ],
+  "ERCC data (JSON)": [
+    "ERCC podaci (JSON)",
+    ""
+  ],
+  "ha": [
+    "ha",
+    ""
+  ],
+  "km": [
+    "km",
+    ""
+  ],
+  "buildings": [
+    "objekata",
+    ""
+  ],
+  "Quantity": [
+    "Količina",
+    ""
+  ],
+  "Rate": [
+    "Stopa",
+    ""
+  ],
+  "Amount": [
+    "Iznos",
+    ""
+  ],
+  "Formula": [
+    "Formula",
+    ""
+  ],
+  "Data sources used": [
+    "Korišteni izvori podataka",
+    ""
+  ],
+  "Data as of": [
+    "Podaci od",
+    ""
+  ],
+  "features": [
+    "objekata",
+    ""
+  ],
+  "buffer": [
+    "tampon",
+    ""
+  ],
+  "Methodological verification": [
+    "Metodološka verifikacija",
+    ""
+  ],
+  "Verification note (required)": [
+    "Napomena verifikacije (obavezno)",
+    ""
+  ],
+  "Approve report": [
+    "Odobri izvještaj",
+    ""
+  ],
+  "Reject and return": [
+    "Odbij i vrati",
+    ""
+  ],
+  "Reviewed by": [
+    "Verifikovao",
+    ""
+  ],
+  "This report is read-only.": [
+    "Ovaj izvještaj je samo za čitanje.",
+    ""
+  ],
+  "Burnt perimeter": [
+    "Perimetar požara",
+    ""
+  ],
+  "Draw an area of interest to get land-cover, infrastructure, protected-area and damage statistics without creating a report.": [
+    "Nacrtajte područje interesa da dobijete statistiku pokrova, infrastrukture, zaštićenih područja i štete bez kreiranja izvještaja.",
+    ""
+  ],
+  "Calculate statistics": [
+    "Izračunaj statistiku",
+    ""
+  ],
+  "Rates in the coefficient matrix are defined and approved by the methodological team (Role 3). Only the approved version is used in calculations.": [
+    "Stope u matrici koeficijenata definiše i odobrava metodološki tim (Uloga 3). U proračunima se koristi samo odobrena verzija.",
+    ""
+  ],
+  "New draft version": [
+    "Nova verzija (nacrt)",
+    ""
+  ],
+  "Approve this version": [
+    "Odobri ovu verziju",
+    ""
+  ],
+  "Version": [
+    "Verzija",
+    ""
+  ],
+  "per ha": [
+    "po ha",
+    ""
+  ],
+  "per km": [
+    "po km",
+    ""
+  ],
+  "per building": [
+    "po objektu",
+    ""
+  ],
+  "inherits default": [
+    "nasljeđuje zadanu",
+    ""
+  ],
+  "CLC class overrides": [
+    "Posebne stope po CLC klasi",
+    ""
+  ],
+  "Roads": [
+    "Ceste",
+    ""
+  ],
+  "Buildings": [
+    "Objekti",
+    ""
+  ],
+  "Protected-area ecological value": [
+    "Ekološka vrijednost zaštićenog područja",
+    ""
+  ],
+  "Notes": [
+    "Napomene",
+    ""
+  ],
+  "Something went wrong": [
+    "Došlo je do greške",
+    ""
+  ],
+  "Delete draft": [
+    "Obriši nacrt",
+    ""
+  ],
+  "You do not have access to the PDR module.": [
+    "Nemate pristup PDR modulu.",
+    ""
+  ],
+  "NFFIS": [
+    "NFFIS",
+    "NFFIS"
+  ],
+  "Map": [
+    "Mapa",
+    "地図"
+  ],
+  "Statistics": [
+    "Statistika",
+    "統計"
+  ],
+  "Layers": [
+    "Slojevi",
+    "レイヤー"
+  ],
+  "Report Incident": [
+    "Prijavi Incident",
+    "事件を報告"
+  ],
+  "System": [
+    "Sistem",
+    "システム"
+  ],
+  "Support": [
+    "Podrška",
+    "サポート"
+  ],
+  "Fire Alert": [
+    "Požar",
+    "火災警報"
+  ],
+  "Flood Alert": [
+    "Poplava",
+    "洪水警報"
+  ],
+  "Description": [
+    "Opis",
+    "説明"
+  ],
+  "Location": [
+    "Lokacija",
+    "場所"
+  ],
+  "Submit Report": [
+    "Pošalji Izvještaj",
+    "送信"
+  ],
+  "Active Operators": [
+    "Aktivni Operateri",
+    "アクティブなオペレーター"
+  ],
+  "Recent Reports": [
+    "Nedavni Izvještaji",
+    "最近のレポート"
+  ],
+  "System Core Data": [
+    "Sistemski Podaci",
+    "システムコアデータ"
+  ],
+  "Active Language": [
+    "Jezik",
+    "言語"
+  ],
+  "Surveillance Network": [
+    "Mreža Nadzora",
+    "監視ネットワーク"
+  ],
+  "Nominal": [
+    "Nominalan",
+    "正常"
+  ],
+  "Tracking": [
+    "Praćenje",
+    "追跡中"
+  ],
+  "Alerts": [
+    "Upozorenja",
+    "アラート"
+  ],
+  "Theme": [
+    "Tema",
+    "テーマ"
+  ],
+  "Live Wind Vector": [
+    "Vjetar Uživo",
+    "風向ベクトル"
+  ],
+  "Heat Index": [
+    "Toplotni Indeks",
+    "暑さ指数"
+  ],
+  "Forest Temp (Live)": [
+    "Temp. Šume (Uživo)",
+    "森林温度 (ライブ)"
+  ],
+  "Assets & Regions": [
+    "Resursi i Regije",
+    "資産と地域"
+  ],
+  "Data Overlays": [
+    "Slojevi Podataka",
+    "データオーバーレイ"
+  ],
+  "System Config": [
+    "Konfiguracija",
+    "システム設定"
+  ],
+  "GIS Legend": [
+    "GIS Legenda",
+    "GIS凡例"
+  ],
+  "Imagery Source": [
+    "Izvor Slika",
+    "画像ソース"
+  ],
+  "Vector": [
+    "Vektor",
+    "ベクトル"
+  ],
+  "Forest Inventory": [
+    "Inventar Šuma",
+    "森林インベントリ"
+  ],
+  "Active Landfills": [
+    "Aktivne Deponije",
+    "埋立地"
+  ],
+  "Protected Areas": [
+    "Zaštićena Područja",
+    "保護地域"
+  ],
+  "Firefighter Stations": [
+    "Vatrogasne Stanice",
+    "消防署"
+  ],
+  "Firefighters / Population": [
+    "Vatrogasci / Stanovništvo",
+    "消防士 / 人口"
+  ],
+  "Fire Threats": [
+    "Opasnost od Požara",
+    "火災の脅威"
+  ],
+  "Hydrological": [
+    "Hidrologija",
+    "水文学"
+  ],
+  "Classification Legend": [
+    "Legenda Klasifikacije",
+    "分類凡例"
+  ],
+  "Deciduous Forests": [
+    "Listopadne Šume",
+    "落葉樹林"
+  ],
+  "Coniferous Forests": [
+    "Četinarske Šume",
+    "針葉樹林"
+  ],
+  "Mixed Forests": [
+    "Mješovite Šume",
+    "混交林"
+  ],
+  "Maquis": [
+    "Makija",
+    "マキー"
+  ],
+  "Low Vegetation": [
+    "Niska Vegetacija",
+    "低植生"
+  ],
+  "Anthropogenic Landfill": [
+    "Deponija",
+    "埋立地"
+  ],
+  "Data Sync": [
+    "Sinhronizacija",
+    "データ同期"
+  ],
+  "Surface Area": [
+    "Površina",
+    "表面積"
+  ],
+  "Live": [
+    "Uživo",
+    "ライブ"
+  ],
+  "Threat Index": [
+    "Indeks Prijetnje",
+    "脅威指数"
+  ],
+  "Active Fire": [
+    "Aktivan Požar",
+    "火災"
+  ],
+  "Active Flood": [
+    "Aktivna Poplava",
+    "洪水"
+  ],
+  "Sensor Station": [
+    "Senzorska Stanica",
+    "センサー局"
+  ],
+  "Live Data": [
+    "Podaci Uživo",
+    "ライブデータ"
+  ],
+  "Kozara National Park": [
+    "Nacionalni Park Kozara",
+    "コザラ国立公園"
+  ],
+  "Sutjeska National Park": [
+    "Nacionalni Park Sutjeska",
+    "スティエスカ国立公園"
+  ],
+  "Bjelašnica Forest": [
+    "Šuma Bjelašnica",
+    "ビェラシュニツァの森"
+  ],
+  "Uborak Landfill": [
+    "Deponija Uborak",
+    "ウボラク埋立地"
+  ],
+  "Jahorina Conifers": [
+    "Četinari Jahorina",
+    "ヤホリナ針葉樹"
+  ],
+  "Igman Mixed Reserve": [
+    "Rezervat Igman",
+    "イグマン混合保護区"
+  ],
+  "Vlašić Highland": [
+    "Visoravan Vlašić",
+    "ヴラシッチ高原"
+  ],
+  "Grmeč Old Growth": [
+    "Prašuma Grmeč",
+    "グルメチ原生林"
+  ],
+  "Romanija Pines": [
+    "Borovi Romanije",
+    "ロマニヤ松林"
+  ],
+  "Konjuh Protected": [
+    "Zaštićeni Konjuh",
+    "コニュ保護区"
+  ],
+  "Čvrsnica Scrub": [
+    "Makija Čvrsnica",
+    "チュヴルスニツァ低木帯"
+  ],
+  "Majevica Deciduous": [
+    "Listopadna Majevica",
+    "マイェヴィツァ落葉樹"
+  ],
+  "Smiljevići Waste Dept": [
+    "Deponija Smiljevići",
+    "スミリェヴィチ廃棄物"
+  ],
+  "Kurevo Landfill": [
+    "Deponija Kurevo",
+    "クレヴォ埋立地"
+  ],
+  "Desetine Landfill": [
+    "Deponija Desetine",
+    "デセティネ埋立地"
+  ],
+  "Prenj Alpine Zone": [
+    "Prenj Alpska Zona",
+    "プレニ高山帯"
+  ],
+  "Area": [
+    "Površina",
+    "面積"
+  ],
+  "Coordinates": [
+    "Koordinate",
+    "座標"
+  ],
+  "FULL SYSTEM DATA": [
+    "DETALJNI PODACI",
+    "詳細データ"
+  ],
+  "Current Conditions": [
+    "Trenutni Uslovi",
+    "現在の状況"
+  ],
+  "Feels like": [
+    "Osjećaj",
+    "体感温度"
+  ],
+  "Wind": [
+    "Vjetar",
+    "風"
+  ],
+  "Humidity": [
+    "Vlažnost",
+    "湿度"
+  ],
+  "Pressure": [
+    "Pritisak",
+    "気圧"
+  ],
+  "Precipitation": [
+    "Padavinska",
+    "降水量"
+  ],
+  "UV Index": [
+    "UV Indeks",
+    "UV指数"
+  ],
+  "Wind Gusts": [
+    "Udari Vjetra",
+    "突風"
+  ],
+  "BH FWI": [
+    "BH FWI",
+    ""
+  ],
+  "24-Hour Forecast": [
+    "Prognoza 24h",
+    "24時間予報"
+  ],
+  "7-Day Forecast": [
+    "Prognoza 7 dana",
+    "7日間予報"
+  ],
+  "HOURLY": [
+    "PO SATIMA",
+    "毎時"
+  ],
+  "7-DAY": [
+    "7 DANA",
+    "7日間"
+  ],
+  "Precipitation Probability (12 Hours)": [
+    "Vjerovatnoća Padavina (12h)",
+    "降水確率 (12時間)"
+  ],
+  "Fire Risk Analysis (Live)": [
+    "Analiza Rizika od Požara",
+    "火災リスク分析"
+  ],
+  "AWS": [
+    "AWS",
+    "AWS"
+  ],
+  "Angström Index": [
+    "Angström Indeks",
+    "オングストローム指数"
+  ],
+  "GFI (Forest Fire)": [
+    "GFI (Šumski Požar)",
+    "GFI (森林火災)"
+  ],
+  "KBDI (Drought)": [
+    "KBDI (Suša)",
+    "KBDI (干ばつ)"
+  ],
+  "Advanced Atmosphere": [
+    "Napredna Atmosfera",
+    "高度な大気データ"
+  ],
+  "Sea Level Press.": [
+    "Pritisak (Nivo Mora)",
+    "海面気圧"
+  ],
+  "Surface Press.": [
+    "Pritisak (Površina)",
+    "地上気圧"
+  ],
+  "Visibility": [
+    "Vidljivost",
+    "視程"
+  ],
+  "Evapotranspiration": [
+    "Evapotranspiracija",
+    "蒸発散量"
+  ],
+  "ET₀ (Reference)": [
+    "ET₀ (Referentna)",
+    "ET₀ (基準)"
+  ],
+  "Vapour Press. Def.": [
+    "Deficit Parnog Pritiska",
+    "蒸気圧差"
+  ],
+  "Total Cloud Cover": [
+    "Oblačnost",
+    "雲量"
+  ],
+  "Low Clouds": [
+    "Niski Oblaci",
+    "下層雲"
+  ],
+  "Mid Clouds": [
+    "Srednji Oblaci",
+    "中層雲"
+  ],
+  "High Clouds": [
+    "Visoki Oblaci",
+    "上層雲"
+  ],
+  "Vertical Wind": [
+    "Vertikalni Vjetar",
+    "垂直風"
+  ],
+  "Soil Profile": [
+    "Profil Tla",
+    "土壌プロファイル"
+  ],
+  "Acquiring Telemetry": [
+    "Učitavanje Telemetrije",
+    "テレメトリ取得中"
+  ],
+  "Calculating BH FWI": [
+    "Kalkulišemo BH FWI",
+    "BH FWIを計算中"
+  ],
+  "Today": [
+    "Danas",
+    "今日"
+  ],
+  "Now": [
+    "Sada",
+    "現在"
+  ],
+  "REPORT INCIDENT": [
+    "PRIJAVA INCIDENTA",
+    "インシデントを報告"
+  ],
+  "Tap map to select incident coordinates": [
+    "Pritisnite na mapu za odabir koordinata",
+    "マップをタップしてインシデントの座標を選択してください"
+  ],
+  "Address": [
+    "Adresa",
+    "住所"
+  ],
+  "Personnel": [
+    "Broj ljudi",
+    "人員"
+  ],
+  "Parent unit": [
+    "Nadredjeni",
+    "上位組織"
+  ],
+  "Phone": [
+    "Telefon",
+    "電話"
+  ],
+  "Phone (secondary)": [
+    "Telefon (dodatni)",
+    "電話（予備）"
+  ],
+  "Mobile": [
+    "Mobilni",
+    "携帯"
+  ],
+  "Email": [
+    "E-mail",
+    "メール"
+  ],
+  "Postal code": [
+    "Postanski broj",
+    "郵便番号"
+  ],
+  "Station type": [
+    "Tip jedinice",
+    "署種別"
+  ],
+  "Location precision": [
+    "Preciznost lokacije",
+    "位置精度"
+  ],
+  "Data source": [
+    "Izvor podataka",
+    "データ源"
+  ],
+  "Tap marker for full details": [
+    "Klikni marker za sve podatke",
+    "マーカーをタップして詳細"
+  ],
+  "RS Fire Service Union": [
+    "Savez vatrogasnih organizacija RS",
+    "RS消防連盟"
+  ],
+  "Territorial fire unit": [
+    "Teritorijalna vatrogasna jedinica",
+    "地域消防隊"
+  ],
+  "Volunteer fire unit": [
+    "Dobrovoljna vatrogasna jedinica",
+    "志願消防隊"
+  ],
+  "Industrial fire unit": [
+    "Privredna vatrogasna stanica",
+    "事業所消防隊"
+  ],
+  "Type not verified": [
+    "Tip nije potvrđen",
+    "種別未確認"
+  ],
+  "Estimated": [
+    "Procijenjeno",
+    "推定値"
+  ],
+  "Unknown": [
+    "Nepoznato",
+    "不明"
+  ],
+  "Exact coordinates": [
+    "Tacne koordinate",
+    "正確な座標"
+  ],
+  "Village center": [
+    "Centar naselja",
+    "村の中心"
+  ],
+  "Facility center": [
+    "Centar objekta",
+    "施設中心"
+  ],
+  "Municipality seat": [
+    "Sjedište opštine",
+    "自治体所在地"
+  ],
+  "Very High": [
+    "VRLO VISOK",
+    "非常に高い"
+  ],
+  "EXTREME": [
+    "EKSTREMAN",
+    "危険"
+  ],
+  "Clear Sky": [
+    "Vedro",
+    "快晴"
+  ],
+  "Mainly Clear": [
+    "Pretežno Vedro",
+    "概ね晴れ"
+  ],
+  "Partly Cloudy": [
+    "Djelimično Oblačno",
+    "一部曇り"
+  ],
+  "Overcast": [
+    "Oblačno",
+    "曇り"
+  ],
+  "Fog": [
+    "Magla",
+    "霧"
+  ],
+  "Depositing Rime Fog": [
+    "Inje",
+    "着氷性の霧"
+  ],
+  "Light Drizzle": [
+    "Slaba Rosulja",
+    "弱い霧雨"
+  ],
+  "Moderate Drizzle": [
+    "Umjerena Rosulja",
+    "並の霧雨"
+  ],
+  "Dense Drizzle": [
+    "Gusta Rosulja",
+    "強い霧雨"
+  ],
+  "Light Freezing Drizzle": [
+    "Slaba Ledena Rosulja",
+    "弱い着氷性の霧雨"
+  ],
+  "Dense Freezing Drizzle": [
+    "Gusta Ledena Rosulja",
+    "強い着氷性の霧雨"
+  ],
+  "Slight Rain": [
+    "Slaba Kiša",
+    "小雨"
+  ],
+  "Moderate Rain": [
+    "Umjerena Kiša",
+    "並の雨"
+  ],
+  "Heavy Rain": [
+    "Jaka Kiša",
+    "大雨"
+  ],
+  "Light Freezing Rain": [
+    "Slaba Ledena Kiša",
+    "弱い着氷性の雨"
+  ],
+  "Heavy Freezing Rain": [
+    "Jaka Ledena Kiša",
+    "強い着氷性の雨"
+  ],
+  "Slight Snow": [
+    "Slab Snijeg",
+    "小雪"
+  ],
+  "Moderate Snow": [
+    "Umjeren Snijeg",
+    "並の雪"
+  ],
+  "Heavy Snow": [
+    "Jak Snijeg",
+    "大雪"
+  ],
+  "Snow Grains": [
+    "Snježna Zrna",
+    "霧雪"
+  ],
+  "Slight Rain Showers": [
+    "Slabi Pljuskovi Kiše",
+    "弱い雨"
+  ],
+  "Moderate Rain Showers": [
+    "Umjereni Pljuskovi Kiše",
+    "並の雨"
+  ],
+  "Violent Rain Showers": [
+    "Jaki Pljuskovi Kiše",
+    "激しい雨"
+  ],
+  "Slight Snow Showers": [
+    "Slabi Pljuskovi Snijega",
+    "弱い雪"
+  ],
+  "Heavy Snow Showers": [
+    "Jaki Pljuskovi Snijega",
+    "激しい雪"
+  ],
+  "Thunderstorm": [
+    "Grmljavina",
+    "雷雨"
+  ],
+  "Thunderstorm with Hail": [
+    "Grmljavina sa Gradom",
+    "雹を伴う雷雨"
+  ],
+  "Heavy Thunderstorm with Hail": [
+    "Jaka Grmljavina sa Gradom",
+    "激しい雹を伴う雷雨"
+  ],
+  "Automatic Stations": [
+    "Automatske Stanice",
+    ""
+  ],
+  "Agrometeo": [
+    "Agrometeo",
+    ""
+  ],
+  "Meteorological": [
+    "Meteorološka",
+    ""
+  ]
+}

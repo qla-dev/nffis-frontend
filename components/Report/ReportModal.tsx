@@ -1,3 +1,5 @@
+import { formatUiDate } from '../../lib/i18n/uiText';
+import { localizeDictionary, tr } from '../../lib/i18n/uiText';
 
 import React, { useState, useEffect } from 'react';
 import { 
@@ -62,7 +64,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
   const [details, setDetails] = useState({ affected_area_ha: '', injured: '', evacuated: '', dangerous_substances: '', assistance_required: '' });
   const detailText = language === Language.BS
     ? { title: 'Dodatni podaci o incidentu (opcionalno)', area: 'Procijenjena površina (ha)', injured: 'Povrijeđeni', evacuated: 'Evakuisani', substances: 'Opasne materije', assistance: 'Potrebna pomoć' }
-    : { title: 'Additional incident details (optional)', area: 'Estimated affected area (ha)', injured: 'Injured', evacuated: 'Evacuated', substances: 'Dangerous substances', assistance: 'Assistance required' };
+    : localizeDictionary({ title: 'Additional incident details (optional)', area: 'Estimated affected area (ha)', injured: 'Injured', evacuated: 'Evacuated', substances: 'Dangerous substances', assistance: 'Assistance required' }, language);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   
@@ -140,7 +142,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
 
   // Helper functions for formatting
   const fmtTime = (isoString: string) => new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const fmtDay = (isoString: string) => new Date(isoString).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  const fmtDay = (isoString: string) => formatUiDate(new Date(isoString), undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 
   // Get current hour index
   const getCurrentHourIndex = (w: OpenMeteoResponse) => {
@@ -170,13 +172,13 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                 <MapPin className="text-white" size={24} />
             </div>
             <div>
-                <h1 className="text-white font-bold text-xl leading-none">INCIDENT REPORTING PROTOCOL</h1>
+                <h1 className="text-white font-bold text-xl leading-none">{tr("INCIDENT REPORTING PROTOCOL")}</h1>
                 <div className="text-slate-400 text-xs font-mono mt-1 flex items-center gap-2">
-                    <span className="text-blue-400">LAT: {location.lat.toFixed(5)}</span>
+                    <span className="text-blue-400">{tr("LAT: ")}{location.lat.toFixed(5)}</span>
                     <span className="text-slate-700">|</span>
-                    <span className="text-blue-400">LNG: {location.lng.toFixed(5)}</span>
+                    <span className="text-blue-400">{tr("LNG: ")}{location.lng.toFixed(5)}</span>
                     <span className="text-slate-700">|</span>
-                    <span className="text-emerald-500 font-bold uppercase">{weather?.timezone || "SYNCING..."}</span>
+                    <span className="text-emerald-500 font-bold uppercase">{weather?.timezone || tr("SYNCING...")}</span>
                 </div>
             </div>
         </div>
@@ -202,13 +204,13 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                             <Cloud className="text-blue-500 animate-pulse" size={20} />
                         </div>
                     </div>
-                    <p className="text-blue-400 font-mono text-sm tracking-[0.2em] animate-pulse">ACQUIRING TELEMETRY...</p>
+                    <p className="text-blue-400 font-mono text-sm tracking-[0.2em] animate-pulse">{tr("ACQUIRING TELEMETRY...")}</p>
                 </div>
             ) : error ? (
                 <div className="h-full flex items-center justify-center flex-col gap-4">
                     <AlertTriangle className="text-red-500" size={64} />
-                    <p className="text-red-400 font-bold text-lg">{error}</p>
-                    <button onClick={onClose} className="text-slate-500 hover:text-white underline">Return to Map</button>
+                    <p className="text-red-400 font-bold text-lg">{tr(error)}</p>
+                    <button onClick={onClose} className="text-slate-500 hover:text-white underline">{tr("Return to Map")}</button>
                 </div>
             ) : weather && (
                 <div className="space-y-6 max-w-6xl mx-auto">
@@ -221,7 +223,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                             
                             <div className="flex justify-between items-start relative z-10">
                                 <div>
-                                    <div className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Current Conditions</div>
+                                    <div className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">{tr("Current Conditions")}</div>
                                     <div className="text-white text-5xl font-black tracking-tighter">
                                         {Math.round(weather.current.temperature_2m)}°
                                     </div>
@@ -231,7 +233,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                                     </div>
                                 </div>
                                 <div className="text-right">
-                                    <div className="text-slate-500 text-xs font-bold uppercase">Feels Like</div>
+                                    <div className="text-slate-500 text-xs font-bold uppercase">{tr("Feels Like")}</div>
                                     <div className="text-slate-200 text-xl font-bold">{Math.round(weather.current.apparent_temperature)}°</div>
                                 </div>
                             </div>
@@ -240,8 +242,8 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                                 <div className="bg-slate-950/50 p-3 rounded-xl border border-slate-800/50 flex items-center gap-3">
                                     <Wind className="text-cyan-400" size={20} />
                                     <div>
-                                        <div className="text-[10px] text-slate-500 uppercase font-bold">Wind</div>
-                                        <div className="text-white font-bold text-sm">{weather.current.wind_speed_10m} km/h</div>
+                                        <div className="text-[10px] text-slate-500 uppercase font-bold">{tr("Wind")}</div>
+                                        <div className="text-white font-bold text-sm">{weather.current.wind_speed_10m}{tr(" km/h")}</div>
                                         <div className="text-[10px] text-slate-600 flex items-center gap-1">
                                             <Navigation size={10} style={{ transform: `rotate(${weather.current.wind_direction_10m}deg)` }} />
                                             {weather.current.wind_direction_10m}°
@@ -251,7 +253,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                                 <div className="bg-slate-950/50 p-3 rounded-xl border border-slate-800/50 flex items-center gap-3">
                                     <Droplets className="text-blue-400" size={20} />
                                     <div>
-                                        <div className="text-[10px] text-slate-500 uppercase font-bold">Humidity</div>
+                                        <div className="text-[10px] text-slate-500 uppercase font-bold">{tr("Humidity")}</div>
                                         <div className="text-white font-bold text-sm">{weather.current.relative_humidity_2m}%</div>
                                     </div>
                                 </div>
@@ -262,31 +264,31 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                         <div className="grid grid-cols-2 gap-4">
                             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
                                 <div className="flex items-center justify-between text-slate-500 mb-2">
-                                    <span className="text-[10px] uppercase font-bold tracking-wider">Pressure</span>
+                                    <span className="text-[10px] uppercase font-bold tracking-wider">{tr("Pressure")}</span>
                                     <Gauge size={16} />
                                 </div>
-                                <div className="text-2xl font-mono text-white">{Math.round(weather.current.pressure_msl)} <span className="text-sm text-slate-600">hPa</span></div>
+                                <div className="text-2xl font-mono text-white">{Math.round(weather.current.pressure_msl)} <span className="text-sm text-slate-600">{tr("hPa")}</span></div>
                             </div>
                             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
                                 <div className="flex items-center justify-between text-slate-500 mb-2">
-                                    <span className="text-[10px] uppercase font-bold tracking-wider">Precipitation</span>
-                                    <Umbrella size={16} className={weather.current.precipitation > 0 ? 'text-blue-500' : 'text-slate-500'} />
+                                    <span className="text-[10px] uppercase font-bold tracking-wider">{tr("Precipitation")}</span>
+                                    <Umbrella size={16} className={weather.current.precipitation > 0 ? "text-blue-500" : "text-slate-500"} />
                                 </div>
                                 <div className="text-2xl font-mono text-white">{weather.current.precipitation} <span className="text-sm text-slate-600">mm</span></div>
                             </div>
                             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
                                 <div className="flex items-center justify-between text-slate-500 mb-2">
-                                    <span className="text-[10px] uppercase font-bold tracking-wider">Cloud Cover</span>
+                                    <span className="text-[10px] uppercase font-bold tracking-wider">{tr("Cloud Cover")}</span>
                                     <Cloud size={16} />
                                 </div>
                                 <div className="text-2xl font-mono text-white">{weather.current.cloud_cover} <span className="text-sm text-slate-600">%</span></div>
                             </div>
                             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
                                 <div className="flex items-center justify-between text-slate-500 mb-2">
-                                    <span className="text-[10px] uppercase font-bold tracking-wider">Wind Gusts</span>
+                                    <span className="text-[10px] uppercase font-bold tracking-wider">{tr("Wind Gusts")}</span>
                                     <Wind size={16} />
                                 </div>
-                                <div className="text-2xl font-mono text-white">{weather.current.wind_gusts_10m} <span className="text-sm text-slate-600">km/h</span></div>
+                                <div className="text-2xl font-mono text-white">{weather.current.wind_gusts_10m} <span className="text-sm text-slate-600">{tr("km/h")}</span></div>
                             </div>
                         </div>
                     </div>
@@ -294,8 +296,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                     {/* HOURLY FORECAST */}
                     <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 overflow-hidden">
                         <h3 className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
-                            <Clock size={14} /> 24-Hour Trend
-                        </h3>
+                            <Clock size={14} />{tr(" 24-Hour Trend ")}</h3>
                         <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-thin scrollbar-track-slate-950 scrollbar-thumb-slate-700">
                              {(() => {
                                 const startIdx = getCurrentHourIndex(weather);
@@ -309,7 +310,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                                     
                                     return (
                                         <div key={i} className="flex-shrink-0 w-20 flex flex-col items-center gap-3 p-3 bg-slate-950 border border-slate-800 rounded-2xl">
-                                            <span className="text-[10px] font-bold text-slate-500">{i === 0 ? 'Now' : fmtTime(timeStr)}</span>
+                                            <span className="text-[10px] font-bold text-slate-500">{i === 0 ? tr("Now") : fmtTime(timeStr)}</span>
                                             <wInfo.icon size={24} className="text-white" />
                                             <span className="text-xl font-bold text-white">{Math.round(temp)}°</span>
                                             <div className="w-full text-center">
@@ -327,8 +328,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                     {/* DAILY FORECAST */}
                     <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
                          <h3 className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
-                            <Calendar size={14} /> 7-Day Outlook
-                        </h3>
+                            <Calendar size={14} />{tr(" 7-Day Outlook ")}</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                             {weather.daily.time.map((timeStr, i) => {
                                 const code = weather.daily.weather_code[i];
@@ -340,7 +340,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                                 return (
                                     <div key={i} className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center justify-between hover:border-slate-600 transition-colors">
                                         <div>
-                                            <p className="text-sm font-bold text-white">{i === 0 ? 'Today' : fmtDay(timeStr)}</p>
+                                            <p className="text-sm font-bold text-white">{i === 0 ? tr("Today") : fmtDay(timeStr)}</p>
                                             <p className="text-[10px] text-slate-500 uppercase font-bold mt-1">{wInfo.label}</p>
                                         </div>
                                         <div className="flex items-center gap-3">
@@ -364,12 +364,8 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
         <div className="w-full lg:w-96 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col shadow-2xl z-20">
             <div className="p-6 border-b border-slate-800">
                 <h2 className="text-white font-bold text-lg flex items-center gap-2">
-                    <AlertCircle className="text-red-500" />
-                    Submit Incident
-                </h2>
-                <p className="text-slate-400 text-xs mt-2">
-                    Please provide accurate details. Environmental data will be automatically attached to your report.
-                </p>
+                    <AlertCircle className="text-red-500" />{tr("Submit Incident ")}</h2>
+                <p className="text-slate-400 text-xs mt-2">{tr("Please provide accurate details. Environmental data will be automatically attached to your report. ")}</p>
             </div>
             
             <form id="incident-report-form" onSubmit={handleSubmit} className="p-6 pb-32 lg:pb-6 flex flex-col gap-6 overflow-visible lg:flex-1 lg:overflow-y-auto">
@@ -379,12 +375,12 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
 
                 {/* Description Input */}
                 <div className="space-y-3 flex-1">
-                    <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Situation Report</label>
+                    <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{tr("Situation Report")}</label>
                     <textarea
                         required
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
-                        placeholder="Describe visibility, smoke color, approximate size, and immediate threats..."
+                        placeholder={tr("Describe visibility, smoke color, approximate size, and immediate threats...")}
                         className="w-full h-full min-h-[200px] bg-slate-950 border-2 border-slate-800 rounded-xl p-4 text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500 focus:ring-0 transition-colors resize-none"
                     />
                 </div>
@@ -393,12 +389,12 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                   <summary className="cursor-pointer text-xs font-bold uppercase tracking-widest text-slate-500">{detailText.title}</summary>
                   <div className="mt-3 grid grid-cols-2 gap-3">
                     {([['affected_area_ha', detailText.area], ['injured', detailText.injured], ['evacuated', detailText.evacuated]] as const).map(([field, label]) => (
-                      <label key={field} className="text-[11px] font-bold text-slate-500">{label}
-                        <input name={field} type="number" min={0} step={field === 'affected_area_ha' ? 'any' : 1} value={details[field]} onChange={event => setDetails(current => ({ ...current, [field]: event.target.value }))} className="mt-1 w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm text-white" />
+                      <label key={field} className="text-[11px] font-bold text-slate-500">{tr(label)}
+                        <input name={field} type="number" min={0} step={field === 'affected_area_ha' ? "any" : 1} value={details[field]} onChange={event => setDetails(current => ({ ...current, [field]: event.target.value }))} className="mt-1 w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm text-white" />
                       </label>
                     ))}
                     {([['dangerous_substances', detailText.substances], ['assistance_required', detailText.assistance]] as const).map(([field, label]) => (
-                      <label key={field} className="col-span-2 text-[11px] font-bold text-slate-500">{label}
+                      <label key={field} className="col-span-2 text-[11px] font-bold text-slate-500">{tr(label)}
                         <input name={field} value={details[field]} onChange={event => setDetails(current => ({ ...current, [field]: event.target.value }))} className="mt-1 w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm text-white" />
                       </label>
                     ))}
@@ -408,11 +404,11 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                 {/* Auto-filled Data Preview */}
                 <div className="bg-slate-950 rounded-xl p-4 border border-slate-800 space-y-2">
                     <div className="flex justify-between items-center text-xs">
-                        <span className="text-slate-500">Wind Vector</span>
-                        <span className="text-white font-mono">{weather?.current.wind_direction_10m ?? 0}° @ {weather?.current.wind_speed_10m ?? 0} km/h</span>
+                        <span className="text-slate-500">{tr("Wind Vector")}</span>
+                        <span className="text-white font-mono">{weather?.current.wind_direction_10m ?? 0}° @ {weather?.current.wind_speed_10m ?? 0}{tr(" km/h")}</span>
                     </div>
                     <div className="flex justify-between items-center text-xs">
-                        <span className="text-slate-500">Humidity / Dew</span>
+                        <span className="text-slate-500">{tr("Humidity / Dew")}</span>
                         <span className="text-white font-mono">{weather?.current.relative_humidity_2m ?? 0}%</span>
                     </div>
                 </div>
@@ -420,7 +416,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                 {submitError && (
                   <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
                     <AlertCircle className="mt-0.5 shrink-0" size={16} />
-                    <span>{submitError}</span>
+                    <span>{tr(submitError)}</span>
                   </div>
                 )}
 
@@ -432,12 +428,12 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                     {isSubmitting ? (
                         <>
                             <Loader2 className="animate-spin" />
-                            <span>PROCESSING INTELLIGENCE...</span>
+                            <span>{tr("PROCESSING INTELLIGENCE...")}</span>
                         </>
                     ) : (
                         <>
                             <Send size={20} />
-                            <span>TRANSMIT REPORT</span>
+                            <span>{tr("TRANSMIT REPORT")}</span>
                         </>
                     )}
                 </button>
@@ -456,12 +452,12 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
           {isSubmitting ? (
             <>
               <Loader2 className="animate-spin" />
-              <span>PROCESSING INTELLIGENCE...</span>
+              <span>{tr("PROCESSING INTELLIGENCE...")}</span>
             </>
           ) : (
             <>
               <Send size={20} />
-              <span>TRANSMIT REPORT</span>
+              <span>{tr("TRANSMIT REPORT")}</span>
             </>
           )}
         </button>

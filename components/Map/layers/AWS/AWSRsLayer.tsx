@@ -1,3 +1,4 @@
+import { tr } from '../../../../lib/i18n/uiText';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';

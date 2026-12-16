@@ -1,3 +1,5 @@
+import { formatUiDateTime } from '../../../lib/i18n/uiText';
+import {tr, useTr } from '../../../lib/i18n/uiText';
 import React from 'react';
 import { Circle, CircleMarker, LayerGroup, Popup } from 'react-leaflet';
 import { Flame, Wind } from 'lucide-react';
@@ -45,6 +47,7 @@ export const ActiveFireHotspotsLayer: React.FC<ActiveFireHotspotsLayerProps> = (
   incidents,
   visible,
 }) => {
+  const tr = useTr();
   if (!visible || incidents.length === 0) {
     return null;
   }
@@ -84,27 +87,24 @@ export const ActiveFireHotspotsLayer: React.FC<ActiveFireHotspotsLayerProps> = (
                       <Flame size={16} />
                     </div>
                     <div>
-                      <div className="text-sm font-black text-slate-900">Active Fire Hotspot</div>
+                      <div className="text-sm font-black text-slate-900">{tr("Active Fire Hotspot")}</div>
                       <div className="text-[11px] font-bold uppercase tracking-widest text-slate-500">
-                        {incident.urgency} priority
-                      </div>
+                        {incident.urgency}{tr(" priority ")}</div>
                     </div>
                   </div>
 
                   <div className="space-y-1 text-xs text-slate-700">
                     <div>{incident.description}</div>
-                    <div>
-                      Lat: {incident.lat.toFixed(4)} | Lng: {incident.lng.toFixed(4)}
+                    <div>{tr("Lat: ")}{incident.lat.toFixed(4)}{tr(" | Lng: ")}{incident.lng.toFixed(4)}
                     </div>
-                    <div>{new Date(incident.timestamp).toLocaleString()}</div>
+                    <div>{formatUiDateTime(new Date(incident.timestamp))}</div>
                   </div>
 
                   {(incident.windSpeed || incident.windDirection) && (
                     <div className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
                       <Wind size={14} />
                       <span>
-                        {incident.windDirection ?? '--'}° @ {incident.windSpeed ?? '--'} km/h
-                      </span>
+                        {incident.windDirection ?? '--'}° @ {incident.windSpeed ?? '--'}{tr(" km/h ")}</span>
                     </div>
                   )}
                 </div>

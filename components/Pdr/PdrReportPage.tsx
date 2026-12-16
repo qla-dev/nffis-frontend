@@ -1,5 +1,8 @@
+import { LocalizedDateInput } from '../LocalizedDateInput';
+import { formatUiDateTime } from '../../lib/i18n/uiText';
+import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Download, FileUp, Loader2, PenLine, Send, Undo2, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, FileUp, Loader2, PenLine, Send, Undo2, XCircle } from 'lucide-react';
 import { Language } from '../../types';
 import {
   calculatePdrReport, createPdrReport, getPdrMetadataSuggestions, getPdrReport, pdrExportUrl, previewPerimeter, reviewPdrReport, savePerimeter, submitPdrReport, updatePdrReport,
@@ -10,6 +13,7 @@ import { PerimeterMap, drawingToGeometry } from './PerimeterMap';
 import { PdrResultsView } from './PdrResultsView';
 import { StatusBadge } from './PdrReportList';
 import { navigatePdr } from './pdrRoute';
+import { AuthenticatedExport } from './AuthenticatedExport';
 // DEMO-FILL — ukloniti poslije prezentacije (vidi DemoFill.tsx)
 import { DemoFillButton, DEMO_INCIDENT, DEMO_PERIMETER, DEMO_REVIEW_NOTE, demoMetadata } from './DemoFill';
 
@@ -51,7 +55,7 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
   };
 
   if (reportId === 'new') {
-    return <Shell t={t}><Stepper t={t} active={1} reachable={1} reportId={null} isDarkMode={isDarkMode} /><IncidentStep t={t} panel={panel} busy={busy} error={error} onSave={(title, jurisdiction) => run(async () => { const created = await createPdrReport({ title, jurisdiction }); navigatePdr(`/pdr/${created.data.id}/step/2`); })} /></Shell>;
+    return <Shell t={t}><Stepper t={t} active={1} reachable={1} reportId={null} isDarkMode={isDarkMode} /><IncidentStep language={language} t={t} panel={panel} busy={busy} error={error} onSave={(title, jurisdiction) => run(async () => { const created = await createPdrReport({ title, jurisdiction }); navigatePdr(`/pdr/${created.data.id}/step/2`); })} /></Shell>;
   }
   if (!report || !permissions) return <Shell t={t}>{error ? <ErrorBox message={error} /> : <Loader2 className="animate-spin" />}</Shell>;
 
@@ -82,7 +86,7 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
       {error && <ErrorBox message={error} />}
       {report.status === 'rejected' && report.review_note && <div className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm"><strong>{t.status.rejected}</strong> · {report.reviewer_name}: {report.review_note}</div>}
 
-      {active === 1 && <IncidentStep t={t} panel={panel} busy={busy} error="" initialTitle={report.title} initialJurisdiction={report.jurisdiction} onSave={(title, jurisdiction) => run(async () => { await updatePdrReport(report.id, { title, jurisdiction }); await load(); navigatePdr(`/pdr/${report.id}/step/2`); })} />}
+      {active === 1 && <IncidentStep language={language} t={t} panel={panel} busy={busy} error="" initialTitle={report.title} initialJurisdiction={report.jurisdiction} onSave={(title, jurisdiction) => run(async () => { await updatePdrReport(report.id, { title, jurisdiction }); await load(); navigatePdr(`/pdr/${report.id}/step/2`); })} />}
       {active === 2 && <PerimeterStep t={t} panel={panel} report={report} language={language} onSaved={async () => { await load(); navigatePdr(`/pdr/${report.id}/step/3`); }} />}
       {active === 3 && <MetadataStep t={t} panel={panel} busy={busy} report={report} onSave={(metadata) => run(async () => { await updatePdrReport(report.id, { metadata }); await load(); navigatePdr(`/pdr/${report.id}/step/4`); })} />}
       {active === 4 && (
@@ -135,19 +139,20 @@ function Shell({ t, children }: { t: ReturnType<typeof pdrText>; children: React
 }
 
 function ReportHeader({ report, t, language }: { report: PdrReport; t: ReturnType<typeof pdrText>; language: Language }) {
+  const tr = useTr();
   return (
     <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
       <div>
         <div className="font-mono text-xs text-slate-500">{report.reference}</div>
         <h2 className="text-2xl font-black">{report.title}</h2>
-        <div className="text-sm text-slate-500">{t.jurisdiction[report.jurisdiction]}{report.perimeter_area_ha ? ` · ${formatNumber(report.perimeter_area_ha, 2, language)} ha` : ''}</div>
+        <div className="text-sm text-slate-500">{t.jurisdiction[report.jurisdiction]}{report.perimeter_area_ha ? tr(" · {0} ha", [formatNumber(report.perimeter_area_ha, 2, language)]) : ''}</div>
       </div>
       <div className="flex flex-col items-end gap-2">
         <StatusBadge status={report.status} t={t} />
         {report.calculated_at && (
           <div className="flex gap-2">
-            <a href={pdrExportUrl(report.id, 'pdf')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-bold text-white"><Download size={13} />{t.exportPdf}</a>
-            <a href={pdrExportUrl(report.id, 'json')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-slate-500/15 px-3 py-1.5 text-xs font-bold"><Download size={13} />{t.exportJson}</a>
+            <AuthenticatedExport url={pdrExportUrl(report.id, 'pdf', language)} filename={`pdr-${report.id}.pdf`} format="pdf" language={language} className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-bold text-white">{t.exportPdf}</AuthenticatedExport>
+            <AuthenticatedExport url={pdrExportUrl(report.id, 'json', language)} filename={`pdr-${report.id}.json`} format="json" language={language} className="inline-flex items-center gap-1 rounded-lg bg-slate-500/15 px-3 py-1.5 text-xs font-bold">{t.exportJson}</AuthenticatedExport>
           </div>
         )}
       </div>
@@ -156,16 +161,17 @@ function ReportHeader({ report, t, language }: { report: PdrReport; t: ReturnTyp
 }
 
 function Stepper({ t, active, reachable, reportId, isDarkMode }: { t: ReturnType<typeof pdrText>; active: number; reachable: number; reportId: number | null; isDarkMode: boolean }) {
+  const tr = useTr();
   return (
-    <ol className="mb-5 grid grid-cols-3 gap-2 sm:grid-cols-6" aria-label="PDR wizard">
+    <ol className="mb-5 grid grid-cols-3 gap-2 sm:grid-cols-6" aria-label={tr("PDR wizard")}>
       {t.steps.map((label, index) => {
         const number = index + 1;
         const enabled = reportId !== null && number <= reachable;
         const state = number === active ? 'bg-blue-600 text-white border-blue-600' : number < active ? 'border-emerald-500/50 text-emerald-600' : isDarkMode ? 'border-slate-700 text-slate-500' : 'border-slate-200 text-slate-400';
         return (
           <li key={label}>
-            <button type="button" disabled={!enabled} onClick={() => reportId && navigatePdr(`/pdr/${reportId}/step/${number}`)} aria-current={number === active ? 'step' : undefined} className={`w-full rounded-lg border px-2 py-2 text-left text-xs font-bold ${state} disabled:cursor-default`}>
-              <span className="mr-1 opacity-70">{number}.</span>{label}
+            <button type="button" disabled={!enabled} onClick={() => reportId && navigatePdr(`/pdr/${reportId}/step/${number}`)} aria-current={number === active ? "step" : undefined} className={`w-full rounded-lg border px-2 py-2 text-left text-xs font-bold ${state} disabled:cursor-default`}>
+              <span className="mr-1 opacity-70">{number}.</span>{tr(label)}
             </button>
           </li>
         );
@@ -174,13 +180,23 @@ function Stepper({ t, active, reachable, reportId, isDarkMode }: { t: ReturnType
   );
 }
 
-function IncidentStep({ t, panel, busy, error, onSave, initialTitle = '', initialJurisdiction }: { t: ReturnType<typeof pdrText>; panel: string; busy: boolean; error: string; onSave: (title: string, jurisdiction: PdrJurisdiction | null) => void; initialTitle?: string; initialJurisdiction?: PdrJurisdiction }) {
+function IncidentStep({ language, t, panel, busy, error, onSave, initialTitle = '', initialJurisdiction }: { language: Language; t: ReturnType<typeof pdrText>; panel: string; busy: boolean; error: string; onSave: (title: string, jurisdiction: PdrJurisdiction | null) => void; initialTitle?: string; initialJurisdiction?: PdrJurisdiction }) {
   const [title, setTitle] = useState(initialTitle);
+  const [attempted, setAttempted] = useState(false);
+  const missingTitle = attempted && !title.trim();
+  const requiredTitle = language === Language.BS ? 'Unesite naziv incidenta.' : language === Language.JA ? '事案名を入力してください。' : 'Enter an incident title.';
   const [jurisdiction, setJurisdiction] = useState<PdrJurisdiction | ''>(initialJurisdiction || '');
   return (
-    <form className={`max-w-2xl space-y-4 rounded-xl border p-5 ${panel}`} onSubmit={(event) => { event.preventDefault(); onSave(title.trim(), jurisdiction || null); }}>
+    <form noValidate className={`max-w-2xl space-y-4 rounded-xl border p-5 ${panel}`} onSubmit={(event) => { event.preventDefault();
+        if (busy) return;
+        setAttempted(true);
+        if (!title.trim()) {
+          event.currentTarget.querySelector<HTMLInputElement>('input[name="title"]')?.focus();
+          return;
+        }
+        onSave(title.trim(), jurisdiction || null); }}>
       {error && <ErrorBox message={error} />}
-      <Field label={t.incidentTitle}><input required value={title} onChange={event => setTitle(event.target.value)} placeholder={t.incidentTitleHint} className="pdr-input" name="title" /></Field>
+      <Field label={t.incidentTitle}><input required maxLength={255} aria-invalid={missingTitle} aria-describedby={missingTitle ? "pdr-title-error" : undefined} value={title} onChange={event => setTitle(event.target.value)} placeholder={t.incidentTitleHint} className="pdr-input" name="title" />{missingTitle && <span id="pdr-title-error" role="alert" className="text-sm text-red-600">{requiredTitle}</span>}</Field>
       <Field label={t.entity}>
         <select value={jurisdiction} onChange={event => setJurisdiction(event.target.value as PdrJurisdiction)} className="pdr-input" name="jurisdiction">
           <option value="">{t.jurisdiction.shared}</option>
@@ -355,15 +371,9 @@ function MetadataStep({ t, panel, busy, report, onSave }: { t: ReturnType<typeof
               <Field key={name} label={t.metadata[name]} wide={type === 'textarea'} hint={suggested.has(name) ? t.suggestedField : undefined} title={suggested.has(name) ? suggestions?.sources[name] : undefined}>
                 {type === 'textarea'
                   ? <textarea name={name} rows={2} value={values[name] || ''} onChange={event => edit(name, event.target.value)} className={`pdr-input ${suggested.has(name) ? 'ring-1 ring-emerald-400' : ''}`} />
-                  : <input
-                      name={name}
-                      type={type}
-                      min={type === 'number' ? 0 : timingBounds(name).min}
-                      max={type === 'datetime-local' ? timingBounds(name).max : undefined}
-                      value={values[name] || ''}
-                      onChange={event => edit(name, event.target.value)}
-                      className={`pdr-input ${suggested.has(name) ? 'ring-1 ring-emerald-400' : ''}`}
-                    />}
+                  : type === 'datetime-local'
+                    ? <LocalizedDateInput name={name} type="datetime-local" min={timingBounds(name).min} max={timingBounds(name).max} value={values[name] || ''} onValueChange={value => edit(name, value)} className={`pdr-input ${suggested.has(name) ? 'ring-1 ring-emerald-400' : ''}`} />
+                    : <input name={name} type={type} min={type === 'number' ? 0 : undefined} value={values[name] || ''} onChange={event => edit(name, event.target.value)} className={`pdr-input ${suggested.has(name) ? 'ring-1 ring-emerald-400' : ''}`} />}
               </Field>
             ))}
           </div>
@@ -399,7 +409,7 @@ function ReviewPanel({ report, permissions, t, panel, busy, onReview }: { report
   return (
     <aside className={`h-fit space-y-3 rounded-xl border p-4 ${panel}`} data-testid="pdr-review-panel">
       <h3 className="text-sm font-black uppercase tracking-wider">{t.review}</h3>
-      {report.reviewed_at && <p className="text-sm">{t.reviewedBy}: <strong>{report.reviewer_name}</strong> · {new Date(report.reviewed_at).toLocaleString()}<br /><span className="text-slate-500">{report.review_note}</span></p>}
+      {report.reviewed_at && <p className="text-sm">{t.reviewedBy}: <strong>{report.reviewer_name}</strong> · {formatUiDateTime(new Date(report.reviewed_at))}<br /><span className="text-slate-500">{report.review_note}</span></p>}
       {permissions.review ? (
         <>
           <textarea rows={4} value={note} onChange={event => setNote(event.target.value)} placeholder={t.reviewNote} className="pdr-input" name="review-note" />
@@ -417,9 +427,10 @@ function ReviewPanel({ report, permissions, t, panel, busy, onReview }: { report
 }
 
 function Field({ label, children, wide, hint, title }: { label: string; children: React.ReactNode; wide?: boolean; hint?: string; title?: string }) {
+  const tr = useTr();
   return (
     <label title={title} className={`block text-xs font-bold text-slate-500 ${wide ? 'sm:col-span-2 lg:col-span-3' : ''}`}>
-      <span className="mb-1 flex items-center gap-2">{label}{hint && <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800">{hint}</span>}</span>
+      <span className="mb-1 flex items-center gap-2">{tr(label)}{hint && <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800">{hint}</span>}</span>
       {children}
     </label>
   );

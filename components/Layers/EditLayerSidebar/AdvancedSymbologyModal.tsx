@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../../lib/i18n/uiText';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Loader2, Paintbrush, Shuffle, X } from 'lucide-react';
 import type {
@@ -57,6 +58,7 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
   onPreviewStyle,
   onSaveStyle,
 }) => {
+  const tr = useTr();
   const initialStyle = layer.style || {};
   const initialCategories = initialStyle.categorized?.categories || [];
   const [renderer, setRenderer] = useState<DatasetLayerRenderer>(initialStyle.renderer || 'single');
@@ -184,15 +186,13 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
         <header className="flex h-12 shrink-0 items-center justify-between border-b border-slate-300 bg-white px-4">
           <div className="flex min-w-0 items-center gap-2">
             <Paintbrush size={18} className="text-emerald-600" />
-            <div className="min-w-0 truncate text-sm font-bold">
-              Layer Properties - {layer.display_name} - Symbology
-            </div>
+            <div className="min-w-0 truncate text-sm font-bold">{tr("Layer Properties - ")}{layer.display_name}{tr(" - Symbology ")}</div>
           </div>
           <button
             type="button"
             className="rounded p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-900"
             onClick={onClose}
-            title="Close"
+            title={tr("Close")}
           >
             <X size={18} />
           </button>
@@ -201,7 +201,7 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
         <div className="grid min-h-0 flex-1 grid-cols-[1fr_280px] overflow-hidden">
           <main className="min-h-0 overflow-y-auto border-r border-slate-300 bg-white p-3">
             <div className="space-y-2">
-              <FormRow label="Renderer">
+              <FormRow label={tr("Renderer")}>
                 <select
                   value={renderer}
                   onChange={(event) => setRenderer(event.target.value as DatasetLayerRenderer)}
@@ -213,7 +213,7 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
                 </select>
               </FormRow>
 
-              <FormRow label="Value">
+              <FormRow label={tr("Value")}>
                 <select
                   value={field}
                   onChange={(event) => setField(event.target.value)}
@@ -222,13 +222,13 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
                 >
                   {fields.map((item) => (
                     <option key={item.name} value={item.name}>
-                      {item.kind === 'number' ? '123' : 'abc'}&nbsp;&nbsp;{item.name}
+                      {item.kind === 'number' ? '123' : tr("abc")}&nbsp;&nbsp;{item.name}
                     </option>
                   ))}
                 </select>
               </FormRow>
 
-              <FormRow label="Symbol">
+              <FormRow label={tr("Symbol")}>
                 <div className="grid grid-cols-[1fr_34px] gap-1">
                   <input
                     value={symbolColor}
@@ -244,16 +244,16 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
                 </div>
               </FormRow>
 
-              <FormRow label="Color ramp">
+              <FormRow label={tr("Color ramp")}>
                 <select
                   value={colorRamp}
                   onChange={(event) => setColorRamp(event.target.value)}
                   className="h-8 w-full border border-slate-400 bg-white px-2 text-xs outline-none focus:border-blue-500"
                 >
-                  <option value="random">Random colors</option>
-                  <option value="spectral">Spectral</option>
-                  <option value="forest">Forest</option>
-                  <option value="civic">Civic</option>
+                  <option value="random">{tr("Random colors")}</option>
+                  <option value="spectral">{tr("Spectral")}</option>
+                  <option value="forest">{tr("Forest")}</option>
+                  <option value="civic">{tr("Civic")}</option>
                 </select>
               </FormRow>
             </div>
@@ -265,7 +265,7 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
                 disabled={isClassifying}
                 className="h-8 rounded border border-slate-400 bg-white px-3 text-xs font-semibold hover:bg-slate-100 disabled:opacity-50"
               >
-                {isClassifying ? 'Classifying...' : 'Classify'}
+                {isClassifying ? tr("Classifying...") : tr("Classify")}
               </button>
               <button
                 type="button"
@@ -273,20 +273,18 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
                 disabled={categories.length === 0}
                 className="flex h-8 items-center gap-1 rounded border border-slate-400 bg-white px-3 text-xs font-semibold hover:bg-slate-100 disabled:opacity-50"
               >
-                <Shuffle size={13} />
-                Randomize
-              </button>
-              <span className="ml-auto text-xs text-slate-500">{categories.length} categories</span>
+                <Shuffle size={13} />{tr("Randomize ")}</button>
+              <span className="ml-auto text-xs text-slate-500">{categories.length}{tr(" categories")}</span>
             </div>
 
             <div className="min-h-[360px] overflow-auto border-b border-slate-300">
               <table className="w-full border-collapse text-xs">
                 <thead className="sticky top-0 bg-slate-100">
                   <tr className="border-b border-slate-300 text-left">
-                    <th className="w-10 px-2 py-1 font-semibold">Symbol</th>
-                    <th className="w-44 px-2 py-1 font-semibold">Value</th>
-                    <th className="px-2 py-1 font-semibold">Legend</th>
-                    <th className="w-20 px-2 py-1 font-semibold">Enabled</th>
+                    <th className="w-10 px-2 py-1 font-semibold">{tr("Symbol")}</th>
+                    <th className="w-44 px-2 py-1 font-semibold">{tr("Value")}</th>
+                    <th className="px-2 py-1 font-semibold">{tr("Legend")}</th>
+                    <th className="w-20 px-2 py-1 font-semibold">{tr("Enabled")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -304,7 +302,7 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
                         />
                       </td>
                       <td className="max-w-[180px] truncate px-2 py-1" title={category.value}>
-                        {category.value || 'Blank'}
+                        {category.value || tr("Blank")}
                       </td>
                       <td className="px-2 py-1">
                         <input
@@ -324,9 +322,7 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
                   ))}
                   {categories.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="px-3 py-12 text-center text-sm font-semibold text-slate-500">
-                        Choose a value field and classify to create categories.
-                      </td>
+                      <td colSpan={4} className="px-3 py-12 text-center text-sm font-semibold text-slate-500">{tr("Choose a value field and classify to create categories. ")}</td>
                     </tr>
                   )}
                 </tbody>
@@ -336,14 +332,14 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
 
           <aside className="bg-slate-50 p-3">
             <div className="rounded border border-slate-300 bg-white p-3">
-              <div className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Layer Rendering</div>
-              <RangeRow label="Fill opacity" value={fillOpacity} min={0} max={1} step={0.05} onChange={setFillOpacity} />
-              <RangeRow label="Line weight" value={weight} min={0.5} max={8} step={0.5} onChange={setWeight} />
-              <ColorRow label="Stroke" value={strokeColor} onChange={setStrokeColor} />
+              <div className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">{tr("Layer Rendering")}</div>
+              <RangeRow label={tr("Fill opacity")} value={fillOpacity} min={0} max={1} step={0.05} onChange={setFillOpacity} />
+              <RangeRow label={tr("Line weight")} value={weight} min={0.5} max={8} step={0.5} onChange={setWeight} />
+              <ColorRow label={tr("Stroke")} value={strokeColor} onChange={setStrokeColor} />
             </div>
 
             <div className="mt-3 rounded border border-slate-300 bg-white p-3">
-              <div className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Preview</div>
+              <div className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">{tr("Preview")}</div>
               <div className="flex h-28 items-center justify-center rounded border border-slate-200 bg-[linear-gradient(45deg,#f8fafc_25%,transparent_25%),linear-gradient(-45deg,#f8fafc_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#f8fafc_75%),linear-gradient(-45deg,transparent_75%,#f8fafc_75%)] bg-[length:20px_20px] bg-[position:0_0,0_10px,10px_-10px,-10px_0px]">
                 <div
                   className="h-16 w-28 border"
@@ -358,7 +354,7 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
 
             {error && (
               <div className="mt-3 rounded border border-red-300 bg-red-50 p-3 text-xs font-semibold text-red-700">
-                {error}
+                {tr(error)}
               </div>
             )}
           </aside>
@@ -369,25 +365,19 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
             type="button"
             onClick={onClose}
             className="h-8 rounded border border-slate-400 bg-white px-4 text-xs font-semibold hover:bg-slate-50"
-          >
-            Cancel
-          </button>
+          >{tr("Cancel ")}</button>
           <button
             type="button"
             onClick={() => onPreviewStyle(draftStyle)}
             className="h-8 rounded border border-slate-400 bg-white px-4 text-xs font-semibold hover:bg-slate-50"
-          >
-            Apply Preview
-          </button>
+          >{tr("Apply Preview ")}</button>
           <button
             type="button"
             onClick={save}
             disabled={isSaving}
             className="flex h-8 items-center gap-2 rounded border border-blue-700 bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-60"
           >
-            {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-            Save
-          </button>
+            {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}{tr("Save ")}</button>
         </footer>
       </div>
     </div>
@@ -454,9 +444,10 @@ function hexToRgba(hex: string, alpha: number): string {
 }
 
 function FormRow({ label, children }: { label: string; children: React.ReactNode }) {
+  const tr = useTr();
   return (
     <label className="grid grid-cols-[96px_1fr] items-center gap-2 text-xs">
-      <span className="font-semibold text-slate-900">{label}</span>
+      <span className="font-semibold text-slate-900">{tr(label)}</span>
       {children}
     </label>
   );
@@ -477,10 +468,11 @@ function RangeRow({
   step: number;
   onChange: (value: number) => void;
 }) {
+  const tr = useTr();
   return (
     <label className="mb-3 block text-xs">
       <div className="mb-1 flex items-center justify-between">
-        <span className="font-semibold text-slate-700">{label}</span>
+        <span className="font-semibold text-slate-700">{tr(label)}</span>
         <span className="font-mono text-slate-500">{value}</span>
       </div>
       <input
@@ -497,9 +489,10 @@ function RangeRow({
 }
 
 function ColorRow({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const tr = useTr();
   return (
     <label className="grid grid-cols-[1fr_40px] items-center gap-2 text-xs">
-      <span className="font-semibold text-slate-700">{label}</span>
+      <span className="font-semibold text-slate-700">{tr(label)}</span>
       <input
         type="color"
         value={value}

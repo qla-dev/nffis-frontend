@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n/uiText';
 import React, { useState } from 'react';
 import { Loader2, Undo2 } from 'lucide-react';
 import { Language } from '../../types';
@@ -37,7 +38,7 @@ export function AoiTool({ language, isDarkMode }: { language: Language; isDarkMo
           <input type="file" accept=".zip,.kml,.kmz,.geojson,.json" className="hidden" data-testid="aoi-file" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) { setPoints([]); void run({ file }); } }} />
         </label>
       </div>
-      <PerimeterMap geometry={fileGeometry} drawing={points} onAddVertex={(vertex) => { setPoints(current => [...current, vertex]); setFileGeometry(null); setResults(null); }} height={420} label="AOI" />
+      <PerimeterMap geometry={fileGeometry} drawing={points} onAddVertex={(vertex) => { setPoints(current => [...current, vertex]); setFileGeometry(null); setResults(null); }} height={420} label={tr("AOI")} />
       {error && <ErrorBox message={error} />}
       {results && <PdrResultsView results={results} language={language} isDarkMode={isDarkMode} />}
     </div>

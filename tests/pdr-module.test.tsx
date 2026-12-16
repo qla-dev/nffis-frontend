@@ -67,6 +67,12 @@ describe('PDR helpers', () => {
 });
 
 describe('PdrResultsView', () => {
+  it('labels WorldCover classes without claiming they are CLC', () => {
+    render(<PdrResultsView results={{ ...results, land_cover: { ...results.land_cover!, classification: 'esa_worldcover_2021', dataset_label: 'ESA WorldCover 2021', resolution_m: 100 } }} language={Language.EN} isDarkMode={false} />);
+    expect(screen.getByRole('heading', { name: 'Burnt area by land cover (ESA WorldCover 2021)' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'WorldCover' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'CLC' })).not.toBeInTheDocument();
+  });
   it('shows area, damage, exposure and sources in English', () => {
     render(<PdrResultsView results={results} language={Language.EN} isDarkMode={false} />);
     expect(screen.getByText('288.94 ha')).toBeInTheDocument();

@@ -1,0 +1,149 @@
+{
+  "profile_id": "48fcdb65d0e4eb4b66ce9e444422e09a12c759623bb562ec3159929ce3e283f4",
+  "validation_status": "provisional",
+  "training_dates": [
+    "2026-09-30",
+    "2026-11-09"
+  ],
+  "held_out_dates": [
+    "2026-11-04",
+    "2026-11-06",
+    "2026-11-07"
+  ],
+  "limitations": [
+    "limited_seasons",
+    "no_field_validation",
+    "no_multiyear_anomaly"
+  ],
+  "dates": [
+    {
+      "date": "2026-09-30",
+      "profile": "48fcdb65d0e4eb4b66ce9e444422e09a12c759623bb562ec3159929ce3e283f4",
+      "pixels": 13572294,
+      "mean": 0.11660847251290654,
+      "formula_error": 0,
+      "original_revisions_retained": 1,
+      "dating": "bounded_period",
+      "eligible_pixels": 13572294
+    },
+    {
+      "date": "2026-11-04",
+      "profile": "48fcdb65d0e4eb4b66ce9e444422e09a12c759623bb562ec3159929ce3e283f4",
+      "pixels": 11752308,
+      "mean": 0.1193109643822988,
+      "formula_error": 0,
+      "original_revisions_retained": 1,
+      "dating": "bounded_scl_exclusion",
+      "eligible_pixels": 5233625
+    },
+    {
+      "date": "2026-11-06",
+      "profile": "48fcdb65d0e4eb4b66ce9e444422e09a12c759623bb562ec3159929ce3e283f4",
+      "pixels": 11695289,
+      "mean": 0.11700813594760763,
+      "formula_error": 0,
+      "original_revisions_retained": 1,
+      "dating": "bounded_scl_exclusion",
+      "eligible_pixels": 6300141
+    },
+    {
+      "date": "2026-11-07",
+      "profile": "48fcdb65d0e4eb4b66ce9e444422e09a12c759623bb562ec3159929ce3e283f4",
+      "pixels": 10446412,
+      "mean": 0.11784573568211809,
+      "formula_error": 0,
+      "original_revisions_retained": 1,
+      "dating": "bounded_scl_exclusion",
+      "eligible_pixels": 2954847
+    },
+    {
+      "date": "2026-11-09",
+      "profile": "48fcdb65d0e4eb4b66ce9e444422e09a12c759623bb562ec3159929ce3e283f4",
+      "pixels": 14228880,
+      "mean": 0.1074624492850211,
+      "formula_error": 0,
+      "original_revisions_retained": 1,
+      "dating": "per_pixel",
+      "eligible_pixels": 6240945
+    }
+  ],
+  "matched_pair": {
+    "from": "2026-09-30",
+    "to": "2026-11-09",
+    "calibration_id": "48fcdb65d0e4eb4b66ce9e444422e09a12c759623bb562ec3159929ce3e283f4",
+    "validation_status": "provisional",
+    "input_key": "895d89bb4453ebed54574acb801773bef33ec9d6bc608564029cbc46ec2f3d32",
+    "max_age_days": 10,
+    "paired_pixels": 6073201,
+    "status": "available",
+    "reason": null,
+    "mean_from": 0.11896449362386746,
+    "mean_to": 0.10294569657284976,
+    "mean_delta": -0.016018797050918472
+  },
+  "same_pixel_masks": true,
+  "all_matched_november_pixels_age_at_most_10_days": true,
+  "active_matches_latest_archive": true,
+  "all_pairs": [
+    {
+      "from": "2026-09-30",
+      "to": "2026-11-04",
+      "paired_pixels": 5084996,
+      "mean_delta": -0.007077462418869672
+    },
+    {
+      "from": "2026-09-30",
+      "to": "2026-11-06",
+      "paired_pixels": 6117857,
+      "mean_delta": -0.009862025569415215
+    },
+    {
+      "from": "2026-09-30",
+      "to": "2026-11-07",
+      "paired_pixels": 2834853,
+      "mean_delta": -0.0046472220765544315
+    },
+    {
+      "from": "2026-09-30",
+      "to": "2026-11-09",
+      "paired_pixels": 6073201,
+      "mean_delta": -0.016018797050918472
+    },
+    {
+      "from": "2026-11-04",
+      "to": "2026-11-06",
+      "paired_pixels": 5180942,
+      "mean_delta": -0.005137634532074408
+    },
+    {
+      "from": "2026-11-04",
+      "to": "2026-11-07",
+      "paired_pixels": 2030962,
+      "mean_delta": -0.013622958291986538
+    },
+    {
+      "from": "2026-11-04",
+      "to": "2026-11-09",
+      "paired_pixels": 2629977,
+      "mean_delta": -0.019211995077824645
+    },
+    {
+      "from": "2026-11-06",
+      "to": "2026-11-07",
+      "paired_pixels": 2951411,
+      "mean_delta": -0.003841676635014278
+    },
+    {
+      "from": "2026-11-06",
+      "to": "2026-11-09",
+      "paired_pixels": 3271209,
+      "mean_delta": -0.010542545329862535
+    },
+    {
+      "from": "2026-11-07",
+      "to": "2026-11-09",
+      "paired_pixels": 2357268,
+      "mean_delta": -0.00842756389017039
+    }
+  ]
+}

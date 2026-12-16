@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../../../lib/i18n/uiText';
 import React, { useEffect, useState } from 'react';
 import { Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -12,6 +13,7 @@ interface StationLoadingState {
 }
 
 export const AWSLayer: React.FC<AWSLayerProps> = ({ language }) => {
+  const tr = useTr();
   const [data, setData] = useState<ScrapedData | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [stationLoading, setStationLoading] = useState<StationLoadingState>({});
@@ -153,8 +155,7 @@ export const AWSLayer: React.FC<AWSLayerProps> = ({ language }) => {
                   </div>
                 </div>
                 <div className="text-[9px] text-blue-400 font-bold uppercase tracking-widest mb-3 border-b border-slate-800 pb-2">
-                  {station.type.replace('_', ' ')} Station
-                </div>
+                  {station.type.replace('_', ' ')}{tr(" Station ")}</div>
                 
                 {isLoading ? (
                   <div className="flex items-center justify-center py-6">
@@ -162,37 +163,37 @@ export const AWSLayer: React.FC<AWSLayerProps> = ({ language }) => {
                       <circle cx="12" cy="12" r="10" opacity="0.3" />
                       <path d="M12 2a10 10 0 0 1 10 10" />
                     </svg>
-                    <span className="ml-2 text-sm text-slate-400">Refreshing data...</span>
+                    <span className="ml-2 text-sm text-slate-400">{tr("Refreshing data...")}</span>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     {station.tempC !== null && (
                       <div className="bg-slate-900/50 p-2 rounded-lg border border-slate-800 flex flex-col">
-                        <span className="text-[9px] text-slate-500 uppercase font-bold mb-1">Temperature</span>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold mb-1">{tr("Temperature")}</span>
                         <span className="font-mono text-emerald-400 font-bold">{station.tempC} °C</span>
                       </div>
                     )}
                     {station.humidityPct !== null && (
                       <div className="bg-slate-900/50 p-2 rounded-lg border border-slate-800 flex flex-col">
-                        <span className="text-[9px] text-slate-500 uppercase font-bold mb-1">Humidity</span>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold mb-1">{tr("Humidity")}</span>
                         <span className="font-mono text-blue-400 font-bold">{station.humidityPct} %</span>
                       </div>
                     )}
                     {station.precipMm !== null && (
                       <div className="bg-slate-900/50 p-2 rounded-lg border border-slate-800 flex flex-col">
-                        <span className="text-[9px] text-slate-500 uppercase font-bold mb-1">Precipitation</span>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold mb-1">{tr("Precipitation")}</span>
                         <span className="font-mono text-cyan-400 font-bold">{station.precipMm} mm</span>
                       </div>
                     )}
                     {station.pressureHpa !== null && (
                       <div className="bg-slate-900/50 p-2 rounded-lg border border-slate-800 flex flex-col">
-                        <span className="text-[9px] text-slate-500 uppercase font-bold mb-1">Pressure</span>
-                        <span className="font-mono text-slate-300 font-bold">{station.pressureHpa} hPa</span>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold mb-1">{tr("Pressure")}</span>
+                        <span className="font-mono text-slate-300 font-bold">{station.pressureHpa}{tr(" hPa")}</span>
                       </div>
                     )}
                     {station.windSpeedMs !== null && (
                       <div className="bg-slate-900/50 p-2 rounded-lg border border-slate-800 flex flex-col col-span-2">
-                        <span className="text-[9px] text-slate-500 uppercase font-bold mb-1">Wind</span>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold mb-1">{tr("Wind")}</span>
                         <span className="font-mono text-slate-300 font-bold">
                           {station.windSpeedMs} m/s {station.windDir ? `(${station.windDir})` : ''}
                         </span>

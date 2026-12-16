@@ -56,8 +56,8 @@ describe('StatisticsDashboard', () => {
     expect(fireCard).toHaveTextContent('1Fire incidents');
     expect(floodCard).toHaveTextContent('1Flood incidents');
     expect(activeDaysCard).toHaveTextContent('1Active days');
-    expect(screen.getByText('FIRE').parentElement).toHaveTextContent('1 (50%)');
-    expect(screen.getByText('FLOOD').parentElement).toHaveTextContent('1 (50%)');
+    expect(screen.getByText('Fire').parentElement).toHaveTextContent('1 (50%)');
+    expect(screen.getByText('Flood').parentElement).toHaveTextContent('1 (50%)');
     expect(screen.getByText('Clear Sky').parentElement).toHaveTextContent('1 (50%)');
     expect(screen.getByText('Heavy Rain').parentElement).toHaveTextContent('1 (50%)');
   });
@@ -78,6 +78,43 @@ describe('StatisticsDashboard', () => {
     ));
     await interaction.click(screen.getByRole('button', { name: 'Refresh' }));
     expect(fetchReportStatistics.mock.calls.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('translates API incident/weather labels immediately when switching EN, JA and BS', async () => {
+    const payload = {
+      total: 2,
+      by_incident_type: [{ label: 'FIRE', count: 1 }, { label: 'FLOOD', count: 1 }],
+      daily: [{ date: '2026-08-24', count: 2 }],
+      by_weather_condition: [{ label: 'Clear Sky', count: 1 }, { label: 'Heavy Rain', count: 1 }],
+    };
+    const original = JSON.stringify(payload);
+    fetchReportStatistics.mockResolvedValue(payload);
+    const { rerender } = render(<StatisticsDashboard language={Language.EN} isDarkMode={false} />);
+    expect(await screen.findByText('Clear Sky')).toBeInTheDocument();
+    expect(screen.getByText('Fire')).toBeInTheDocument();
+    for (const [language, labels] of [
+      [Language.JA, ['火災', '洪水', '快晴', '大雨']],
+      [Language.BS, ['Požar', 'Poplava', 'Vedro', 'Jaka Kiša']],
+    ] as const) {
+      rerender(<StatisticsDashboard language={language} isDarkMode={false} />);
+      for (const label of labels) expect(screen.getByText(label, { selector: 'span' }).parentElement).toHaveTextContent('1 (50%)');
+      expect(screen.queryByText('Clear Sky')).not.toBeInTheDocument();
+      expect(screen.queryByText('Heavy Rain')).not.toBeInTheDocument();
+      expect(screen.queryByText('FIRE')).not.toBeInTheDocument();
+    }
+    expect(JSON.stringify(payload)).toBe(original);
+  });
+
+  it('recognizes weather stored in another supported language and preserves free-form notes', async () => {
+    fetchReportStatistics.mockResolvedValue({
+      ...statistics,
+      by_weather_condition: [{ label: 'Vedro', count: 1 }, { label: 'Heavy Rain', count: 1 },
+        { label: 'Clear Sky over Trebević — manual note', count: 1 }],
+    });
+    render(<StatisticsDashboard language={Language.JA} isDarkMode={false} />);
+    expect(await screen.findByText('快晴')).toBeInTheDocument();
+    expect(screen.getByText('大雨')).toBeInTheDocument();
+    expect(screen.getByText('Clear Sky over Trebević — manual note')).toBeInTheDocument();
   });
 
   it('renders the localized empty state', async () => {

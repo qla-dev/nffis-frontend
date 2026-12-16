@@ -1,0 +1,14 @@
+[
+  {
+    "file": "ja-pdr-example.pdf",
+    "pages": 2,
+    "japanese_text_extracts": true,
+    "user_content_preserved": true
+  },
+  {
+    "file": "ja-incident-example.pdf",
+    "pages": 2,
+    "japanese_text_extracts": true,
+    "user_content_preserved": true
+  }
+]

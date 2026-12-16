@@ -1,3 +1,5 @@
+import { formatUiDateTime } from '../../lib/i18n/uiText';
+import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useEffect, useState } from 'react';
 import { Loader2, Plus, Search } from 'lucide-react';
 import { Language } from '../../types';
@@ -19,6 +21,7 @@ export function StatusBadge({ status, t }: { status: PdrStatus; t: PdrText }) {
 
 /** Report list with entity and status filters (FC_PDR08, FC_PDR02). */
 export function PdrReportList({ language, isDarkMode, canCreate }: { language: Language; isDarkMode: boolean; canCreate: boolean }) {
+  const tr = useTr();
   const t = pdrText(language);
   const [reports, setReports] = useState<PdrReport[] | null>(null);
   const [error, setError] = useState('');
@@ -62,7 +65,7 @@ export function PdrReportList({ language, isDarkMode, canCreate }: { language: L
         {canCreate && <button type="button" onClick={() => navigatePdr('/pdr/new')} className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white"><Plus size={15} />{t.newReport}</button>}
       </div>
 
-      {error && <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-600">{error}</div>}
+      {error && <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-600">{tr(error)}</div>}
       {!reports && !error && <Loader2 className="animate-spin text-slate-400" />}
       {reports && reports.length === 0 && <div className={`rounded-xl border border-dashed p-8 text-center text-sm text-slate-500 ${panel}`}>{status || jurisdiction || query.trim() ? t.noMatches : t.noReports}</div>}
       {reports && reports.length > 0 && (
@@ -79,7 +82,7 @@ export function PdrReportList({ language, isDarkMode, canCreate }: { language: L
                   <td>{t.jurisdiction[report.jurisdiction]}</td>
                   <td className="text-right tabular-nums">{report.perimeter_area_ha ? `${formatNumber(report.perimeter_area_ha, 1, language)} ha` : '—'}</td>
                   <td className="px-4"><StatusBadge status={report.status} t={t} /></td>
-                  <td className="pr-4 text-right text-xs text-slate-500">{new Date(report.updated_at).toLocaleString()}</td>
+                  <td className="pr-4 text-right text-xs text-slate-500">{formatUiDateTime(new Date(report.updated_at))}</td>
                 </tr>
               ))}
             </tbody>

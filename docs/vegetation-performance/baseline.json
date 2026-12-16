@@ -1,0 +1,30 @@
+{
+  "stage": "baseline",
+  "measurements": [
+    {
+      "layer": "ndvi",
+      "load_ms": 3995,
+      "bytes": 55318601,
+      "requests": 1
+    },
+    {
+      "layer": "ndii",
+      "load_ms": 4240,
+      "bytes": 59057621,
+      "requests": 1
+    },
+    {
+      "layer": "dryness",
+      "load_ms": 3831,
+      "bytes": 53739474,
+      "requests": 1
+    },
+    {
+      "layer": "ndvi-warm",
+      "load_ms": 3492,
+      "bytes": 0,
+      "requests": 0
+    }
+  ],
+  "javascript_errors": []
+}

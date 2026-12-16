@@ -1,3 +1,4 @@
+import {tr, useTr } from '../../../../lib/i18n/uiText';
 import React, { Fragment, useMemo, useState } from 'react';
 import L from 'leaflet';
 import { CircleMarker, GeoJSON, LayerGroup, Marker, Polygon, Polyline, Tooltip, useMapEvents } from 'react-leaflet';
@@ -48,6 +49,7 @@ const editIcon = vertexIcon('#2563eb');
 const drawIcon = vertexIcon('#ec4899');
 
 export const DatasetGeoEditorLayer: React.FC<Props> = ({ mode, features = [], selectedFeatureId, drawing = [], snappingEnabled, showDraft, onDrawingChange, onFeaturesChange }) => {
+  const tr = useTr();
   const [mousePosition, setMousePosition] = useState<Position | null>(null);
   const [selectedVertex, setSelectedVertex] = useState<VertexRef | null>(null);
   const allVertices = useMemo(() => vertices(features), [features]);
@@ -93,7 +95,7 @@ export const DatasetGeoEditorLayer: React.FC<Props> = ({ mode, features = [], se
     })));
     return <LayerGroup>{draftOverlay}
       {[...unique.values()].map((ref) => <Marker key={positionKey(ref.position)} position={[ref.position[1], ref.position[0]]} icon={editIcon} draggable eventHandlers={{ dragend: (event) => { const point = event.target.getLatLng(); onFeaturesChange(updateVertex(features, ref, [point.lng, point.lat], true)); }, contextmenu: (event) => { event.originalEvent.preventDefault(); onFeaturesChange(removeVertex(features, ref, true)); } }} />)}
-      {[...segments.values()].map(({ ref, midpoint }) => <CircleMarker key={`mid-${positionKey(midpoint)}`} center={[midpoint[1], midpoint[0]]} radius={5} pathOptions={{ color: '#9333ea', fillColor: '#fff', fillOpacity: 1, weight: 2 }} eventHandlers={{ click: () => onFeaturesChange(insertVertex(features, ref, midpoint, true)) }}><Tooltip>Insert shared vertex</Tooltip></CircleMarker>)}
+      {[...segments.values()].map(({ ref, midpoint }) => <CircleMarker key={`mid-${positionKey(midpoint)}`} center={[midpoint[1], midpoint[0]]} radius={5} pathOptions={{ color: '#9333ea', fillColor: '#fff', fillOpacity: 1, weight: 2 }} eventHandlers={{ click: () => onFeaturesChange(insertVertex(features, ref, midpoint, true)) }}><Tooltip>{tr("Insert shared vertex")}</Tooltip></CircleMarker>)}
     </LayerGroup>;
   }
 
