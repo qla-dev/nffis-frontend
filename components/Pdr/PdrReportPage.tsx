@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Download, FileUp, Loader2, PenLine, Send, Undo2, XCircle } from 'lucide-react';
 import { Language } from '../../types';
 import {
-  calculatePdrReport, createPdrReport, getPdrReport, pdrExportUrl, previewPerimeter, reviewPdrReport, savePerimeter, submitPdrReport, updatePdrReport,
-  type PdrJurisdiction, type PdrMetadata, type PdrPermissions, type PdrReport, type PerimeterPreview,
+  calculatePdrReport, createPdrReport, getPdrMetadataSuggestions, getPdrReport, pdrExportUrl, previewPerimeter, reviewPdrReport, savePerimeter, submitPdrReport, updatePdrReport,
+  type PdrJurisdiction, type PdrMetadata, type PdrMetadataSuggestions, type PdrPermissions, type PdrReport, type PerimeterPreview,
 } from '../../services/pdrService';
 import { formatNumber, pdrText } from '../../lib/pdr/i18n';
 import { PerimeterMap, drawingToGeometry } from './PerimeterMap';
@@ -277,6 +277,39 @@ function MetadataStep({ t, panel, busy, report, onSave }: { t: ReturnType<typeof
       return [key, types.get(key) === 'datetime-local' ? toDateTimeInput(value) : String(value)];
     }));
   });
+  // What the perimeter alone supports (municipality, canton or region, settlement,
+  // satellite detections) fills only the fields the operator has left empty; a field
+  // keeps its "from the perimeter" mark until the operator edits it.
+  const [suggestions, setSuggestions] = useState<PdrMetadataSuggestions | null>(null);
+  const [suggested, setSuggested] = useState<Set<string>>(() => new Set());
+  const hasPerimeter = report.perimeter_area_ha !== null && report.perimeter_area_ha !== undefined;
+  const applySuggestions = useCallback((found: PdrMetadataSuggestions, overwrite: boolean) => {
+    const entries = Object.entries(found.suggestions).filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1] !== '');
+    setValues(current => {
+      const next = { ...current };
+      const filled = new Set<string>();
+      entries.forEach(([name, value]) => {
+        if (overwrite || !(current[name] || '').trim()) {
+          next[name] = value;
+          filled.add(name);
+        }
+      });
+      setSuggested(previous => new Set([...(overwrite ? [] : [...previous]), ...filled]));
+      return next;
+    });
+  }, []);
+  useEffect(() => {
+    if (!hasPerimeter) return undefined;
+    const controller = new AbortController();
+    getPdrMetadataSuggestions(report.id, controller.signal)
+      .then(({ data }) => { setSuggestions(data); applySuggestions(data, false); })
+      .catch(() => { /* suggestions are a convenience; the form works without them */ });
+    return () => controller.abort();
+  }, [report.id, report.perimeter_version, hasPerimeter, applySuggestions]);
+  const edit = (name: string, value: string) => {
+    setValues(current => ({ ...current, [name]: value }));
+    setSuggested(previous => { if (!previous.has(name)) return previous; const next = new Set(previous); next.delete(name); return next; });
+  };
   // A fire cannot start, be detected or be contained in the future, and the three
   // moments only run forwards. The bounds also grey the impossible days out in the
   // native picker, so the wrong date cannot be chosen in the first place.
@@ -298,22 +331,38 @@ function MetadataStep({ t, panel, busy, report, onSave }: { t: ReturnType<typeof
   };
   return (
     <form onSubmit={submit} className="space-y-4">
+      {suggestions && (
+        <div data-testid="pdr-metadata-suggestions" className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+          {Object.keys(suggestions.suggestions).length === 0
+            ? <span>{t.noSuggestions}</span>
+            : (
+              <span>
+                {t.suggestedFromPerimeter}{' '}
+                {Object.keys(suggestions.suggestions).map(name => t.metadata[name as keyof typeof t.metadata] || name).join(', ')}.
+                <span className="block text-emerald-700">{[...new Set(Object.values(suggestions.sources))].join(' · ')}</span>
+              </span>
+            )}
+          {Object.keys(suggestions.suggestions).length > 0 && (
+            <button type="button" onClick={() => applySuggestions(suggestions, true)} className="rounded-md border border-emerald-300 bg-white px-2 py-1 font-bold text-emerald-800">{t.refillFromPerimeter}</button>
+          )}
+        </div>
+      )}
       {METADATA_GROUPS.map(group => (
         <fieldset key={group.key} className={`rounded-xl border p-4 ${panel}`}>
           <legend className="px-1 text-xs font-black uppercase tracking-wider text-slate-500">{t.metadataGroups[group.key]}</legend>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {group.fields.map(({ name, type }) => (
-              <Field key={name} label={t.metadata[name]} wide={type === 'textarea'}>
+              <Field key={name} label={t.metadata[name]} wide={type === 'textarea'} hint={suggested.has(name) ? t.suggestedField : undefined} title={suggested.has(name) ? suggestions?.sources[name] : undefined}>
                 {type === 'textarea'
-                  ? <textarea name={name} rows={2} value={values[name] || ''} onChange={event => setValues(current => ({ ...current, [name]: event.target.value }))} className="pdr-input" />
+                  ? <textarea name={name} rows={2} value={values[name] || ''} onChange={event => edit(name, event.target.value)} className={`pdr-input ${suggested.has(name) ? 'ring-1 ring-emerald-400' : ''}`} />
                   : <input
                       name={name}
                       type={type}
                       min={type === 'number' ? 0 : timingBounds(name).min}
                       max={type === 'datetime-local' ? timingBounds(name).max : undefined}
                       value={values[name] || ''}
-                      onChange={event => setValues(current => ({ ...current, [name]: event.target.value }))}
-                      className="pdr-input"
+                      onChange={event => edit(name, event.target.value)}
+                      className={`pdr-input ${suggested.has(name) ? 'ring-1 ring-emerald-400' : ''}`}
                     />}
               </Field>
             ))}
@@ -367,8 +416,13 @@ function ReviewPanel({ report, permissions, t, panel, busy, onReview }: { report
   );
 }
 
-function Field({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
-  return <label className={`block text-xs font-bold text-slate-500 ${wide ? 'sm:col-span-2 lg:col-span-3' : ''}`}><span className="mb-1 block">{label}</span>{children}</label>;
+function Field({ label, children, wide, hint, title }: { label: string; children: React.ReactNode; wide?: boolean; hint?: string; title?: string }) {
+  return (
+    <label title={title} className={`block text-xs font-bold text-slate-500 ${wide ? 'sm:col-span-2 lg:col-span-3' : ''}`}>
+      <span className="mb-1 flex items-center gap-2">{label}{hint && <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800">{hint}</span>}</span>
+      {children}
+    </label>
+  );
 }
 
 function Warnings({ t, warnings }: { t: ReturnType<typeof pdrText>; warnings: string[] }) {

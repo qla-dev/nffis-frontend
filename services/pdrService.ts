@@ -162,6 +162,16 @@ export function updatePdrReport(id: number, body: Partial<{ title: string; juris
   return apiRequest<{ data: PdrReport }>(`/pdr-reports/${id}`, { method: 'PATCH', body: JSON.stringify(body) });
 }
 
+/** Step 3: what the stored perimeter alone says about the incident, with the layer behind each field. */
+export interface PdrMetadataSuggestions {
+  suggestions: Partial<Record<keyof PdrMetadata, string>>;
+  sources: Partial<Record<keyof PdrMetadata, string>>;
+}
+
+export function getPdrMetadataSuggestions(id: number, signal?: AbortSignal) {
+  return apiRequest<{ data: PdrMetadataSuggestions }>(`/pdr-reports/${id}/metadata-suggestions`, { signal });
+}
+
 export function deletePdrReport(id: number) {
   return apiRequest<void>(`/pdr-reports/${id}`, { method: 'DELETE' });
 }
