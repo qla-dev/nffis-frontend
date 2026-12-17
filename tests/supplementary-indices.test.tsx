@@ -96,7 +96,9 @@ describe('daily index availability API', () => {
     const result = await fetchDailyIndexAvailability('GFDI');
     expect(result.meta.index_type).toBe('GFDI');
     const [url, init] = fetchMock.mock.calls[0];
-    expect(String(url)).toMatch(/\/fire-intelligence\/availability\/GFDI$/);
+    const requestUrl = new URL(String(url), 'https://nffis.test');
+    expect(requestUrl.pathname).toMatch(/\/fire-intelligence\/availability\/GFDI$/);
+    expect(requestUrl.searchParams.get('require_raster')).toBe('1');
     expect(init).toEqual(expect.objectContaining({ cache: 'no-store' }));
   });
 

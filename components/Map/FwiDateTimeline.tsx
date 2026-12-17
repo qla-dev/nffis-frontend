@@ -61,8 +61,8 @@ interface Props {
   playing?: boolean; onTogglePlaying?: () => void;
 }
 
-export function BosnianFwiDateControls({ date, onChange, language }: {
-  date?: string; onChange?: (date: string) => void; language: string;
+export function BosnianFwiDateControls({ date, renderedDate, onChange, language, loading = false, onTimelineSelect = onChange }: {
+  date?: string; renderedDate?: string; onChange?: (date: string) => void; language: string; loading?: boolean; onTimelineSelect?: (date: string) => void;
 }) {
   const [range, setRange] = useState(defaultFwiDateRange);
   const [playing, setPlaying] = useState(false);
@@ -76,17 +76,22 @@ export function BosnianFwiDateControls({ date, onChange, language }: {
       (_, index) => ({ valid_at: new Date(start + index * DAY_MS).toISOString() }));
   }, [range]);
   const index = Math.max(0, dates.findIndex(item => item.valid_at.slice(0, 10) === (date ?? defaultFwiDateRange().to)));
+  const renderedIndex = renderedDate ? dates.findIndex(item => item.valid_at.startsWith(renderedDate)) : -1;
+  const previousFrame = renderedDate && renderedIndex < 0 ? { valid_at: `${renderedDate}T12:00:00Z` } : null;
+  const previousBeforeRange = previousFrame && renderedDate! < range.from;
+  const timelineDates = previousFrame ? (previousBeforeRange ? [previousFrame, ...dates] : [...dates, previousFrame]) : dates;
+  const timelineIndex = previousFrame ? (previousBeforeRange ? 0 : dates.length) : renderedIndex < 0 ? index : renderedIndex;
   useEffect(() => {
-    if (!playing || dates.length < 2) return;
+    if (!playing || loading || dates.length < 2) return;
     const timer = window.setTimeout(() => onChange?.(dates[(index + 1) % dates.length].valid_at.slice(0, 10)), 3000);
     return () => window.clearTimeout(timer);
-  }, [playing, dates, index, onChange]);
+  }, [playing, loading, dates, index, onChange]);
   return <>
     <div className="mt-3"><FwiDateRangePicker range={range} language={language} maxDate={defaultFwiDateRange().to}
       onChange={next => { setPlaying(false); setRange(next); onChange?.(next.to); }} /></div>
-    <FwiDateTimeline products={dates} range={range} index={index} language={language}
+    <FwiDateTimeline products={timelineDates} range={range} index={timelineIndex} language={language}
       playing={playing} onTogglePlaying={() => setPlaying(value => !value)}
-      onSelect={next => { setPlaying(false); onChange?.(dates[next].valid_at.slice(0, 10)); }} />
+      onSelect={next => { setPlaying(false); onTimelineSelect?.(timelineDates[next].valid_at.slice(0, 10)); }} />
   </>;
 }
 

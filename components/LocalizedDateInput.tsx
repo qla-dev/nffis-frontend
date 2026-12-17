@@ -1,6 +1,27 @@
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentProps } from 'react';
+import flatpickr from 'flatpickr';
+import { Japanese } from 'flatpickr/dist/l10n/ja.js';
+import type { CustomLocale } from 'flatpickr/dist/types/locale';
+import type { Instance } from 'flatpickr/dist/types/instance';
+import 'flatpickr/dist/flatpickr.min.css';
 import { Language } from '../types';
 import { useUiLanguage } from '../lib/i18n/uiText';
+
+const bosnian: CustomLocale = {
+  firstDayOfWeek: 1,
+  weekdays: {
+    shorthand: ['Ned', 'Pon', 'Uto', 'Sri', '\u010cet', 'Pet', 'Sub'],
+    longhand: ['Nedjelja', 'Ponedjeljak', 'Utorak', 'Srijeda', '\u010cetvrtak', 'Petak', 'Subota'],
+  },
+  months: {
+    shorthand: ['Jan', 'Feb', 'Mar', 'Apr', 'Maj', 'Jun', 'Jul', 'Avg', 'Sep', 'Okt', 'Nov', 'Dec'],
+    longhand: ['Januar', 'Februar', 'Mart', 'April', 'Maj', 'Juni', 'Juli', 'Avgust', 'Septembar', 'Oktobar', 'Novembar', 'Decembar'],
+  },
+  monthAriaLabel: 'Mjesec',
+  yearAriaLabel: 'Godina',
+  hourAriaLabel: 'Sat',
+  minuteAriaLabel: 'Minuta',
+};
 
 type Props = Omit<ComponentProps<'input'>, 'value' | 'type' | 'onChange'> & {
   value: string;
@@ -9,35 +30,96 @@ type Props = Omit<ComponentProps<'input'>, 'value' | 'type' | 'onChange'> & {
   onValueChange: (value: string) => void;
 };
 
-export function LocalizedDateInput({ value, type = 'date', language, onValueChange, onBlur, min, max, ...props }: Props) {
-  const appLanguage = useUiLanguage();
-  const isBosnian = (language ?? appLanguage) === Language.BS;
+function displayDate(value: string): string {
   const [isoDate, isoTime] = value.split('T');
   const [year, month, day] = isoDate.split('-');
-  const formatted = day ? `${day}/${month}/${year}${isoTime ? ` ${isoTime.slice(0, 5)}` : ''}` : '';
+  return day ? `${day}.${month}.${year}${isoTime ? ` ${isoTime.slice(0, 5)}` : ''}` : '';
+}
+
+function parseDate(text: string, withTime: boolean): string | null {
+  const localized = /^(\d{2})\.(\d{2})\.(\d{4})(?: ([01]\d|2[0-3]):([0-5]\d))?$/.exec(text);
+  const iso = localized
+    ? `${localized[3]}-${localized[2]}-${localized[1]}${localized[4] ? `T${localized[4]}:${localized[5]}` : ''}`
+    : text;
+  const pattern = withTime ? /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/ : /^\d{4}-\d{2}-\d{2}$/;
+  if (!pattern.test(iso)) return null;
+  const day = iso.slice(0, 10);
+  const checked = new Date(`${day}T00:00:00Z`);
+  return Number.isFinite(checked.getTime()) && checked.toISOString().slice(0, 10) === day ? iso : null;
+}
+
+export function LocalizedDateInput({ value, type = 'date', language, onValueChange, onBlur, onClick, onKeyDown, min, max, name, disabled, readOnly, ...props }: Props) {
+  const appLanguage = useUiLanguage();
+  const activeLanguage = language ?? appLanguage;
+  const withTime = type === 'datetime-local';
+  const formatted = displayDate(value);
   const [draft, setDraft] = useState(formatted);
+  const [open, setOpen] = useState(false);
+  const calendarId = useId();
+  const visibleInput = useRef<HTMLInputElement>(null);
+  const calendarInput = useRef<HTMLInputElement>(null);
+  const calendar = useRef<Instance | null>(null);
+  const onValueChangeRef = useRef(onValueChange);
+  onValueChangeRef.current = onValueChange;
   useEffect(() => setDraft(formatted), [formatted]);
 
-  if (!isBosnian) return <input {...props} type={type} value={value} min={min} max={max} onChange={event => onValueChange(event.target.value)} onBlur={onBlur} />;
+  useEffect(() => {
+    const anchor = visibleInput.current;
+    const input = calendarInput.current;
+    if (!input || !anchor) return;
+    const picker = flatpickr(input, {
+      locale: activeLanguage === Language.BS ? bosnian : activeLanguage === Language.JA ? Japanese : 'en',
+      positionElement: anchor,
+      ignoredFocusElements: [anchor],
+      dateFormat: withTime ? 'Y-m-d\\TH:i' : 'Y-m-d',
+      ariaDateFormat: 'j F Y',
+      enableTime: withTime,
+      time_24hr: true,
+      clickOpens: false,
+      disableMobile: true,
+      onOpen: () => setOpen(true),
+      onClose: () => setOpen(false),
+      onChange: (_dates, iso) => onValueChangeRef.current(iso),
+    });
+    picker.calendarContainer.style.zIndex = '7000';
+    picker.calendarContainer.id = calendarId;
+    picker.calendarContainer.setAttribute('role', 'dialog');
+    calendar.current = picker;
+    return () => { picker.destroy(); calendar.current = null; };
+  }, [activeLanguage, withTime, calendarId]);
 
-  const acceptsTime = type === 'datetime-local';
-  return <input {...props} type="text" value={draft}
-    placeholder={acceptsTime ? 'dd/mm/gggg hh:mm' : 'dd/mm/gggg'}
-    maxLength={acceptsTime ? 16 : 10}
-    onBlur={event => { setDraft(formatted); onBlur?.(event); }}
-    onChange={event => {
-      const text = event.target.value;
-      setDraft(text);
-      const match = (acceptsTime ? /^(\d{2})\/(\d{2})\/(\d{4}) ([01]\d|2[0-3]):([0-5]\d)$/ : /^(\d{2})\/(\d{2})\/(\d{4})$/).exec(text);
-      if (text && !match) return;
-      const date = match ? `${match[3]}-${match[2]}-${match[1]}` : '';
-      const iso = date && acceptsTime ? `${date}T${match![4]}:${match![5]}` : date;
-      if (date) {
-        const parsed = new Date(`${date}T00:00:00Z`);
-        if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return;
-        if ((min && iso < String(min)) || (max && iso > String(max))) return;
-      }
-      // Consumers store the ISO value even though the visible field is localized.
-      onValueChange(iso);
-    }} />;
+  useEffect(() => {
+    const picker = calendar.current;
+    if (!picker) return;
+    picker.set('minDate', min == null ? undefined : String(min));
+    picker.set('maxDate', max == null ? undefined : String(max));
+    picker.setDate(value, false);
+  }, [value, min, max, activeLanguage, withTime]);
+
+  const openCalendar = () => { if (!disabled && !readOnly) calendar.current?.open(); };
+  return <>
+    <input {...props} ref={visibleInput} type="text" value={draft} disabled={disabled} readOnly={readOnly}
+      aria-haspopup="dialog" aria-expanded={open} aria-controls={calendarId}
+      placeholder={props.placeholder ?? (withTime ? 'dd.mm.yyyy hh:mm' : 'dd.mm.yyyy')}
+      onClick={event => { onClick?.(event); if (!event.defaultPrevented) openCalendar(); }}
+      onKeyDown={event => {
+        onKeyDown?.(event);
+        if (!event.defaultPrevented && (event.key === 'F4' || (event.altKey && event.key === 'ArrowDown'))) {
+          event.preventDefault();
+          openCalendar();
+          const picker = calendar.current;
+          (picker?.selectedDateElem ?? picker?.days?.querySelector<HTMLElement>('.flatpickr-day:not(.flatpickr-disabled)'))?.focus();
+        }
+        if (event.key === 'Escape') calendar.current?.close();
+      }}
+      onBlur={event => { setDraft(formatted); onBlur?.(event); }}
+      onChange={event => {
+        const text = event.target.value;
+        setDraft(text);
+        if (!text) { onValueChange(''); return; }
+        const iso = parseDate(text, withTime);
+        if (iso && (min == null || iso >= String(min)) && (max == null || iso <= String(max))) onValueChange(iso);
+      }} />
+    <input ref={calendarInput} hidden tabIndex={-1} aria-hidden="true" name={name} disabled={disabled} />
+  </>;
 }

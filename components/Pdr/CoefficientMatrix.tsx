@@ -1,7 +1,8 @@
+import { PdrLoader } from './PdrLoader';
 import { formatUiDateTime } from '../../lib/i18n/uiText';
 import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Loader2, Plus, Save } from 'lucide-react';
+import { CheckCircle2, Plus, Save } from 'lucide-react';
 import { Language } from '../../types';
 import {
   approveCoefficientSet, createCoefficientSet, listCoefficientSets, updateCoefficientSet,
@@ -50,7 +51,7 @@ export function CoefficientMatrix({ language, isDarkMode, canEdit }: { language:
     return next as Coefficients;
   });
 
-  if (!catalogue) return error ? <ErrorBox message={error} /> : <Loader2 className="animate-spin text-slate-400" />;
+  if (!catalogue) return error ? <ErrorBox message={error} /> : <PdrLoader />;
 
   return (
     <div className="space-y-4" data-testid="pdr-coefficients">

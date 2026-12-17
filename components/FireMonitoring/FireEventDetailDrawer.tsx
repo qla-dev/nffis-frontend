@@ -1,4 +1,4 @@
-import { formatUiDateTime } from '../../lib/i18n/uiText';
+import { formatUiDateTime, formatUiNumber } from '../../lib/i18n/uiText';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, Loader2, Trees, UserCheck, X } from 'lucide-react';
@@ -20,7 +20,14 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState<'operations' | 'intelligence'>('operations');
+  const [tab, setTab] = useState<'operations' | 'intelligence' | 'readiness' | 'observations'>('operations');
+  const tabs = [
+    { key: 'operations', label: tr('Operations') },
+    ...(canViewIntelligence ? [{ key: 'intelligence', label: tr('Fire Intelligence') } as const] : []),
+    { key: 'readiness', label: tr('Response readiness') },
+    { key: 'observations', label: tr('Observations') },
+  ] as const;
+  const activeTab = tab === 'intelligence' && !canViewIntelligence ? 'operations' : tab;
 
   const load = () => {
     const controller = new AbortController();
@@ -49,8 +56,10 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
       </header>
       {error && <div className="m-5 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500">{tr(error)}</div>}
       {!event ? <div className="flex p-8 text-slate-500"><Loader2 className="mr-2 animate-spin" /> {tr('Loading...')}</div> : <div className="space-y-6 p-5">
-        {canViewIntelligence && <div className="grid grid-cols-2 rounded-xl bg-slate-500/10 p-1"><button type="button" onClick={() => setTab('operations')} className={`rounded-lg px-3 py-2 text-sm font-bold ${tab === 'operations' ? 'bg-blue-600 text-white' : ''}`}>{tr('Operations')}</button><button type="button" onClick={() => setTab('intelligence')} className={`rounded-lg px-3 py-2 text-sm font-bold ${tab === 'intelligence' ? 'bg-orange-600 text-white' : ''}`}>{tr('Fire Intelligence')}</button></div>}
-        {tab === 'operations' && <>
+        <div className="flex flex-wrap gap-1 rounded-xl bg-slate-500/10 p-1">
+          {tabs.map(({ key, label }) => <button key={key} type="button" aria-pressed={activeTab === key} onClick={() => setTab(key)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${activeTab === key ? 'bg-blue-600 text-white' : ''}`}>{label}</button>)}
+        </div>
+        {activeTab === 'operations' && <>
         <section className="grid grid-cols-2 gap-3 text-sm">
           <Info label={"Location"} value={[event.municipality, event.canton, event.entity].filter(Boolean).join(', ') || "Unresolved"} />
           <Info label={"Coordinates"} value={`${event.latitude.toFixed(5)}, ${event.longitude.toFixed(5)}`} />
@@ -63,7 +72,6 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
         </section>
 
         <InitialExposure exposure={event.initial_exposure} />
-        <ResponseReadinessPanel eventId={event.id} canManage={canManage} />
 
         <section className="rounded-xl border border-slate-700/40 p-4">
           <h3 className="mb-4 flex items-center gap-2 font-bold"><UserCheck size={18} /> {tr('Response workflow')}</h3>
@@ -79,9 +87,18 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
         <Timeline title={tr('Operational audit')} items={(event.incident_case?.actions || []).map(action => ({ id: `case-${action.id}`, title: `${action.user_name || "System"}: ${(action.to_status || action.action).replaceAll('_', ' ')}`, detail: action.note, at: action.created_at }))} />
         <Timeline title={tr('Satellite lifecycle')} items={(event.transitions || []).map((item, index) => ({ id: `transition-${index}`, title: String(item.kind || "transition").replaceAll('_', ' '), detail: String(item.detail || ''), at: String(item.occurred_at || '') }))} />
         <Timeline title={tr("Linked field reports ({0})", [event.reports?.length || 0])} items={(event.reports || []).map((item, index) => ({ id: `report-${String(item.id || index)}`, title: `${String(item.locality || "Field report")} · ${String((item.user as { name?: string } | undefined)?.name || "Reporter")}`, detail: String(item.description || ''), at: String(item.reported_at || item.created_at || '') }))} />
-        <section><h3 className="mb-2 font-bold">{tr("Observations (")}{event.observations.length})</h3><div className="max-h-48 overflow-y-auto rounded-xl border border-slate-700/40">{event.observations.map((item, index) => <div key={String(item.id || index)} className="flex justify-between border-b border-slate-700/30 p-3 text-xs"><span>{String(item.source || '')} · {String(item.sensor || '')}</span><span>{String(item.detected_at || '')} · {String(item.frp ?? '-')} MW</span></div>)}</div></section>
         </>}
-        {tab === 'intelligence' && <FireIntelligenceTab event={event} canRun={canRunIntelligence} canReview={canReviewIntelligence} reload={load} />}
+        {activeTab === 'intelligence' && <FireIntelligenceTab event={event} canRun={canRunIntelligence} canReview={canReviewIntelligence} reload={load} />}
+        {activeTab === 'readiness' && <ResponseReadinessPanel eventId={event.id} canManage={canManage} />}
+        {activeTab === 'observations' && <section aria-label={tr('Observations')}>
+          {event.observations.length === 0 ? <p className="text-sm text-slate-500">{tr('No observations are available for this incident.')}</p> :
+            <ul className="divide-y divide-slate-500/20 rounded-xl border border-slate-500/20">
+              {event.observations.map((item, index) => <li key={String(item.id || index)} className="flex flex-wrap justify-between gap-2 p-3 text-sm">
+                <span>{[item.source, item.sensor].filter(Boolean).join(' · ')}</span>
+                <span>{item.detected_at ? formatUiDateTime(new Date(String(item.detected_at))) : '—'} · {item.frp == null ? '—' : formatUiNumber(Number(item.frp))} MW</span>
+              </li>)}
+            </ul>}
+        </section>}
       </div>}
     </aside>
   </div>, document.body);

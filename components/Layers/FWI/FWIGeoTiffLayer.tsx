@@ -32,6 +32,8 @@ interface FWIGeoTiffLayerProps<TPoint extends FwiRasterPoint> {
   opacity?: number;
   influenceRadius?: number;
   pane?: string;
+  onRenderComplete?: () => void;
+  onFrameReady?: () => void;
 }
 
 export const FWIGeoTiffLayer = <TPoint extends FwiRasterPoint>({
@@ -48,11 +50,15 @@ export const FWIGeoTiffLayer = <TPoint extends FwiRasterPoint>({
   opacity = 0.72,
   influenceRadius = 0.42,
   pane,
+  onRenderComplete,
+  onFrameReady,
 }: FWIGeoTiffLayerProps<TPoint>) => {
   const map = useMap();
   const layerRef = useRef<any>(null);
   const releaseRef = useRef<(() => void) | null>(null);
   const mountedRef = useRef(true);
+  const onFrameReadyRef = useRef(onFrameReady);
+  onFrameReadyRef.current = onFrameReady;
   const logPrefix = `[FWI DEBUG][${debugLabel}]`;
   const serializedPoints = useMemo(
     () =>
@@ -70,37 +76,21 @@ export const FWIGeoTiffLayer = <TPoint extends FwiRasterPoint>({
   }, []);
 
   useEffect(() => {
-    const cleanupLayer = () => {
-      const existingLayer = layerRef.current;
-      if (existingLayer) {
-        console.info(logPrefix, 'cleanupLayer()', { hadMapLayer: map.hasLayer(existingLayer) });
-        if (map.hasLayer(existingLayer)) {
-          map.removeLayer(existingLayer);
-        } else {
-          existingLayer.remove?.();
-        }
-        layerRef.current = null;
-      }
+    if (!visible || points.length === 0) return;
+    return () => {
+      layerRef.current?.remove();
+      layerRef.current = null;
       releaseRef.current?.();
       releaseRef.current = null;
     };
+  }, [map, visible, points.length > 0]);
 
-    if (!visible || points.length === 0) {
-      console.info(logPrefix, 'skipping render', {
-        visible,
-        pointsLength: points.length,
-      });
-      cleanupLayer();
-      return () => {
-        cleanupLayer();
-      };
-    }
-
+  useEffect(() => {
+    if (!visible || points.length === 0) return;
     let cancelled = false;
+    let pending: Awaited<ReturnType<typeof createLeafletRasterOverlay>> | null = null;
 
     const createRasterLayer = async () => {
-      cleanupLayer();
-
       const values = points.map((point) => valueAccessor(point));
       console.info(logPrefix, 'createRasterLayer()', {
         visible,
@@ -176,29 +166,53 @@ export const FWIGeoTiffLayer = <TPoint extends FwiRasterPoint>({
         colorScale: colorScaleName || 'viridis',
         displayMin,
         displayMax,
-        opacity,
+        opacity: 0,
         pane,
         bounds: { west: raster.west, east: raster.east, south: raster.south, north: raster.north },
         boundaryMask: rasterMask,
         smooth: true,
       });
       if (cancelled || !mountedRef.current) { rendered.release(); return; }
-      rendered.layer.addTo(map);
-      layerRef.current = rendered.layer;
-      releaseRef.current = rendered.release;
-      console.info(logPrefix, 'layer added to map', {
-        mapHasLayer: map.hasLayer(rendered.layer),
+      pending = rendered;
+      rendered.layer.once('load', () => {
+        if (cancelled) return;
+        layerRef.current?.remove();
+        releaseRef.current?.();
+        layerRef.current = rendered.layer;
+        releaseRef.current = rendered.release;
+        pending = null;
+        rendered.layer.setOpacity(opacity * .8);
+        const image = rendered.layer.getElement();
+        if (image && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+          image.style.transition = 'opacity 200ms ease';
+          window.requestAnimationFrame(() => rendered.layer.setOpacity(opacity));
+        } else {
+          rendered.layer.setOpacity(opacity);
+        }
+        onRenderComplete?.();
+        onFrameReadyRef.current?.();
       });
+      rendered.layer.once('error', () => {
+        rendered.layer.remove();
+        rendered.release();
+        pending = null;
+        onRenderComplete?.();
+      });
+      rendered.layer.addTo(map);
     };
 
     createRasterLayer().catch((error) => {
       console.error(logPrefix, 'Failed to create FWI GeoTIFF layer.', error);
-      cleanupLayer();
+      if (!cancelled) onRenderComplete?.();
     });
 
     return () => {
       cancelled = true;
-      cleanupLayer();
+      if (pending) {
+        pending.layer.off();
+        pending.layer.remove();
+        pending.release();
+      }
     };
   }, [
     colorScaleName,
@@ -208,6 +222,7 @@ export const FWIGeoTiffLayer = <TPoint extends FwiRasterPoint>({
     influenceRadius,
     map,
     opacity,
+    onRenderComplete,
     pane,
     points,
     rasterBounds,

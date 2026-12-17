@@ -5,7 +5,6 @@ import { Language, AppState } from '../types';
 import { TRANSLATIONS } from '../constants';
 import type { AuthUser } from '../lib/auth/session';
 import { ApiUsageDashboard } from './Admin/ApiUsageDashboard';
-import { AwsUploadPanel } from './AwsUploadPanel';
 import { canUploadAws } from '../lib/auth/session';
 import {tr, useTr } from '../lib/i18n/uiText';
 
@@ -52,7 +51,6 @@ export const Navigation: React.FC<NavProps> = ({
   const activeLanguageIndex = languages.indexOf(state.language);
   const nextLanguage = languages[(activeLanguageIndex + 1) % languages.length];
   const [showApiUsage, setShowApiUsage] = useState(false);
-  const [showAwsUpload, setShowAwsUpload] = useState(false);
   const isSuperAdmin = user.role?.slug === 'super-admin';
 
   const NavItem = ({ icon: Icon, label, id, onClick, color = "text-slate-400" }: any) => {
@@ -102,7 +100,7 @@ export const Navigation: React.FC<NavProps> = ({
           {canViewReports && <NavItem icon={BarChart3} label={t.stats} id="stats" />}
           {canViewLayers && <NavItem icon={ListFilter} label={t.layers} id="layers" onClick={onOpenLayers} />}
           {isSuperAdmin && onOpenFwiCalculations && <NavItem icon={Calculator} label={tr("FWI calculations")} id="fwi-calculations" onClick={onOpenFwiCalculations} />}
-          {canUploadAws(user) && <NavItem icon={UploadCloud} label={"Upload AWS data"} onClick={() => setShowAwsUpload(true)} />}
+          {canUploadAws(user) && <NavItem icon={UploadCloud} label={"Upload AWS data"} id="aws-upload" />}
 
           <div className="my-2 border-t border-slate-800/30 mx-2" />
 
@@ -196,7 +194,6 @@ export const Navigation: React.FC<NavProps> = ({
         <LogOut size={14} className="text-red-400" />
       </button>
       {showApiUsage && isSuperAdmin && <ApiUsageDashboard onClose={() => setShowApiUsage(false)} />}
-      {showAwsUpload && canUploadAws(user) && <AwsUploadPanel onClose={() => setShowAwsUpload(false)} />}
     </>
   );
 };

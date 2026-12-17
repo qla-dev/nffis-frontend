@@ -1,7 +1,8 @@
+import { PdrLoader } from './PdrLoader';
 import { formatUiDateTime } from '../../lib/i18n/uiText';
 import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useEffect, useState } from 'react';
-import { Loader2, Save } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { Language } from '../../types';
 import { incidentReportPdfUrl, listIncidentReports, updateIncidentReport, type IncidentReportRecord } from '../../services/incidentReportService';
 import { AuthenticatedExport } from './AuthenticatedExport';
@@ -63,7 +64,7 @@ export function IncidentManager({ language, isDarkMode, canUpdate }: { language:
     } catch (reason) { setError(errorText(reason)); } finally { setBusy(false); }
   };
 
-  if (!reports) return error ? <ErrorBox message={error} /> : <Loader2 className="animate-spin text-slate-400" />;
+  if (!reports) return error ? <ErrorBox message={error} /> : <PdrLoader />;
   const field = (name: keyof Draft, label: string, type: 'text' | 'number' | 'textarea' = 'text', wide = false) => (
     <label key={name} className={`block text-xs font-bold text-slate-500 ${wide ? "sm:col-span-2" : ''}`}>
       <span className="mb-1 block">{tr(label)}</span>

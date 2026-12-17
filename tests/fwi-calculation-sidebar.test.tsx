@@ -7,13 +7,30 @@ vi.mock('../services/fireMonitoringService', async original => ({ ...await origi
 vi.mock('../services/api', async original => ({ ...await original<typeof import('../services/api')>(), apiRequest }));
 import { sarajevoDate } from '../services/fwiCalculationService';
 import { FwiCalculationSidebar } from '../components/Map/FwiCalculationSidebar';
+import { setUiLanguage } from '../lib/i18n/uiText';
+import { Language } from '../types';
 const props = { isSuperAdmin: true, date: '2026-10-09', location: { name: 'Tuzla', lat: 44.53, lng: 18.67 }, onDateChange: vi.fn(), onPickLocation: vi.fn(), onClose: vi.fn() };
 function weatherResponse(date: string) {
   return { date, source: 'Test weather', historical: true, data: [{ hourly: { time: [`${date}T12:00`], temperature_2m: [25], relative_humidity_2m: [40], wind_speed_10m: [15], precipitation: [0] }, daily: { time: [date], precipitation_sum: [0] } }] };
 }
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  setUiLanguage(Language.EN);
+});
 
 describe('superadmin calculation sidebar', () => {
+  it.each([
+    [Language.BS, 'Dnevni Angström, GFDI i KBDI', /^Za ovu lokaciju: Angström u 13:00/],
+    [Language.JA, '日次Angström・GFDI・KBDI', /^この地点の13時のAngström/],
+  ] as const)('preserves the Angström umlaut in %s', async (language, heading, description) => {
+    setUiLanguage(language);
+    fetchAvailability.mockResolvedValue({ data: [] });
+    fetchWeather.mockImplementation(async (_, date) => weatherResponse(date));
+    render(<FwiCalculationSidebar {...props} />);
+    expect(await screen.findByRole('heading', { name: heading })).toBeVisible();
+    expect(screen.getByText(description)).toBeVisible();
+  });
+
   it('does not report cancelled StrictMode archive requests as unavailable', async () => {
     fetchAvailability.mockImplementation((signal: AbortSignal) => new Promise((resolve, reject) => {
       signal.addEventListener('abort', () => reject(new DOMException('Cancelled', 'AbortError')));
@@ -35,6 +52,8 @@ describe('superadmin calculation sidebar', () => {
     expect(within(calculations).getByText('Canadian inputs and intermediate values')).toBeVisible();
     expect(within(calculations).getByText('Updated FFMC')).toBeVisible();
     expect(within(calculations).getByText('Wind function fW')).toBeVisible();
+    expect(within(calculations).getByRole('heading', { name: 'Daily Angström, GFDI and KBDI' })).toBeVisible();
+    expect(within(calculations).getByText(/^13:00 Angström, noon GFDI/)).toBeVisible();
     expect(screen.queryByRole('region', { name: 'FWI parameter comparison' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Formula comparison' }));
     expect(screen.getByRole('tab', { name: 'Formula comparison' })).toHaveAttribute('aria-selected', 'true');

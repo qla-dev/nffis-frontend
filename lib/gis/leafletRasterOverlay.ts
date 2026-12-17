@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import { fromArrayBuffer, type GeoTIFF } from 'geotiff';
 import * as plotty from 'plotty';
+import { applyBoundaryMask, clipFwiDisplay, extendFwiBoundaryCells } from './fwiRasterBoundary';
 
 export interface RasterBounds {
   west: number;
@@ -17,6 +18,7 @@ interface RasterOverlayOptions {
   pane?: string;
   bounds?: RasterBounds;
   boundaryMask?: GeoJSON.FeatureCollection;
+  alignFwiBoundary?: boolean;
   smooth?: boolean;
   /** Read only the visible footprint, refining detail when the map moves. */
   viewport?: RasterBounds;
@@ -55,43 +57,6 @@ function geographicBounds(image: Awaited<ReturnType<Awaited<ReturnType<typeof fr
   throw new Error(`Unsupported GeoTIFF projection EPSG:${projectedCode}. Reproject the raster to EPSG:4326 or EPSG:3857.`);
 }
 
-function applyBoundaryMask(canvas: HTMLCanvasElement, bounds: RasterBounds, boundary: GeoJSON.FeatureCollection): void {
-  const mask = document.createElement('canvas');
-  mask.width = canvas.width;
-  mask.height = canvas.height;
-  const context = mask.getContext('2d');
-  const target = canvas.getContext('2d');
-  if (!context || !target) return;
-
-  const point = ([longitude, latitude]: GeoJSON.Position): [number, number] => [
-    (longitude - bounds.west) / (bounds.east - bounds.west) * canvas.width,
-    (bounds.north - latitude) / (bounds.north - bounds.south) * canvas.height,
-  ];
-
-  for (const feature of boundary.features) {
-    const geometry = feature.geometry;
-    if (!geometry || (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon')) continue;
-    const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
-    for (const polygon of polygons) {
-      context.beginPath();
-      for (const ring of polygon) {
-        ring.forEach((coordinate, index) => {
-          const [x, y] = point(coordinate);
-          if (index === 0) context.moveTo(x, y); else context.lineTo(x, y);
-        });
-        context.closePath();
-      }
-      context.fillStyle = '#fff';
-      context.fill('evenodd');
-    }
-  }
-
-  target.save();
-  target.globalCompositeOperation = 'destination-in';
-  target.drawImage(mask, 0, 0);
-  target.restore();
-}
-
 function canvasBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => canvas.toBlob(
     blob => blob ? resolve(blob) : reject(new Error('Unable to encode rendered raster.')),
@@ -126,12 +91,22 @@ async function renderRaster(tiff: GeoTIFF, options: RasterOverlayOptions): Promi
   // GeoTIFF-level reads select embedded overviews; image.readRasters() always
   // decodes the full-resolution image, even for a small country overview.
   const rasters = await tiff.readRasters({ samples: [0], bbox, width: canvas.width, height: canvas.height, resampleMethod: 'nearest' });
+  const noData = image.getGDALNoData();
+  const aligned = options.alignFwiBoundary && options.boundaryMask && !projection
+    ? extendFwiBoundaryCells(rasters[0], canvas.width, canvas.height, bounds, noData ?? -9999, options.boundaryMask) : null;
+  if (aligned) {
+    canvas.width = aligned.width;
+    canvas.height = aligned.height;
+  }
   const renderer = new plotty.plot({
-    canvas, data: rasters[0], width: canvas.width, height: canvas.height,
+    canvas, data: aligned?.data ?? rasters[0], width: canvas.width, height: canvas.height,
     domain: [options.displayMin, options.displayMax], colorScale: options.colorScale,
-    clampLow: true, clampHigh: true, noDataValue: image.getGDALNoData(), useWebGL: false,
+    clampLow: true, clampHigh: true, noDataValue: aligned ? noData ?? -9999 : noData, useWebGL: false,
   });
   renderer.render();
+  if (aligned && options.boundaryMask) {
+    return { blob: await canvasBlob(clipFwiDisplay(canvas, aligned.bounds, options.boundaryMask)), bounds: aligned.bounds };
+  }
   if (options.boundaryMask) applyBoundaryMask(canvas, bounds, options.boundaryMask);
   return { blob: await canvasBlob(canvas), bounds };
 }

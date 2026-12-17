@@ -1,0 +1,29 @@
+/* Shared density and dividers for native tables, including dialogs in portals. */
+body:has([data-nffis-app]) table {
+  border-collapse: collapse;
+}
+
+body:has([data-nffis-app]) table > :is(thead, tbody) > tr {
+  border-top: 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+body:has([data-nffis-app]) table > thead > tr {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-transform: uppercase;
+  background-color: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+body:has([data-nffis-app]) table > tbody > tr:last-child {
+  border-bottom: 0;
+}
+
+body:has([data-nffis-app]) table > :is(thead, tbody) > tr > :is(th, td) {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 0;
+}
+
+body:has([data-nffis-app]) table > tbody > tr:has(> td.text-right) > td.text-right {
+  font-variant-numeric: tabular-nums;
+}

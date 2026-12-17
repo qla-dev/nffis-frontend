@@ -98,6 +98,7 @@ export interface FireResponsePlanPayload {
   schema_version: number;
   generated_at: string;
   decision_support_notice: string;
+  selected_station_id?: number;
   access: { nearest_road?: FireEventProperties['nearest_road']; nearest_water_source?: FireEventProperties['nearest_water_source'] };
   ranked_stations: Array<{ id: number; name: string; station_type: string; municipality: string; straight_line_distance_km: number; travel_time_minutes: number | null; capacity: number; capacity_source: string; vehicle_count?: number | null; verification_status: string; source_updated_at?: string | null }>;
   staging_candidates: Array<{ kind: string; coordinates: { latitude: number; longitude: number }; distance_km: number; basis: string; status: string; limitations: string }>;
@@ -148,8 +149,11 @@ export function fetchFireResponsePlan(id: number, signal?: AbortSignal): Promise
   return apiRequest(`/fires/${id}/response-plan`, { signal });
 }
 
-export function createFireResponsePlan(id: number): Promise<{ data: FireResponsePlan }> {
-  return apiRequest(`/fires/${id}/response-plan`, { method: 'POST' });
+export function createFireResponsePlan(id: number, stationId?: number): Promise<{ data: FireResponsePlan }> {
+  return apiRequest(`/fires/${id}/response-plan`, {
+    method: 'POST',
+    body: stationId === undefined ? undefined : JSON.stringify({ selected_station_id: stationId }),
+  });
 }
 
 export function reviewFireResponsePlan(fireId: number, planId: number, status: 'approved' | 'rejected', note: string): Promise<{ data: FireResponsePlan }> {
@@ -175,8 +179,14 @@ export function fetchFwiAvailability(signal?: AbortSignal): Promise<{ data: Fire
 export function fetchDailyIndexAvailability(type: 'FWI' | 'ANGSTROM' | 'GFDI' | 'KBDI', signal?: AbortSignal): Promise<{ data: FireWeatherProduct[]; meta: { index_type: string; days: number | null; date_from: string | null; date_to: string } }> { return apiRequest(`/fire-intelligence/availability/${type}?require_raster=1`, { signal, cache: 'no-store' }); }
 export function fetchFireIntelligenceGrid(productId: number, signal?: AbortSignal): Promise<GeoJSON.FeatureCollection<GeoJSON.Point, { value: number; danger_class?: string }>> { return apiRequest(`/fire-intelligence/products/${productId}/artifact/geojson`, { signal }); }
 export async function fetchFireIntelligenceCog(productId: number, signal?: AbortSignal): Promise<ArrayBuffer> {
-  const response = await fetch(`${API_BASE_URL}/fire-intelligence/products/${productId}/artifact/cog`, { credentials: 'include', headers: { Accept: 'image/tiff' }, signal });
-  if (!response.ok) throw new Error(`Unable to load the approved COG (${response.status}).`);
+  const response = await fetch(`${API_BASE_URL}/fire-intelligence/products/${productId}/artifact/cog`, {
+    credentials: 'include',
+    headers: { Accept: 'image/tiff, application/json', 'X-Requested-With': 'XMLHttpRequest' },
+    signal,
+  });
+  if (!response.ok || response.redirected || !response.headers.get('content-type')?.toLowerCase().includes('image/tiff')) {
+    throw new Error(`Unable to load the approved COG (${response.status}).`);
+  }
   return response.arrayBuffer();
 }
 export function fetchFuelModels(signal?: AbortSignal): Promise<{ data: FuelModelVersion[] }> { return apiRequest('/fire-intelligence/fuel-models', { signal }); }

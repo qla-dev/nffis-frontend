@@ -1,3 +1,4 @@
+import { PdrLoader } from './PdrLoader';
 import {tr, useTr, localeFor } from '../../lib/i18n/uiText';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, Pause, Play } from 'lucide-react';
@@ -22,7 +23,7 @@ function rasterStyle(layer: TimeSeriesLayer): CogRasterStyle {
 }
 
 /** Calendar/timeline inspection of historized rasters and hotspot detections (FC_PDR11, acceptance PDR5). */
-export function HistoryViewer({ language, isDarkMode }: { language: Language; isDarkMode: boolean }) {
+export function HistoryViewer({ language, isDarkMode, onFwiTimelineSelect }: { language: Language; isDarkMode: boolean; onFwiTimelineSelect?: (date: string) => void }) {
   const tr = useTr();
   const t = pdrText(language);
   const text = historyText(language);
@@ -75,7 +76,7 @@ export function HistoryViewer({ language, isDarkMode }: { language: Language; is
     return () => window.clearInterval(timer);
   }, [playing, layer, rasterLoading]);
 
-  if (!layers) return error ? <ErrorBox message={error} /> : <Loader2 className="animate-spin text-slate-400" />;
+  if (!layers) return error ? <ErrorBox message={error} /> : <PdrLoader />;
   const rasterUrl = layer && entry ? timeSeriesRasterUrl(layer, entry) : null;
   const groups: TimeSeriesLayer['group'][] = ['fire_danger', 'vegetation', 'detections'];
   const formatDate = (date: string) => formatHistoryDate(new Date(`${date}T00:00:00`), language);
@@ -139,7 +140,14 @@ export function HistoryViewer({ language, isDarkMode }: { language: Language; is
                 <input type="date" aria-label={t.historyDate} value={entry.date} min={layer.dates[0].date} max={layer.dates[layer.dates.length - 1].date}
                   onChange={event => selectDate(event.target.value)} className="pdr-input w-auto min-w-0" />
               )}
-              <input type="range" aria-label={t.historyTimeline} min={0} max={layer.dates.length - 1} value={index} onChange={event => { setPlaying(false); setError(''); setIndex(Number(event.target.value)); }} className="col-span-4 min-w-0 w-full lg:col-span-1" />
+              <input type="range" aria-label={t.historyTimeline} min={0} max={layer.dates.length - 1} value={index} onChange={event => {
+                setPlaying(false);
+                setError('');
+                const next = Number(event.target.value);
+                setIndex(next);
+                const selected = layer.dates[next];
+                if (layer.group === 'fire_danger' && selected) onFwiTimelineSelect?.(selected.date);
+              }} className="col-span-4 min-w-0 w-full lg:col-span-1" />
               <span className="col-span-4 min-w-0 truncate text-sm font-bold tabular-nums lg:col-span-1" title={summaryTitle || undefined} data-testid="history-summary">
                 {layer.type === 'points'
                   ? `${formatNumber(hotspots?.features.length ?? entry.count ?? 0, 0, language)} ${t.historyDetections}`

@@ -81,10 +81,11 @@ Daily precipitation and dry-day count|Dnevne padavine i broj suhih dana|日降�
 . Current-day calculations retain the original window, including forecast days; historical calculations use only dates through the selected day.|. Današnji proračuni zadržavaju izvorni period, uključujući prognozu; historijski proračuni koriste datume do odabranog dana.|。当日の計算は予報日を含む元の期間を使用し、過去の計算は選択日までのデータを使用します。
 Original formula|Izvorna formula|元の計算式
 The original NFFIS estimates of ISI and BUI are distinct from the stateful Canadian moisture codes.|Izvorne NFFIS procjene ISI-ja i BUI-ja razlikuju se od kanadskih kodova vlažnosti koji zavise od prethodnog stanja.|元のNFFISのISI・BUI推定値は、前日から状態を引き継ぐカナダ方式の水分コードとは異なります。
-Daily Angstr?m, GFDI and KBDI|Dnevni Angström, GFDI i KBDI|日次Angström・GFDI・KBDI
-13:00 Angstr?m, noon GFDI and daily KBDI for this location. KBDI replays|Za ovu lokaciju: Angström u 13:00, podnevni GFDI i dnevni KBDI. KBDI koristi|この地点の13時のAngström、正午のGFDI、日次KBDI。KBDIの再計算日数：
+Daily Angström, GFDI and KBDI|Dnevni Angström, GFDI i KBDI|日次Angström・GFDI・KBDI
+13:00 Angström, noon GFDI and daily KBDI for this location. KBDI replays|Za ovu lokaciju: Angström u 13:00, podnevni GFDI i dnevni KBDI. KBDI koristi|この地点の13時のAngström、正午のGFDI、日次KBDI。KBDIの再計算日数：
 available days; saved raster values can differ. Open Formula comparison to inspect or edit these inputs.|dostupnih dana; sačuvani raster može se razlikovati. Otvorite Poređenje formula za pregled ili izmjenu ulaza.|日分のデータを使用します。保存ラスターとは異なる場合があります。「計算式の比較」で入力を確認・編集できます。
 Canadian FWI -|Kanadski FWI -|カナダ方式FWI -
+Canadian FWI - current weather|Kanadski FWI – trenutno vrijeme|カナダ方式FWI・現在の気象
 . Previous moisture codes come from the available daily replay. This calculation uses the displayed weather hour.|. Prethodni kodovi vlažnosti potiču iz dostupnih dnevnih podataka. Proračun koristi prikazani sat vremenskih podataka.|。前回の水分コードは利用可能な日次データから再計算します。この計算には表示された時刻の気象を使用します。
 Canadian inputs and intermediate values|Kanadski ulazi i međurezultati|カナダ方式の入力値と中間値
 Saved Canadian map (optional reference)|Sačuvana kanadska mapa (opcionalna referenca)|保存済みカナダ方式地図（参考）
@@ -127,6 +128,8 @@ Wind function fW|Funkcija vjetra fW|風関数 fW
 Fuel function fF|Funkcija goriva fF|燃料関数 fF
 Point FWI|FWI tačke|地点FWI
 Observation|Opažanje|観測
+Observations|Opažanja|観測記録
+No observations are available for this incident.|Za ovaj incident nema opažanja.|このインシデントの観測記録はありません。
 What does {0} stand for?|Šta znači {0}?|{0}とは何ですか？
 Fine Fuel Moisture Code: describes moisture in surface litter and small dead fuels. Higher values indicate drier fine fuels.|Kod vlažnosti sitnog goriva: opisuje vlažnost površinske prostirke i sitnog mrtvog goriva. Više vrijednosti znače suhlje gorivo.|微細燃料水分コード：地表の落葉や細かい枯死燃料の水分を示します。値が大きいほど乾燥しています。
 Duff Moisture Code: describes moisture in loosely compacted organic material below the surface and medium-sized woody fuels. Higher values indicate drier fuels.|Kod vlažnosti humusa: opisuje vlažnost rastresitog organskog materijala ispod površine i srednje krupnog drvnog goriva. Više vrijednosti znače suhlje gorivo.|腐植水分コード：地表下の緩く堆積した有機物と中程度の木質燃料の水分を示します。値が大きいほど乾燥しています。
@@ -197,6 +200,33 @@ Active events|Aktivni događaji|活動中の事象
 Fire monitoring|Praćenje požara|火災監視
 Fires|Požari|火災
 Upload AWS data|Učitaj AWS podatke|AWSデータをアップロード
+Daily AWS upload history|Dnevna historija učitavanja AWS podataka|AWSアップロードの日別履歴
+Daily AWS station readings|Dnevna očitanja AWS stanica|AWS観測所の日別観測値
+AWS station|AWS stanica|AWS観測所
+Observation date|Datum mjerenja|観測日
+Observation time|Vrijeme mjerenja|観測時刻
+Previous day with readings|Prethodni dan s očitanjima|観測値のある前の日
+Next day with readings|Sljedeći dan s očitanjima|観測値のある次の日
+No AWS stations with saved readings.|Nema AWS stanica sa sačuvanim očitanjima.|観測値が保存されているAWS観測所はありません。
+No station readings for this date.|Nema očitanja stanice za ovaj datum.|この日付の観測値はありません。
+Unable to load AWS station readings.|Učitavanje očitanja AWS stanice nije uspjelo.|AWS観測所の観測値を読み込めませんでした。
+Sensor data|Senzorski podaci|センサーデータ
+Temperature|Temperatura|気温
+Wind speed|Brzina vjetra|風速
+Wind direction|Smjer vjetra|風向
+Precipitation (mm)|Padavine (mm)|降水量 (mm)
+Pressure (hPa)|Pritisak (hPa)|気圧 (hPa)
+Wind speed (m/s)|Brzina vjetra (m/s)|風速 (m/s)
+AWS upload date|Datum učitavanja AWS podataka|AWSアップロード日
+Unable to load AWS upload history.|Učitavanje historije AWS datoteka nije uspjelo.|AWSアップロード履歴を読み込めませんでした。
+No AWS files were uploaded on this date.|Na ovaj datum nije učitana nijedna AWS datoteka.|この日付にアップロードされたAWSファイルはありません。
+AWS file|AWS datoteka|AWSファイル
+Upload time|Vrijeme učitavanja|アップロード時刻
+Previous page|Prethodna stranica|前のページ
+Next page|Sljedeća stranica|次のページ
+Archived {0} as AWS file #{1}.|Datoteka {0} arhivirana je kao AWS datoteka br. {1}.|{0}をAWSファイル番号{1}として保存しました。
+Unable to inspect the AWS file. Check the file format and try again.|Pregled AWS datoteke nije uspio. Provjerite format i pokušajte ponovo.|AWSファイルを確認できませんでした。形式を確認してもう一度お試しください。
+AWS upload failed. Please try again.|Učitavanje AWS datoteke nije uspjelo. Pokušajte ponovo.|AWSファイルをアップロードできませんでした。もう一度お試しください。
 Sign out|Odjava|ログアウト
 User administration|Administracija korisnika|ユーザー管理
 New in 1 hour|Novo u 1 satu|過去1時間の新規
@@ -232,6 +262,11 @@ Missing:|Nedostaje:|不足：
 Day|Dan|日
 Pyretechnics-compatible proxy classes derived from ESA WorldCover. These descriptions support review; they are not local institutional approval.|Proxy klase kompatibilne s Pyretechnics, izvedene iz ESA WorldCover. Opisi služe za pregled i nisu lokalno institucionalno odobrenje.|ESA WorldCover由来のPyretechnics互換の代理区分です。これらは確認用の説明であり、地域機関の承認ではありません。
 Response readiness|Spremnost za odgovor|対応準備状況
+Response station|Vatrogasna stanica za odgovor|対応する消防署
+Nearest stations|Najbliže stanice|最寄りの消防署
+Other stations|Ostale stanice|その他の消防署
+Choose a station|Odaberite vatrogasnu stanicu|消防署を選択
+The selected station is unavailable.|Odabrana stanica nije dostupna.|選択した消防署は利用できません。
 Building response-readiness preview...|Priprema pregleda spremnosti za odgovor...|対応準備状況のプレビューを作成中...
 Live preview · not saved|Pregled uživo · nije sačuvano|ライブプレビュー・未保存
 Mapped road|Kartirana cesta|地図上の道路
@@ -258,6 +293,14 @@ Evidence/reviewer note required|Obavezna napomena / dokaz recenzenta|証拠・�
 Final approval requires separate Forestry Service and Civil Protection sign-offs.|Konačno odobrenje traži odvojene potpise šumarske službe i civilne zaštite.|最終承認には森林局と市民保護機関それぞれの署名が必要です。
 Approved BiH FWI COG · today|Odobreni FWI COG za BiH · danas|承認済みBiH FWI COG・本日
 Download COG|Preuzmi COG|COGをダウンロード
+Download PNG|Preuzmi PNG|PNGをダウンロード
+The preview and PNG use the EFFIS Europe colour scale. The COG contains the original grid values.|Pregled i PNG koriste evropsku skalu boja EFFIS. COG sadrži izvorne vrijednosti mreže.|プレビューとPNGには欧州EFFISのカラースケールを使用しています。COGには元の格子値が含まれています。
+FWI history|Historija FWI indeksa|FWI履歴
+Mine-affected areas|Minirana područja|地雷汚染地域
+Estimates based on local ESA WorldCover data may differ from estimates based on CLC.|Procjene zasnovane na lokalnim podacima ESA WorldCover mogu odstupati od procjena zasnovanih na CLC-u.|ローカルのESA WorldCoverデータに基づく推計値は、CLCに基づく推計値と異なる場合があります。
+FireWatch events by canton|FireWatch događaji po kantonu|カントン別のFireWatchイベント
+FireWatch events by source|FireWatch događaji po izvoru|データソース別のFireWatchイベント
+Unable to download the COG. Please try again.|Preuzimanje COG datoteke nije uspjelo. Pokušajte ponovo.|COGをダウンロードできませんでした。もう一度お試しください。
 No evidence note|Nema napomene o dokazu|証拠メモなし
 Fire incident details|Detalji požara|火災インシデントの詳細
 Close|Zatvori|閉じる

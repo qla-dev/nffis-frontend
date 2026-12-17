@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet-velocity/dist/leaflet-velocity.css';
-import { WIND_REFRESH_MS, fetchWindGrid, type VelocityRecord } from '../../../../services/windService';
+import { WIND_PARTICLE_STYLE, WIND_REFRESH_MS, fetchWindGrid, type VelocityRecord } from '../../../../services/windService';
 
 interface LiveWindVectorLayerProps {
   visible: boolean;
@@ -48,16 +48,6 @@ function guardCanvasLayerTeardown(): void {
 
   proto.__nffisTeardownGuard = true;
 }
-
-// Cool -> hot ramp, matching the palette used by the rest of the NFFIS overlays.
-const WIND_COLOR_SCALE = [
-  'rgb(56,189,248)',
-  'rgb(45,212,191)',
-  'rgb(163,230,53)',
-  'rgb(250,204,21)',
-  'rgb(249,115,22)',
-  'rgb(239,68,68)',
-];
 
 export const LiveWindVectorLayer: React.FC<LiveWindVectorLayerProps> = ({ visible, mask }) => {
   const map = useMap();
@@ -128,14 +118,7 @@ export const LiveWindVectorLayer: React.FC<LiveWindVectorLayerProps> = ({ visibl
         // Speed is conveyed by the particle colour ramp instead.
         displayValues: false,
         data,
-        minVelocity: 0,
-        maxVelocity: 15,
-        velocityScale: 0.012,
-        particleAge: 70,
-        particleMultiplier: 1 / 220,
-        lineWidth: 1.4,
-        frameRate: 20,
-        colorScale: WIND_COLOR_SCALE,
+        ...WIND_PARTICLE_STYLE,
       });
 
       layer.addTo(map);

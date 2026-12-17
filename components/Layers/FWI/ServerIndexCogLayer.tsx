@@ -5,18 +5,23 @@ import { CogRasterLayer, preloadCogRaster, supplementaryIndexCogStyle } from '..
 export interface ServerIndexLayerProps {
   visible: boolean;
   pane: string;
+  boundaryMask?: GeoJSON.FeatureCollection;
   /** Approved daily product chosen on the date timeline. */
   productId?: number | null;
   /** The next timeline product, fetched ahead so playback does not stall. */
   prefetchProductId?: number | null;
+  onFrameReady?: (productId: number) => void;
 }
 
 /** Renders one server-computed daily index COG (Angström, GFDI or KBDI). */
-export function ServerIndexCogLayer({ type, visible, pane, productId, prefetchProductId }: ServerIndexLayerProps & { type: SupplementaryIndexType }) {
+export function ServerIndexCogLayer({ type, visible, pane, boundaryMask, productId, prefetchProductId, onFrameReady }: ServerIndexLayerProps & { type: SupplementaryIndexType }) {
   useEffect(() => {
     if (!visible || !prefetchProductId || prefetchProductId === productId) return;
     preloadCogRaster(`/api/fire-intelligence/products/${prefetchProductId}/artifact/cog`);
   }, [prefetchProductId, productId, visible]);
   if (!visible || !productId) return null;
-  return <CogRasterLayer url={`/api/fire-intelligence/products/${productId}/artifact/cog`} pane={pane} style={supplementaryIndexCogStyle(type)} />;
+  const url = `/api/fire-intelligence/products/${productId}/artifact/cog`;
+  return <CogRasterLayer url={url} pane={pane} boundaryMask={boundaryMask} style={supplementaryIndexCogStyle(type)} onFrameReady={completedUrl => {
+    if (completedUrl === url) onFrameReady?.(productId);
+  }} />;
 }

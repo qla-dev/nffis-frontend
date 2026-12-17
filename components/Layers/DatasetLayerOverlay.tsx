@@ -1,4 +1,5 @@
-import {tr, useTr } from '../../lib/i18n/uiText';
+import { tr, translate, useTr } from '../../lib/i18n/uiText';
+import { Language } from '../../types';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ChevronDown,
@@ -342,6 +343,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
 
       return [
         layer.display_name,
+        ...Object.values(Language).map(language => translate(layer.display_name, language)),
         layer.table_name,
         layer.category,
         layer.subcategory || '',

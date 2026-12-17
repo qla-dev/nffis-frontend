@@ -1,7 +1,8 @@
+import { PdrLoader } from './PdrLoader';
 import { formatUiDateTime } from '../../lib/i18n/uiText';
 import { tr } from '../../lib/i18n/uiText';
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Loader2, RefreshCw, XCircle } from 'lucide-react';
+import { CheckCircle2, RefreshCw, XCircle } from 'lucide-react';
 import { Language } from '../../types';
 import { listDataSyncRuns, type DataSyncOverview } from '../../services/pdrService';
 import { formatNumber, pdrText } from '../../lib/pdr/i18n';
@@ -29,7 +30,7 @@ export function DataSyncStatus({ language, isDarkMode }: { language: Language; i
     return () => controller.abort();
   }, [source, page]);
 
-  if (!overview) return error ? <ErrorBox message={error} /> : <Loader2 className="animate-spin text-slate-400" />;
+  if (!overview) return error ? <ErrorBox message={error} /> : <PdrLoader />;
 
   return (
     <div className="space-y-4" data-testid="pdr-sync">

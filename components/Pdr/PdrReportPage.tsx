@@ -1,3 +1,4 @@
+import { PdrLoader } from './PdrLoader';
 import { LocalizedDateInput } from '../LocalizedDateInput';
 import { formatUiDateTime } from '../../lib/i18n/uiText';
 import {tr, useTr } from '../../lib/i18n/uiText';
@@ -53,9 +54,9 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
   };
 
   if (reportId === 'new') {
-    return <Shell t={t}><Stepper t={t} active={1} reachable={1} reportId={null} isDarkMode={isDarkMode} /><IncidentStep language={language} t={t} panel={panel} busy={busy} error={error} onSave={(title, jurisdiction) => run(async () => { const created = await createPdrReport({ title, jurisdiction }); navigatePdr(`/pdr/${created.data.id}/step/2`); })} /></Shell>;
+    return <Shell t={t} wizard><Stepper t={t} active={1} reachable={1} reportId={null} isDarkMode={isDarkMode} /><IncidentStep language={language} t={t} panel={panel} busy={busy} error={error} onSave={(title, jurisdiction) => run(async () => { const created = await createPdrReport({ title, jurisdiction }); navigatePdr(`/pdr/${created.data.id}/step/2`); })} /></Shell>;
   }
-  if (!report || !permissions) return <Shell t={t}>{error ? <ErrorBox message={error} /> : <Loader2 className="animate-spin" />}</Shell>;
+  if (!report || !permissions) return <Shell t={t}>{error ? <ErrorBox message={error} /> : <PdrLoader />}</Shell>;
 
   if (!permissions.update) {
     return (
@@ -78,7 +79,7 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
   const active = Math.min(step || (report.calculated_at ? 6 : report.perimeter_geometry ? 3 : 2), reachable);
 
   return (
-    <Shell t={t}>
+    <Shell t={t} wizard>
       <ReportHeader report={report} t={t} language={language} />
       <Stepper t={t} active={active} reachable={reachable} reportId={report.id} isDarkMode={isDarkMode} />
       {error && <ErrorBox message={error} />}
@@ -88,7 +89,8 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
       {active === 2 && <PerimeterStep t={t} panel={panel} report={report} language={language} onSaved={async () => { await load(); navigatePdr(`/pdr/${report.id}/step/3`); }} />}
       {active === 3 && <MetadataStep t={t} panel={panel} busy={busy} report={report} onSave={(metadata) => run(async () => { await updatePdrReport(report.id, { metadata }); await load(); navigatePdr(`/pdr/${report.id}/step/4`); })} />}
       {active === 4 && (
-        <div className={`space-y-4 rounded-xl border p-4 ${panel}`}>
+        <div className={`flex min-h-0 flex-1 flex-col rounded-xl border ${panel}`}>
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
           <PerimeterMap geometry={report.perimeter_geometry} label={t.mapPerimeter} />
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <span className="flex items-center gap-1 font-bold text-emerald-600"><CheckCircle2 size={16} />{t.validationOk}</span>
@@ -97,41 +99,50 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
             <span className="text-slate-500">{report.perimeter_source}{report.perimeter_file_name ? ` · ${report.perimeter_file_name}` : ''} · v{report.perimeter_version}</span>
           </div>
           {!!report.perimeter_warnings?.length && <Warnings t={t} warnings={report.perimeter_warnings} />}
-          <button type="button" onClick={() => navigatePdr(`/pdr/${report.id}/step/5`)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white">{t.next}</button>
+          </div>
+          <div className="shrink-0 border-t border-slate-500/20 p-4">
+            <button type="button" onClick={() => navigatePdr(`/pdr/${report.id}/step/5`)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white">{t.next}</button>
+          </div>
         </div>
       )}
       {active === 5 && (
-        <div className="space-y-4">
-          <div className={`flex flex-wrap items-center gap-3 rounded-xl border p-4 ${panel}`}>
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 overflow-y-auto">{report.results
+            ? <PdrResultsView results={report.results} language={language} isDarkMode={isDarkMode} />
+            : <p className="text-sm text-slate-500">{t.notCalculated}</p>}
+          </div>
+          <div className={`flex shrink-0 flex-wrap items-center gap-3 rounded-xl border p-4 ${panel}`}>
             <button type="button" disabled={busy} onClick={() => run(async () => { await calculatePdrReport(report.id); await load(); })} className="inline-flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60">
               {busy ? <Loader2 size={16} className="animate-spin" /> : null}{busy ? t.calculating : report.calculated_at ? t.recalculate : t.calculate}
             </button>
             {report.calculated_at && <button type="button" onClick={() => navigatePdr(`/pdr/${report.id}/step/6`)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white">{t.next}</button>}
-            {!report.calculated_at && <span className="text-sm text-slate-500">{t.notCalculated}</span>}
           </div>
-          {report.results && <PdrResultsView results={report.results} language={language} isDarkMode={isDarkMode} />}
         </div>
       )}
       {active === 6 && report.results && (
-        <div className="space-y-5">
-          <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 ${panel}`}>
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto">
+            <PerimeterMap geometry={report.perimeter_geometry} label={t.mapPerimeter} height={320} />
+            <MetadataSummary report={report} t={t} panel={panel} />
+            <PdrResultsView results={report.results} language={language} isDarkMode={isDarkMode} />
+          </div>
+          <div className={`flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-xl border p-4 ${panel}`}>
             <div className="text-sm">{t.summary}: <strong>{formatNumber(report.results.perimeter.area_ha, 2, language)} ha</strong> · {report.reference}</div>
             <button type="button" disabled={busy || !permissions.submit} onClick={() => run(async () => { await submitPdrReport(report.id); await load(); })} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60"><Send size={15} />{t.submit}</button>
           </div>
-          <PerimeterMap geometry={report.perimeter_geometry} label={t.mapPerimeter} height={320} />
-          <MetadataSummary report={report} t={t} panel={panel} />
-          <PdrResultsView results={report.results} language={language} isDarkMode={isDarkMode} />
         </div>
       )}
     </Shell>
   );
 }
 
-function Shell({ t, children }: { t: ReturnType<typeof pdrText>; children: React.ReactNode }) {
+function Shell({ t, children, wizard = false }: { t: ReturnType<typeof pdrText>; children: React.ReactNode; wizard?: boolean }) {
   return (
-    <div data-testid="pdr-report-page">
-      <button type="button" onClick={() => navigatePdr('/pdr')} className="mb-4 inline-flex items-center gap-1 text-sm font-bold text-blue-500 hover:underline"><ArrowLeft size={15} />{t.back}</button>
+    <div data-testid="pdr-report-page" className="flex min-h-0 flex-1 flex-col">
+      <button type="button" onClick={() => navigatePdr('/pdr')} className="mb-4 inline-flex shrink-0 items-center gap-1 self-start text-sm font-bold text-blue-500 hover:underline"><ArrowLeft size={15} />{t.back}</button>
+      <div className={`flex min-h-0 flex-1 flex-col ${wizard ? 'overflow-hidden' : 'overflow-y-auto'}`}>
       {children}
+      </div>
     </div>
   );
 }
@@ -139,7 +150,7 @@ function Shell({ t, children }: { t: ReturnType<typeof pdrText>; children: React
 function ReportHeader({ report, t, language }: { report: PdrReport; t: ReturnType<typeof pdrText>; language: Language }) {
   const tr = useTr();
   return (
-    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+    <div className="mb-4 flex shrink-0 flex-wrap items-start justify-between gap-3">
       <div>
         <div className="font-mono text-xs text-slate-500">{report.reference}</div>
         <h2 className="text-2xl font-black">{report.title}</h2>
@@ -161,7 +172,7 @@ function ReportHeader({ report, t, language }: { report: PdrReport; t: ReturnTyp
 function Stepper({ t, active, reachable, reportId, isDarkMode }: { t: ReturnType<typeof pdrText>; active: number; reachable: number; reportId: number | null; isDarkMode: boolean }) {
   const tr = useTr();
   return (
-    <ol className="mb-5 grid grid-cols-3 gap-2 sm:grid-cols-6" aria-label={tr("PDR wizard")}>
+    <ol className="mb-5 grid shrink-0 grid-cols-3 gap-2 sm:grid-cols-6" aria-label={tr("PDR wizard")}>
       {t.steps.map((label, index) => {
         const number = index + 1;
         const enabled = reportId !== null && number <= reachable;
@@ -185,7 +196,7 @@ function IncidentStep({ language, t, panel, busy, error, onSave, initialTitle = 
   const requiredTitle = language === Language.BS ? 'Unesite naziv incidenta.' : language === Language.JA ? '事案名を入力してください。' : 'Enter an incident title.';
   const [jurisdiction, setJurisdiction] = useState<PdrJurisdiction | ''>(initialJurisdiction || '');
   return (
-    <form noValidate className={`max-w-2xl space-y-4 rounded-xl border p-5 ${panel}`} onSubmit={(event) => { event.preventDefault();
+    <form noValidate className={`flex min-h-0 w-full flex-1 flex-col rounded-xl border ${panel}`} onSubmit={(event) => { event.preventDefault();
         if (busy) return;
         setAttempted(true);
         if (!title.trim()) {
@@ -193,6 +204,7 @@ function IncidentStep({ language, t, panel, busy, error, onSave, initialTitle = 
           return;
         }
         onSave(title.trim(), jurisdiction || null); }}>
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
       {error && <ErrorBox message={error} />}
       <Field label={t.incidentTitle}><input required maxLength={255} aria-invalid={missingTitle} aria-describedby={missingTitle ? "pdr-title-error" : undefined} value={title} onChange={event => setTitle(event.target.value)} placeholder={t.incidentTitleHint} className="pdr-input" name="title" />{missingTitle && <span id="pdr-title-error" role="alert" className="text-sm text-red-600">{requiredTitle}</span>}</Field>
       <Field label={t.entity}>
@@ -203,7 +215,8 @@ function IncidentStep({ language, t, panel, busy, error, onSave, initialTitle = 
           <option value="bd">{t.jurisdiction.bd}</option>
         </select>
       </Field>
-      <div className="flex items-center gap-2">
+      </div>
+      <div className="flex shrink-0 items-center gap-2 border-t border-slate-500/20 p-5">
         <button type="submit" disabled={busy || !title.trim()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60">{initialTitle ? t.next : t.createDraft}</button>
       </div>
     </form>
@@ -223,7 +236,8 @@ function PerimeterStep({ t, panel, report, language, onSaved }: { t: ReturnType<
   const act = async (action: () => Promise<void>) => { setBusy(true); setError(''); try { await action(); } catch (reason) { setError(errorText(reason)); } finally { setBusy(false); } };
 
   return (
-    <div className={`space-y-4 rounded-xl border p-4 ${panel}`}>
+    <div className={`flex min-h-0 flex-1 flex-col rounded-xl border ${panel}`}>
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
       <p className="text-sm text-slate-500">{t.perimeterHelp}</p>
       <div className="flex gap-2">
         <button type="button" onClick={() => { setMode('upload'); setPreview(null); }} className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-bold ${mode === 'upload' ? 'bg-blue-600 text-white' : 'bg-slate-500/10'}`}><FileUp size={15} />{t.uploadFile}</button>
@@ -251,7 +265,8 @@ function PerimeterStep({ t, panel, report, language, onSaved }: { t: ReturnType<
           {preview.warnings.length > 0 && <Warnings t={t} warnings={preview.warnings} />}
         </div>
       )}
-      <div className="flex gap-2">
+      </div>
+      <div className="flex shrink-0 flex-wrap gap-2 border-t border-slate-500/20 p-4">
         <button type="button" disabled={busy || (mode === 'upload' ? !file : points.length < 3)} onClick={() => act(async () => setPreview((await previewPerimeter(input())).data))} className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{t.validate}</button>
         <button type="button" disabled={busy || !preview} onClick={() => act(async () => { await savePerimeter(report.id, input()); await onSaved(); })} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{t.usePerimeter}</button>
         {report.perimeter_geometry && <button type="button" onClick={() => navigatePdr(`/pdr/${report.id}/step/3`)} className="rounded-lg bg-slate-500/10 px-4 py-2 text-sm font-bold">{t.next}</button>}
@@ -340,7 +355,8 @@ function MetadataStep({ t, panel, busy, report, onSave }: { t: ReturnType<typeof
     onSave(metadata as PdrMetadata);
   };
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-1">
       {suggestions && (
         <div data-testid="pdr-metadata-suggestions" className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
           {Object.keys(suggestions.suggestions).length === 0
@@ -373,7 +389,8 @@ function MetadataStep({ t, panel, busy, report, onSave }: { t: ReturnType<typeof
           </div>
         </fieldset>
       ))}
-      <div className="flex items-center gap-2">
+      </div>
+      <div className="flex shrink-0 items-center gap-2 border-t border-slate-500/20 p-4">
         <button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60">{busy ? t.saving : t.next}</button>
       </div>
     </form>

@@ -1,5 +1,6 @@
 
-import React, { lazy, Suspense, useState, useCallback, useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import './tableStyles.css';
 import { FwiCalculationSidebar } from './components/Map/FwiCalculationSidebar';
 import { sarajevoDate, type FwiLocation } from './services/fwiCalculationService';
 import { Navigation } from './components/Navigation';
@@ -21,7 +22,7 @@ import {
   type AuthUser,
 } from './lib/auth/session';
 import { changedFeatures, cloneFeatures, closeRing, type GeoEditorMode, type Position } from './lib/gis/geoEditor';
-import { selectMapRenderer } from './lib/gis/mapRendererPoc';
+import { resolveMapboxAccessToken, selectMapRenderer } from './lib/gis/mapRendererPoc';
 import {
   MAX_CONCURRENT_GEOJSON_LAYERS,
   MAX_CONCURRENT_VECTOR_TILE_LAYERS,
@@ -29,11 +30,12 @@ import {
 } from './lib/gis/datasetLayerLoading';
 import { installExternalApiUsageTracker } from './services/apiUsageService';
 import { parsePdrHash } from './components/Pdr/pdrRoute';
+import { PdrLoader } from './components/Pdr/PdrLoader';
 import { pdrText } from './lib/pdr/i18n';
-import { savedLanguage, setUiLanguage, tr } from './lib/i18n/uiText';
+import { savedLanguage, setUiLanguage, tr, translate } from './lib/i18n/uiText';
 
 const mapEnvironment = (import.meta as ImportMeta & { env: Record<string, string | boolean | undefined> }).env;
-const mapboxAccessToken = String(mapEnvironment.VITE_MAPBOX_ACCESS_TOKEN || '');
+const mapboxAccessToken = resolveMapboxAccessToken(String(mapEnvironment.VITE_MAPBOX_ACCESS_TOKEN || ''));
 const selectedMapRenderer = selectMapRenderer(window.location.search, {
   enabled: mapEnvironment.DEV === true || mapEnvironment.VITE_ENABLE_MAPLIBRE_POC === 'true',
   mapboxEnabled: mapEnvironment.DEV === true
@@ -53,6 +55,8 @@ const GISMap = lazy(() => {
 });
 const DatasetLayerOverlay = lazy(() => import('./components/Layers/DatasetLayerOverlay').then(module => ({ default: module.DatasetLayerOverlay })));
 const StatisticsDashboard = lazy(() => import('./components/Statistics/StatisticsDashboard'));
+const FwiHistoryViewer = lazy(() => import('./components/Pdr/HistoryViewer').then(({ HistoryViewer }) => ({ default: HistoryViewer })));
+const AwsUploadScreen = lazy(() => import('./components/AwsUploadPanel').then(({ AwsUploadPanel }) => ({ default: AwsUploadPanel })));
 const FireMonitoringDashboard = lazy(() => import('./components/FireMonitoring/OperationalFireDashboard'));
 const PdrModule = lazy(() => import('./components/Pdr/PdrModule'));
 const UserManagement = lazy(() => import('./components/Admin/UserManagement'));
@@ -107,7 +111,7 @@ const App: React.FC = () => {
       'AWS Sensors' as MapLayer
     ]),
     incidents: INITIAL_INCIDENTS as any,
-    view: parsePdrHash(window.location.hash) ? 'pdr' : 'map',
+    view: parsePdrHash(window.location.hash)?.page === 'history' ? 'stats' : parsePdrHash(window.location.hash) ? 'pdr' : 'map',
     isReporting: false,
     isDarkMode: false,
   });
@@ -121,7 +125,12 @@ const App: React.FC = () => {
   const [isSavingDatasetFeature, setIsSavingDatasetFeature] = useState(false);
   const [datasetFeatureSaveError, setDatasetFeatureSaveError] = useState<string | null>(null);
   const [datasetLayerRefreshKey, setDatasetLayerRefreshKey] = useState(0);
-  const [datasetLayers, setDatasetLayers] = useState<DatasetLayer[]>([]);
+  const [storedDatasetLayers, setDatasetLayers] = useState<DatasetLayer[]>([]);
+  const datasetLayers = useMemo(() => storedDatasetLayers.map(layer =>
+    layer.display_name === 'Minirana područja'
+      ? { ...layer, display_name: translate('Mine-affected areas', state.language) }
+      : layer
+  ), [storedDatasetLayers, state.language]);
   const [datasetLayersLoading, setDatasetLayersLoading] = useState(false);
   const [datasetLayersError, setDatasetLayersError] = useState<string | null>(null);
   const [activeDatasetLayerIds, setActiveDatasetLayerIds] = useState<Set<number>>(new Set());
@@ -153,11 +162,19 @@ const App: React.FC = () => {
   const canManageLayerRoleAccess = hasPermission(authUser, 'layer-visibility', 'update');
   const isSuperAdmin = authUser?.role?.slug === 'super-admin';
   const [fwiDetailsOpen, setFwiDetailsOpen] = useState(false);
+  const [statisticsHistoryOpen, setStatisticsHistoryOpen] = useState(() => parsePdrHash(window.location.hash)?.page === 'history');
   const [fwiCalculationDate, setFwiCalculationDate] = useState(sarajevoDate);
   const [fwiMapDate, setFwiMapDate] = useState<string | undefined>();
   const [fwiLocation, setFwiLocation] = useState<FwiLocation | null>(null);
   const [isPickingFwiLocation, setIsPickingFwiLocation] = useState(false);
-  const changeFwiDate = (date: string) => { setFwiCalculationDate(date); setFwiMapDate(date); };
+  const changeFwiDate = useCallback((date: string, openCalculator = false) => {
+    setFwiCalculationDate(date);
+    setFwiMapDate(date);
+    if (openCalculator) {
+      setIsPickingFwiLocation(false);
+      setFwiDetailsOpen(true);
+    }
+  }, []);
   const selectFwiLocation = (location: FwiLocation) => { setFwiLocation(location); setIsPickingFwiLocation(false); setFwiDetailsOpen(true); };
 
   const useCyrillicStationNames = authUser?.role?.slug === 'ministry-of-rs';
@@ -203,6 +220,7 @@ const App: React.FC = () => {
     if (view === 'layers' && !canViewDatasetLayers) return;
     if (view === 'pdr' && !canViewPdr) return;
     if (view === 'admin' && !canViewUsers) return;
+    if (view === 'aws-upload' && !canAdjustAws) return;
     if (view !== 'pdr' && window.location.hash.startsWith('#/pdr')) window.history.replaceState(null, '', window.location.pathname + window.location.search);
 
     setIsDatasetLayerPanelOpen(false);
@@ -214,7 +232,13 @@ const App: React.FC = () => {
   useEffect(() => {
     // PDR deep links (#/pdr/...) open the module from anywhere in the app.
     const openPdrFromHash = () => {
-      if (parsePdrHash(window.location.hash)) setState(prev => prev.view === 'pdr' ? prev : { ...prev, view: 'pdr' });
+      const route = parsePdrHash(window.location.hash);
+      if (route?.page === 'history') {
+        setStatisticsHistoryOpen(true);
+        setState(prev => ({ ...prev, view: 'stats' }));
+      } else if (route) {
+        setState(prev => prev.view === 'pdr' ? prev : { ...prev, view: 'pdr' });
+      }
     };
     window.addEventListener('hashchange', openPdrFromHash);
     return () => window.removeEventListener('hashchange', openPdrFromHash);
@@ -725,7 +749,7 @@ const App: React.FC = () => {
   }, [geoEditorFeatures, geoEditorOriginalFeatures, invalidateDatasetLayerTiles, selectedDatasetLayerId]);
 
   return (
-    <div className={`flex h-screen w-full overflow-hidden ${state.isDarkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
+    <div data-nffis-app className={`flex h-screen w-full overflow-hidden ${state.isDarkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
       {authUser && <Navigation
         state={state}
         onSetView={handleSetView}
@@ -799,31 +823,39 @@ const App: React.FC = () => {
           </Suspense>
         )}
 
-        {authUser && isSuperAdmin && state.view === 'map' && fwiDetailsOpen && !isPickingFwiLocation && <FwiCalculationSidebar
+        {authUser && isSuperAdmin && (state.view === 'map' || (state.view === 'stats' && statisticsHistoryOpen && canViewPdr)) && fwiDetailsOpen && !isPickingFwiLocation && <FwiCalculationSidebar
           isSuperAdmin={isSuperAdmin} date={fwiCalculationDate} location={fwiLocation} onDateChange={changeFwiDate}
-          onPickLocation={() => setIsPickingFwiLocation(true)} onClose={() => { setFwiDetailsOpen(false); setIsPickingFwiLocation(false); }} />}
+          onPickLocation={() => { handleSetView('map'); setIsPickingFwiLocation(true); }} onClose={() => { setFwiDetailsOpen(false); setIsPickingFwiLocation(false); }} />}
         {authUser && isSuperAdmin && state.view === 'map' && isPickingFwiLocation && <div className="absolute left-20 top-24 z-[2600] rounded-xl bg-purple-700 px-4 py-3 text-sm text-white">{tr("Select an FWI location on the map.")}<button onClick={() => setIsPickingFwiLocation(false)} className="ml-4 rounded border border-white/40 px-2 py-1">{tr("Cancel")}</button></div>}
         {state.view !== 'map' && (
-          <div className={`h-full w-full overflow-y-auto p-8 ${state.isDarkMode ? "bg-slate-950" : "bg-slate-50"}`}>
-            <div className="max-w-6xl mx-auto">
-              <header className={`mb-10 flex items-center justify-between border-b pb-6 ${state.isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
+          <div className={`h-full w-full p-4 sm:p-8 ${state.view === 'pdr' ? 'overflow-hidden' : 'overflow-y-auto'} ${state.isDarkMode ? "bg-slate-950" : "bg-slate-50"}`}>
+            <div className={state.view === 'pdr' ? 'flex h-full min-h-0 flex-col' : 'max-w-6xl mx-auto'}>
+              <header className={`mb-10 flex shrink-0 items-center justify-between border-b pb-6 ${state.isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
                 <div>
                   <div className="flex items-center gap-2 text-blue-500 text-xs font-bold tracking-[0.2em] uppercase mb-2">
                     <Database size={14} /> {t.systemCoreData}
                   </div>
                   <h1 className={`text-3xl font-bold tracking-tight ${state.isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-                    {state.view === 'reports' ? t.recentReports : state.view === 'layers' ? t.layers : state.view === 'fires' ? tr('Fire monitoring') : state.view === 'pdr' ? pdrText(state.language).module : state.view === 'admin' ? tr('User administration') : t.stats}
+                    {state.view === 'reports' ? t.recentReports : state.view === 'layers' ? t.layers : state.view === 'fires' ? tr('Fire monitoring') : state.view === 'pdr' ? pdrText(state.language).module : state.view === 'admin' ? tr('User administration') : state.view === 'aws-upload' ? tr('Upload AWS data') : t.stats}
                   </h1>
                 </div>
                 {state.view === 'fires' && <div id="fire-monitoring-header-actions" className="relative flex items-center" />}
               </header>
 
               {state.view === 'reports' && <IncidentReportGrid incidents={state.incidents} dark={state.isDarkMode} fireLabel={t.fireAlert} floodLabel={t.floodAlert} />}
-              {state.view === 'stats' && (
-                <Suspense fallback={<ScreenLoader label={tr("Loading statistics")} />}><StatisticsDashboard language={state.language} isDarkMode={state.isDarkMode} /></Suspense>
-              )}
+              {state.view === 'aws-upload' && canAdjustAws && <Suspense fallback={<PdrLoader />}>
+                <AwsUploadScreen isDarkMode={state.isDarkMode} />
+              </Suspense>}
+              {state.view === 'stats' && <>
+                {canViewPdr && <button type="button" aria-pressed={statisticsHistoryOpen} onClick={() => setStatisticsHistoryOpen(open => !open)} className={`mb-4 rounded-lg border px-4 py-2 text-sm font-bold ${statisticsHistoryOpen ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-500/30'}`}>{tr('FWI history')}</button>}
+                <Suspense fallback={<ScreenLoader label={tr("Loading statistics")} />}>
+                  {canViewPdr && statisticsHistoryOpen
+                    ? <FwiHistoryViewer language={state.language} isDarkMode={state.isDarkMode} onFwiTimelineSelect={isSuperAdmin ? date => changeFwiDate(date, true) : undefined} />
+                    : <StatisticsDashboard language={state.language} isDarkMode={state.isDarkMode} />}
+                </Suspense>
+              </>}
               {state.view === 'pdr' && canViewPdr && (
-                <Suspense fallback={<ScreenLoader label={tr("Loading damage reports")} />}><PdrModule language={state.language} isDarkMode={state.isDarkMode} canCreate={canCreatePdr} canReview={canReviewPdr} canViewIncidents={canViewReports} canUpdateIncidents={hasPermission(authUser, 'reports', 'update')} /></Suspense>
+                <Suspense fallback={<PdrLoader />}><PdrModule language={state.language} isDarkMode={state.isDarkMode} canCreate={canCreatePdr} canReview={canReviewPdr} canViewIncidents={canViewReports} canUpdateIncidents={hasPermission(authUser, 'reports', 'update')} /></Suspense>
               )}
               {state.view === 'admin' && canViewUsers && authUser && (
                 <Suspense fallback={<ScreenLoader label={tr("Loading users")} />}><UserManagement language={state.language} isDarkMode={state.isDarkMode} currentUserId={authUser.id} canCreate={hasPermission(authUser, 'users', 'create')} canUpdate={hasPermission(authUser, 'users', 'update')} /></Suspense>

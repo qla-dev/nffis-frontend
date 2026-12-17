@@ -1,7 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fetchWindGrid, WIND_REFRESH_MS } from '../services/windService';
+import { fetchWindGrid, WIND_REFRESH_MS, createWindSampler } from '../services/windService';
 
 describe('live wind service', () => {
+  it('interpolates the wind direction and omits masked cells', () => {
+    const header = { nx: 3, ny: 2, lo1: 18, la1: 44, dx: .3, dy: .3 };
+    const sample = createWindSampler([
+      { header, data: [-10, -6, null, -10, -6, null] },
+      { header, data: [2, 2, null, 6, 6, null] },
+    ]);
+    const wind = sample(18.15, 43.85);
+    expect(wind?.[0]).toBeCloseTo(-8);
+    expect(wind?.[1]).toBeCloseTo(4);
+    expect(sample(18.45, 43.85)).toBeNull();
+  });
   it('builds a leaflet-velocity u/v grid from Open-Meteo points', async () => {
     const fetchMock = vi.fn().mockImplementation(async (input: string | URL | Request) => {
       const url = new URL(String(input));

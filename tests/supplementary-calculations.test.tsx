@@ -38,7 +38,13 @@ describe('supplementary calculator compatibility with the Python raster worker',
     const original = kbdi();
     fireEvent.change(screen.getByLabelText('Supplementary Noon-to-noon rainfall (mm)'), { target: { value: '50' } });
     expect(kbdi()).not.toBe(original);
-    expect(within(screen.getByRole('table', { name: 'KBDI calculation steps', hidden: true })).getByText('44.920')).toBeInTheDocument();
+    const waterBalance = screen.getByRole('button', { name: 'KBDI water balance and drying' });
+    expect(waterBalance).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(waterBalance);
+    expect(waterBalance).toHaveAttribute('aria-expanded', 'true');
+    expect(within(screen.getByRole('table', { name: 'KBDI calculation steps' })).getByText('44.920')).toBeVisible();
+    fireEvent.click(waterBalance);
+    expect(screen.queryByRole('table', { name: 'KBDI calculation steps' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByText('Reset supplementary inputs'));
     expect(kbdi()).toBe(original);
     fireEvent.change(screen.getByLabelText('Supplementary 13:00 humidity (%)'), { target: { value: '101' } });

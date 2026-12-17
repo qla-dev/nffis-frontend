@@ -1,5 +1,6 @@
 import {tr, useTr, formatUiNumber } from '../../lib/i18n/uiText';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
+import { Info } from 'lucide-react';
 import { calculateSupplementary, type SupplementaryInputs } from '../../lib/fwi/supplementaryCalculations';
 import { classifyIndexValue } from '../../lib/fwi/supplementaryIndices';
 
@@ -18,6 +19,20 @@ const fields = [
 ] as const;
 type Field = typeof fields[number][0];
 const format = formatUiNumber;
+
+function FormulaInfo({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+
+  return <div>
+    <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}
+      className="inline-flex min-h-8 items-center gap-2 rounded-md px-2 py-1 text-left font-semibold text-emerald-200 hover:bg-emerald-400/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-300">
+      <Info size={15} className="shrink-0" aria-hidden="true" />
+      {label}
+    </button>
+    <div id={id} hidden={!open} className="px-2">{children}</div>
+  </div>;
+}
 export function SupplementaryIndexSummary({ inputs }: { inputs: SupplementaryInputs }) {
   const tr = useTr();
   const result = calculateSupplementary(inputs);
@@ -47,11 +62,11 @@ export function SupplementaryIndexCalculations({ inputs, date }: { inputs: Suppl
     <p className="mt-3 text-xs text-amber-200">{tr("Grass curing and annual rainfall are configured assumptions. Previous KBDI replays ")}{inputs.replayedDays}{tr(" available days from the configured initial state. This independent point calculation can differ from the saved grid's longer warm-up. Missing inputs remain blank.")}</p>
     <SupplementaryIndexSummary inputs={parsed} />
     <div className="mt-3 space-y-3 text-xs">
-      <details><summary>{tr("Angström formula and terms")}</summary><p className="mt-2 font-mono">{tr("I = RH₁₃/20 + (27 − T₁₃)/10")}</p><p>{tr("Humidity term: ")}{format(parsed.humidity13Pct == null ? null : parsed.humidity13Pct / 20)}{tr("; temperature term: ")}{format(parsed.temperature13C == null ? null : (27 - parsed.temperature13C) / 10)}{tr(". Lower values mean greater danger.")}</p></details>
-      <details><summary>{tr("GFDI formula and assumptions")}</summary><p className="mt-2 break-words font-mono">{tr("F = 2 × exp(−23.6 + 5.01 ln C + 0.0281 T − 0.226 √RH + 0.633 √V)")}</p><p>{tr("T in °C, RH and curing C in %, wind V in km/h. C = 0 produces zero. This is McArthur Mark 3, not a measured grass moisture value.")}</p></details>
-      <details><summary>{tr("KBDI water balance and drying")}</summary><p className="mt-2 font-mono">{tr("Q = max(0, previous KBDI − effective rain)")}</p><p className="mt-2 break-words font-mono">{tr("D = (203.2 − Q) × max(0, 0.968 exp(0.0875 Tmax + 1.5552) − 8.30) / (1 + 10.88 exp(−0.001736 R)) × 0.001")}</p><p className="mt-2">{tr("Today = clamp(Q + D, 0, 203.2) mm. R is mean annual rainfall in mm. The first 5.08 mm of each rain spell is intercepted; unused allowance carries into consecutive wet days and resets after a dry day.")}</p><table aria-label={tr("KBDI calculation steps")} className="mt-2 w-full [&_td]:py-1 [&_td:last-child]:text-right"><tbody>{[
+      <FormulaInfo label={tr("Angström formula and terms")}><p className="mt-2 font-mono">{tr("I = RH₁₃/20 + (27 − T₁₃)/10")}</p><p>{tr("Humidity term: ")}{format(parsed.humidity13Pct == null ? null : parsed.humidity13Pct / 20)}{tr("; temperature term: ")}{format(parsed.temperature13C == null ? null : (27 - parsed.temperature13C) / 10)}{tr(". Lower values mean greater danger.")}</p></FormulaInfo>
+      <FormulaInfo label={tr("GFDI formula and assumptions")}><p className="mt-2 break-words font-mono">{tr("F = 2 × exp(−23.6 + 5.01 ln C + 0.0281 T − 0.226 √RH + 0.633 √V)")}</p><p>{tr("T in °C, RH and curing C in %, wind V in km/h. C = 0 produces zero. This is McArthur Mark 3, not a measured grass moisture value.")}</p></FormulaInfo>
+      <FormulaInfo label={tr("KBDI water balance and drying")}><p className="mt-2 font-mono">{tr("Q = max(0, previous KBDI − effective rain)")}</p><p className="mt-2 break-words font-mono">{tr("D = (203.2 − Q) × max(0, 0.968 exp(0.0875 Tmax + 1.5552) − 8.30) / (1 + 10.88 exp(−0.001736 R)) × 0.001")}</p><p className="mt-2">{tr("Today = clamp(Q + D, 0, 203.2) mm. R is mean annual rainfall in mm. The first 5.08 mm of each rain spell is intercepted; unused allowance carries into consecutive wet days and resets after a dry day.")}</p><table aria-label={tr("KBDI calculation steps")} className="mt-2 w-full [&_td]:py-1 [&_td:last-child]:text-right"><tbody>{[
         ['Intercepted rain (mm)', result.kbdi?.interception], ['Effective rain (mm)', result.kbdi?.effectiveRain], ['Deficit after rain (mm)', result.kbdi?.afterRain], ['Drying increment (mm)', result.kbdi?.drying], ['Next interception allowance (mm)', result.kbdi?.runoffRemainingMm],
-      ].map(([label, value]) => <tr key={label as string}><td>{tr(label)}</td><td>{format(value as number | undefined)}</td></tr>)}</tbody></table></details>
+      ].map(([label, value]) => <tr key={label as string}><td>{tr(label)}</td><td>{format(value as number | undefined)}</td></tr>)}</tbody></table></FormulaInfo>
     </div>
   </section>;
 }

@@ -5,7 +5,7 @@ import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import { MapContainer, Marker, LayerGroup, GeoJSON, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet.heat';
-import { Layers, Waves, Flame, Globe2, Sun, Moon, Wind, Thermometer, Loader2, Navigation as NavIcon, Settings2, Info, ChevronRight, Check, Settings, Map as MapIcon, Satellite, Mountain, Leaf, X, Trash2, Trees, ShieldCheck, LandPlot, ThermometerSun, Snowflake, CloudRain, Droplets, Zap, Umbrella, Cloud, CloudLightning, Eye, ArrowUp, Calendar, Clock, AlertTriangle, Sunrise, Sunset, Gauge, Navigation, Fan, Layers as LayersIcon, Sprout, SunDim, MoveUp, Radar, MapPin } from 'lucide-react';
+import { Layers, Waves, Flame, Globe2, Sun, Moon, Wind, Thermometer, Loader2, Navigation as NavIcon, Settings2, Info, ChevronRight, Check, Settings, Map as MapIcon, Satellite, Mountain, Leaf, X, Trash2, Trees, ShieldCheck, LandPlot, ThermometerSun, CloudRain, Droplets, Zap, Umbrella, Cloud, Eye, ArrowUp, Calendar, Clock, AlertTriangle, Sunrise, Sunset, Gauge, Navigation, Fan, Layers as LayersIcon, Sprout, SunDim, MoveUp, Radar, MapPin } from 'lucide-react';
 import { BIH_CENTER, MOCK_FORESTS, TRANSLATIONS, REGION_STYLES, PROTECTED_AREAS_DATA } from '../../constants';
 import { IncidentReport, IncidentType, MapLayer, Language, RegionType, OpenMeteoResponse, ForestRegion } from '../../types';
 import type { FirefighterStationType } from '../../firefighterData';
@@ -32,11 +32,14 @@ import { LiveWindVectorLayer } from './layers/Wind/LiveWindVectorLayer';
 import { FireMonitoringLayer } from '../Layers/Incidents/FireMonitoringLayer';
 import { PyretechnicsScenarioLayer } from '../Layers/Incidents/PyretechnicsScenarioLayer';
 import { fetchDailyIndexAvailability, type FireEventProperties, type FireWeatherProduct } from '../../services/fireMonitoringService';
-import { indexCssGradient, indexTicks, SUPPLEMENTARY_INDICES, timelineIndexType } from '../../lib/fwi/supplementaryIndices';
+import { indexCssGradient, indexTicks, SUPPLEMENTARY_INDICES, timelineIndexType, type DailyIndexType } from '../../lib/fwi/supplementaryIndices';
 import { fetchDatasetLayerFeatures, type DatasetLayer, type DatasetLayerFilterState } from '../../services/datasetService';
 import type { GeoEditorMode, Position } from '../../lib/gis/geoEditor';
 import type { MapPerformanceMetrics } from '../../lib/gis/mapRendererPoc';
 import { BH_FWI_CSS_GRADIENT, BH_FWI_RASTER_BOUNDS } from '../../lib/fwi/bhFwiColorScale';
+import './fwi-location-cursor.css';
+import { LocationFwiReadout } from './LocationFwiReadout';
+import { weatherForecastIcon } from './weatherForecastIcon';
 import { FwiScaleLabels, FWI_LEGEND_SCALE, IndexScaleLabels } from './FwiScaleLabels';
 import { classifyEffisFwi, EFFIS_FWI_DISPLAY_MAX, EFFIS_FWI_TICKS } from '../../lib/fwi/effisFwiScale';
 import { calculateBosnianFwi } from '../../lib/fwi/bosnianFwi';
@@ -246,7 +249,7 @@ export interface GISMapProps {
   canAdjustAws: boolean;
   isSuperAdmin?: boolean;
   fwiDate?: string;
-  onFwiDateChange?: (date: string) => void;
+  onFwiDateChange?: (date: string, openCalculator?: boolean) => void;
   isPickingFwiLocation?: boolean;
   onFwiLocationSelect?: (location: { name: string; lat: number; lng: number }) => void;
   geoEditorMode: GeoEditorMode;
@@ -460,7 +463,11 @@ export const GISMap: React.FC<GISMapProps> = ({
     const temp = hourly.temperature_2m?.[safeHourIdx] ?? 0;
     const humidity = hourly.relative_humidity_2m?.[safeHourIdx] ?? 0;
     const windKmh = hourly.wind_speed_10m?.[safeHourIdx] ?? 0;
-    const dryDays = daily.precipitation_sum?.filter((p) => p < 2.0).length ?? 0;
+    const date = weather.current?.time?.slice(0, 10);
+    const dryDays = date ? daily.time?.filter((day, index) => {
+      const precipitation = daily.precipitation_sum?.[index];
+      return day < date && typeof precipitation === 'number' && precipitation >= 0 && precipitation < 2;
+    }).length ?? 0 : 0;
 
     // Angström, GFDI and KBDI are server products; the published equations live
     // in lib/fwi/supplementaryCalculations.ts and are shown in the FWI
@@ -574,9 +581,12 @@ export const GISMap: React.FC<GISMapProps> = ({
   const [weatherError, setWeatherError] = useState<string | null>(null);
   const [forecastMode, setForecastMode] = useState<'hourly' | 'daily'>('hourly');
   const [forestFwiData, setForestFwiData] = useState<ForestFireIndexSnapshot[]>([]);
+  const [bosnianFrameDate, setBosnianFrameDate] = useState<string>();
+  const [renderedBosnianDate, setRenderedBosnianDate] = useState<string>();
   const [activeFireEvents, setActiveFireEvents] = useState<FireEventProperties[]>([]);
   const [isSpreadLegendExpanded, setIsSpreadLegendExpanded] = useState(false);
   const [isLoadingFwi, setIsLoadingFwi] = useState(false);
+  const finishFwiRender = useCallback(() => setIsLoadingFwi(false), []);
   const [allFwiArchive, setAllFwiArchive] = useState<FireWeatherProduct[]>([]);
   const [fwiRange, setFwiRange] = useState<FwiDateRange>(defaultFwiDateRange);
   const fwiArchive = useMemo(() => filterFwiProducts(allFwiArchive, fwiRange), [allFwiArchive, fwiRange]);
@@ -591,20 +601,9 @@ export const GISMap: React.FC<GISMapProps> = ({
 
   // Helper to get translated weather info
   const getWeatherInfo = (code: number) => {
-    const codes: Record<number, { icon: any }> = {
-      0: { icon: Sun }, 1: { icon: Sun }, 2: { icon: Cloud }, 3: { icon: Cloud },
-      45: { icon: Cloud }, 48: { icon: Cloud }, 51: { icon: CloudRain },
-      53: { icon: CloudRain }, 55: { icon: CloudRain }, 56: { icon: Snowflake },
-      57: { icon: Snowflake }, 61: { icon: CloudRain }, 63: { icon: CloudRain },
-      65: { icon: CloudRain }, 66: { icon: Snowflake }, 67: { icon: Snowflake },
-      71: { icon: Snowflake }, 73: { icon: Snowflake }, 75: { icon: Snowflake },
-      77: { icon: Snowflake }, 80: { icon: CloudRain }, 81: { icon: CloudRain },
-      82: { icon: CloudRain }, 85: { icon: Snowflake }, 86: { icon: Snowflake },
-      95: { icon: CloudLightning }, 96: { icon: CloudLightning }, 99: { icon: CloudLightning },
-    };
     return { 
         label: t.weather[code as keyof typeof t.weather] || 'Unknown', 
-        icon: codes[code]?.icon || Cloud 
+        icon: weatherForecastIcon(code)
     };
   };
 
@@ -640,6 +639,18 @@ export const GISMap: React.FC<GISMapProps> = ({
   // FWI, Angström, GFDI and KBDI share one date timeline; the active layer's
   // daily availability decides which dates it offers.
   const dailyIndexType = useMemo(() => activeLayers.has(MapLayer.FWI_BOSNIAN) ? null : timelineIndexType(activeLayers), [activeLayers]);
+  type FwiMethod = DailyIndexType | 'bosnian';
+  const requestedFwi = canViewFwi ? (activeLayers.has(MapLayer.FWI_BOSNIAN) ? 'bosnian' : dailyIndexType) : null;
+  const [displayedFrame, setDisplayedFrame] = useState<{ method: FwiMethod; productId?: number } | null>(null);
+  useEffect(() => {
+    if (!requestedFwi) setDisplayedFrame(null);
+  }, [requestedFwi]);
+  const frameReady = (method: FwiMethod, productId?: number) => {
+    if (method === requestedFwi) {
+      setDisplayedFrame(current => current?.method === method && current.productId === productId ? current : { method, productId });
+    }
+  };
+  const keepFwiFrame = (method: FwiMethod) => requestedFwi === method || Boolean(requestedFwi && displayedFrame?.method === method);
   const dailyIndexName = dailyIndexType && dailyIndexType !== 'FWI'
     ? tr(SUPPLEMENTARY_INDICES[dailyIndexType].label.en)
     : 'FWI';
@@ -704,6 +715,15 @@ export const GISMap: React.FC<GISMapProps> = ({
   const nextFwiProduct = fwiArchive.length > 1
     ? fwiArchive[(selectedFwiArchiveIndex + 1) % fwiArchive.length]
     : null;
+  const serverFwiFrame = (method: DailyIndexType) => ({
+    visible: keepFwiFrame(method),
+    boundaryMask: administrativeBoundaryData ?? undefined,
+    productId: requestedFwi === method && selectedFwiProduct?.index_type === method
+      ? selectedFwiProduct.id
+      : displayedFrame?.method === method ? displayedFrame.productId : undefined,
+    prefetchProductId: requestedFwi === method && nextFwiProduct?.index_type === method ? nextFwiProduct.id : undefined,
+    onFrameReady: (productId: number) => frameReady(method, productId),
+  });
   useEffect(() => {
     if (!isFwiTimelapsePlaying || fwiArchive.length < 2 || !dailyIndexType) return;
     const interval = window.setTimeout(() => {
@@ -875,15 +895,13 @@ export const GISMap: React.FC<GISMapProps> = ({
             if (data.error) {
                  throw new Error(data.reason || 'Weather service rejected the request');
             } else {
-                setForestWeather(data);
+                if (!controller.signal.aborted) setForestWeather(data);
             }
         })
         .catch(err => {
-          if (err instanceof DOMException && err.name === 'AbortError') return;
+          if (controller.signal.aborted) return;
           console.error("Weather Fetch Error", err);
-          setWeatherError(language === Language.BS
-            ? 'Nije moguće učitati vremenske podatke za odabranu lokaciju.'
-            : 'Weather data could not be loaded for the selected location.');
+          setWeatherError('Weather data is unavailable right now. Please try again.');
         })
         .finally(() => {
           if (!controller.signal.aborted) setLoadingWeather(false);
@@ -894,7 +912,7 @@ export const GISMap: React.FC<GISMapProps> = ({
         setForestWeather(null);
         setWeatherError(null);
     }
-  }, [language, selectedForest]);
+  }, [selectedForest]);
 
   const handleLocateMe = useCallback(() => {
     if (!navigator.geolocation) return;
@@ -1059,14 +1077,19 @@ export const GISMap: React.FC<GISMapProps> = ({
   useEffect(() => {
     if (!bosnianVisible) return;
     let alive = true;
-    setForestFwiData([]);
     setIsLoadingFwi(true);
-    fetchBosnianFwiSurface(fwiDate ?? sarajevoDate()).then(points => {
-      if (alive) setForestFwiData(points.map(point => ({
-        ...point, fwiBosnian: point.fwi,
-      })));
-    }).catch(error => { if (alive) console.error('Bosnian FWI inputs unavailable', error); })
-      .finally(() => { if (alive) setIsLoadingFwi(false); });
+    const requestedDate = fwiDate ?? sarajevoDate();
+    fetchBosnianFwiSurface(requestedDate).then(points => {
+      if (alive) {
+        setForestFwiData(points.map(point => ({ ...point, fwiBosnian: point.fwi })));
+        setBosnianFrameDate(requestedDate);
+      }
+    }).catch(error => {
+      if (alive) {
+        console.error('Bosnian FWI inputs unavailable', error);
+        setIsLoadingFwi(false);
+      }
+    });
     return () => { alive = false; };
   }, [bosnianVisible, fwiDate]);
 
@@ -1088,9 +1111,13 @@ export const GISMap: React.FC<GISMapProps> = ({
   };
 
   const selectCustomLocation = useCallback((lat: number, lng: number) => {
+    setIsPickingLocation(false);
+    setForestWeather(null);
+    setWeatherError(null);
+    setLoadingWeather(true);
     const customForest: ForestRegion = {
       id: `custom-${Date.now()}`,
-      name: language === Language.BS ? 'Odabrana lokacija' : 'Selected Location',
+      name: tr('Selected location'),
       type: RegionType.MIXED,
       coordinates: [lat, lng],
       area: 0,
@@ -1098,18 +1125,13 @@ export const GISMap: React.FC<GISMapProps> = ({
     };
 
     setSelectedForest(customForest);
-    setIsPickingLocation(false);
-  }, [language]);
+  }, [tr]);
 
   const CustomLocationPicker = () => {
     const pickerMap = useMap();
 
     useEffect(() => {
-      const container = pickerMap.getContainer();
-      if (!isPickingLocation) {
-        container.classList.remove('cursor-crosshair');
-        return;
-      }
+      if (!isPickingLocation) return;
 
       const handleClick = (event: L.LeafletMouseEvent) => {
         selectCustomLocation(event.latlng.lat, event.latlng.lng);
@@ -1118,11 +1140,9 @@ export const GISMap: React.FC<GISMapProps> = ({
         if (event.key === 'Escape') setIsPickingLocation(false);
       };
 
-      container.classList.add('cursor-crosshair');
       pickerMap.on('click', handleClick);
       window.addEventListener('keydown', handleEscape);
       return () => {
-        container.classList.remove('cursor-crosshair');
         pickerMap.off('click', handleClick);
         window.removeEventListener('keydown', handleEscape);
       };
@@ -1240,7 +1260,7 @@ export const GISMap: React.FC<GISMapProps> = ({
   };
 
   return (
-    <div ref={mapContainerRef} className="w-full h-full min-h-0 relative">
+    <div ref={mapContainerRef} className={`w-full h-full min-h-0 relative ${isPickingLocation || isPickingFwiLocation ? 'fwi-location-picking' : ''}`}>
       
       {/* MAP CONTAINER */}
       <MapContainer
@@ -1281,21 +1301,15 @@ export const GISMap: React.FC<GISMapProps> = ({
         />
         {canViewFwi && <AngstromHeatLayer
           pane={FWI_OVERLAY_PANE}
-          visible={dailyIndexType === 'ANGSTROM'}
-          productId={dailyIndexType === 'ANGSTROM' ? selectedFwiProduct?.id : null}
-          prefetchProductId={nextFwiProduct?.id}
+          {...serverFwiFrame('ANGSTROM')}
         />}
         {canViewFwi && <GFIHeatLayer
           pane={FWI_OVERLAY_PANE}
-          visible={dailyIndexType === 'GFDI'}
-          productId={dailyIndexType === 'GFDI' ? selectedFwiProduct?.id : null}
-          prefetchProductId={nextFwiProduct?.id}
+          {...serverFwiFrame('GFDI')}
         />}
         {canViewFwi && <KBDIHeatLayer
           pane={FWI_OVERLAY_PANE}
-          visible={dailyIndexType === 'KBDI'}
-          productId={dailyIndexType === 'KBDI' ? selectedFwiProduct?.id : null}
-          prefetchProductId={nextFwiProduct?.id}
+          {...serverFwiFrame('KBDI')}
         />}
         {canViewFwi && <BosnianFWIHeatLayer
           points={forestFwiData}
@@ -1304,19 +1318,19 @@ export const GISMap: React.FC<GISMapProps> = ({
           activeFires={activeFireEvents}
           fireSpreadVisible={false}
           pane={FWI_OVERLAY_PANE}
-          visible={activeLayers.has(MapLayer.FWI_BOSNIAN)}
+          visible={keepFwiFrame('bosnian')}
+          onRenderComplete={finishFwiRender}
+          onFrameReady={() => { setRenderedBosnianDate(bosnianFrameDate); frameReady('bosnian'); }}
         />}
         <PyretechnicsScenarioLayer visible={isFireSpreadActive} events={activeFireEvents} pane={FWI_OVERLAY_PANE} />
         {canViewFwi && <FireIntelligenceCogLayer
-          visible={activeLayers.has(MapLayer.FIRE_INTELLIGENCE_FWI)}
           pane={FWI_OVERLAY_PANE}
-          productId={selectedFwiProduct?.id}
-          allowLatestFallback={!fwiDate}
-          prefetchProductId={nextFwiProduct?.id}
+          allowLatestFallback={!fwiDate && requestedFwi === 'FWI'}
+          {...serverFwiFrame('FWI')}
         />}
-        {canViewMapLayers && administrativeBoundaryData && <LiveWindVectorLayer
+        {canViewMapLayers && <LiveWindVectorLayer
           visible={activeLayers.has(MapLayer.WIND_VECTOR) || activeLayers.has(MapLayer.WINDY)}
-          mask={administrativeBoundaryData}
+          mask={administrativeBoundaryData ?? undefined}
         />}
         {/* AWS — FBiH and RS layers, filtered by the three typed sub-layers */}
         {canViewAws && (
@@ -1463,7 +1477,7 @@ export const GISMap: React.FC<GISMapProps> = ({
               {weatherError ? (
                   <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 gap-4 px-6">
                     <AlertTriangle size={48} className="text-amber-400" />
-                    <p className="max-w-md font-semibold">{weatherError}</p>
+                    <p className="max-w-md font-semibold">{tr(weatherError)}</p>
                     <button
                       type="button"
                       onClick={() => setSelectedForest(null)}
@@ -1663,7 +1677,8 @@ export const GISMap: React.FC<GISMapProps> = ({
                         <div className="space-y-6">
                             
                             {/* FIRE RISK INDICES */}
-                            {(() => {
+                            {selectedForest.id.startsWith('custom-') ? <LocationFwiReadout key={selectedForest.id}
+                                name={selectedForest.name} lat={selectedForest.coordinates[0]} lng={selectedForest.coordinates[1]} /> : (() => {
                                 const hIdx = getCurrentHourIndex(forestWeather);
                                 const risk = calculateFireIndices(forestWeather, hIdx);
                                 return (
@@ -2072,7 +2087,7 @@ export const GISMap: React.FC<GISMapProps> = ({
             </div>
 
           </div>
-          {activeLayers.has(MapLayer.FWI_BOSNIAN) && <BosnianFwiDateControls date={fwiDate} onChange={onFwiDateChange} language={language} />}
+          {activeLayers.has(MapLayer.FWI_BOSNIAN) && <BosnianFwiDateControls date={fwiDate} renderedDate={renderedBosnianDate} onChange={onFwiDateChange} language={language} loading={isLoadingFwi} onTimelineSelect={date => onFwiDateChange?.(date, isSuperAdmin)} />}
           {/* Every daily index (FWI COG, Angström, GFDI, KBDI) gets the date timeline; Bosnian FWI has its own date controls. */}
           {dailyIndexType && <div className="mt-3 border-t border-slate-800 pt-3">
             <div className="mb-2 flex items-center gap-3">
@@ -2093,7 +2108,10 @@ export const GISMap: React.FC<GISMapProps> = ({
                   setIsFwiTimelapsePlaying(playing => !playing);
                 }} onSelect={(index) => {
                 setIsFwiTimelapsePlaying(false);
-                setSelectedFwiArchiveIndex(index); onFwiDateChange?.(fwiArchive[index]?.valid_at.slice(0, 10));
+                const product = fwiArchive[index];
+                if (!product) return;
+                setSelectedFwiArchiveIndex(index);
+                onFwiDateChange?.(product.valid_at.slice(0, 10), isSuperAdmin);
               }} language={language} />
             </> : <div className="text-[10px] text-slate-500">
               {isLoadingFwiArchive

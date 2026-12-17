@@ -159,6 +159,7 @@ export const DatasetGeoJsonLayer: React.FC<DatasetGeoJsonLayerProps> = ({
   const [bbox, setBbox] = useState(() => bboxForMap(map));
   const [zoom, setZoom] = useState(() => map.getZoom());
   const [featureCollection, setFeatureCollection] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [renderedRequest, setRenderedRequest] = useState(0);
   const requestSequence = useRef(0);
   const filterKey = useMemo(() => JSON.stringify(filters || {}), [filters]);
   const styleKey = useMemo(() => JSON.stringify(layer.style || {}), [layer.style]);
@@ -201,14 +202,13 @@ export const DatasetGeoJsonLayer: React.FC<DatasetGeoJsonLayerProps> = ({
         .then((data) => {
           if (!controller.signal.aborted && requestSequence.current === requestId) {
             setFeatureCollection(data);
+            setRenderedRequest(requestId);
             onFeaturesLoaded?.(layer.id, data);
           }
         })
         .catch((error) => {
           if (!controller.signal.aborted && requestSequence.current === requestId) {
             console.error(`Failed to fetch dataset layer ${layer.id}`, error);
-            setFeatureCollection(null);
-            onFeaturesLoaded?.(layer.id, null);
           }
         })
         .finally(() => {
@@ -235,7 +235,7 @@ export const DatasetGeoJsonLayer: React.FC<DatasetGeoJsonLayerProps> = ({
 
   return (
     <GeoJSON
-      key={`${layer.id}-${bbox}-${filterKey}-${styleKey}-${refreshKey}`}
+      key={`${layer.id}-${renderedRequest}-${styleKey}`}
       data={featureCollection as any}
       pane={pane}
       style={(feature) => pathStyleForFeature(layer, feature as GeoJSON.Feature, pane)}

@@ -19,6 +19,42 @@ export interface VelocityRecord {
   data: Array<number | null>;
 }
 
+export const WIND_PARTICLE_STYLE = {
+  minVelocity: 0,
+  maxVelocity: 15,
+  velocityScale: 0.012,
+  particleAge: 70,
+  particleMultiplier: 1 / 220,
+  lineWidth: 1.4,
+  frameRate: 20,
+  colorScale: [
+    'rgb(56,189,248)', 'rgb(45,212,191)', 'rgb(163,230,53)',
+    'rgb(250,204,21)', 'rgb(249,115,22)', 'rgb(239,68,68)',
+  ],
+};
+
+export function createWindSampler([eastward, northward]: VelocityRecord[]) {
+  const { nx, ny, lo1, la1, dx, dy } = eastward.header as Record<string, number>;
+  return (lng: number, lat: number) => {
+    const column = (lng - lo1) / dx;
+    const row = (la1 - lat) / dy;
+    if (!(column >= 0 && row >= 0 && column < nx - 1 && row < ny - 1)) return null;
+    const x = Math.floor(column);
+    const y = Math.floor(row);
+    const first = y * nx + x;
+    const indices = [first, first + 1, first + nx, first + nx + 1];
+    const u = indices.map(index => eastward.data[index]);
+    const v = indices.map(index => northward.data[index]);
+    if (u.some(value => value == null) || v.some(value => value == null)) return null;
+    const interpolate = ([a, b, c, d]: number[]) => {
+      const sx = column - x;
+      const sy = row - y;
+      return (a * (1 - sx) + b * sx) * (1 - sy) + (c * (1 - sx) + d * sx) * sy;
+    };
+    return [interpolate(u as number[]), interpolate(v as number[])] as const;
+  };
+}
+
 function gridAxis(min: number, max: number): number[] {
   const count = Math.floor((max - min) / STEP) + 1;
 

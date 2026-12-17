@@ -4,10 +4,10 @@ import * as mapboxgl from 'mapbox-gl/esm';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { GLGISMapCore, type GLEngine } from './GLGISMapCore';
 import type { GISMapProps } from './GISMap';
-import { hasUsableMapboxToken } from '../../lib/gis/mapRendererPoc';
+import { hasUsableMapboxToken, resolveMapboxAccessToken } from '../../lib/gis/mapRendererPoc';
 
 const environment = (import.meta as ImportMeta & { env: Record<string, string | undefined> }).env;
-const accessToken = (environment.VITE_MAPBOX_ACCESS_TOKEN || '').trim();
+const accessToken = resolveMapboxAccessToken(environment.VITE_MAPBOX_ACCESS_TOKEN);
 
 const engine = {
   createMap: (options: Record<string, unknown>) => new mapboxgl.Map({ ...options, accessToken } as mapboxgl.MapOptions),

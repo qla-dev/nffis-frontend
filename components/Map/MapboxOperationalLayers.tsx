@@ -9,7 +9,7 @@ import {
   fetchActiveFires, fetchFireIntelligenceProducts, fetchFireScenarioPerimeters,
   fetchFireScenarios, FIRE_REFRESH_MS, type FireEventProperties,
 } from '../../services/fireMonitoringService';
-import { fetchWindGrid, WIND_REFRESH_MS } from '../../services/windService';
+import { GLWindVectorLayer } from './layers/Wind/GLWindVectorLayer';
 import { timelineIndexType } from '../../lib/fwi/supplementaryIndices';
 import { renderBosnianFwiForMapbox, renderFwiCogForMapbox } from '../../lib/gis/mapboxRasterImage';
 import { insertVertex, outerRings, positionKey, removeVertex, updateVertex, vertices, type Position, type VertexRef } from '../../lib/gis/geoEditor';
@@ -42,6 +42,8 @@ interface Props {
   fwiDate?: string;
   bosnianBoundaryLayerId?: number;
   onBosnianFwiMean?: (value: number | null) => void;
+  onFwiLoadingChange?: (loading: boolean) => void;
+  onBosnianFrameReady?: (date: string) => void;
   onFwiError?: (message: string | null) => void;
   geoEditorMode: 'view' | 'draw' | 'edit-single' | 'edit-shared';
   geoEditorFeatures: GeoJSON.Feature[];
@@ -58,12 +60,8 @@ const FIRE_LAYER = 'nffis-native-fires-points';
 const SPREAD_SOURCE = 'nffis-native-fire-spread';
 const SPREAD_FILL = 'nffis-native-fire-spread-fill';
 const SPREAD_LINE = 'nffis-native-fire-spread-line';
-const WIND_SOURCE = 'nffis-native-wind';
-const WIND_LAYER = 'nffis-native-wind-lines';
 const FWI_SOURCE = 'nffis-native-fwi';
 const FWI_LAYER = 'nffis-native-fwi-raster';
-const FWI_POINTS_SOURCE = 'nffis-native-fwi-points';
-const FWI_HEAT_LAYER = 'nffis-native-fwi-heat';
 const METEOBLUE_SOURCE = 'nffis-native-meteoblue';
 const METEOBLUE_LAYER = 'nffis-native-meteoblue-raster';
 const EDIT_SOURCE = 'nffis-native-editor';
@@ -148,6 +146,8 @@ function popupHtml(title: string, rows: Array<[string, unknown]>) {
 }
 
 export function MapboxOperationalLayers(props: Props) {
+  const fwiFrame = useRef<{ source: string; layer: string } | null>(null);
+  const fwiSequence = useRef(0);
   const { map, activeLayers } = props;
   const popupRef = useRef<PopupLike | null>(null);
   const popupRootRef = useRef<Root | null>(null);
@@ -295,27 +295,32 @@ export function MapboxOperationalLayers(props: Props) {
   },[awsSignature,awsAdjustments,awsData,map,props.canAdjustAws,props.canViewAws,props.canViewFbih,props.canViewRs,props.createMarker,props.createPopup,props.useCyrillicStationNames]);
 
   useEffect(()=>{
-    const visible=props.canViewMapLayers&&(activeLayers.has(MapLayer.WIND_VECTOR)||activeLayers.has(MapLayer.WINDY));if(!visible){remove(map,[WIND_LAYER],[WIND_SOURCE]);return;}
-    let alive=true;const controller=new AbortController();const load=()=>fetchWindGrid(undefined,controller.signal).then(grid=>{if(!alive)return;const u=grid[0],v=grid[1],h=u.header as Record<string,number>;const features:GeoJSON.Feature<GeoJSON.LineString>[]=[];for(let y=0;y<h.ny;y++)for(let x=0;x<h.nx;x++){const i=y*h.nx+x,uu=u.data[i],vv=v.data[i];if(uu==null||vv==null)continue;const lng=h.lo1+x*h.dx,lat=h.la1-y*h.dy,speed=Math.hypot(uu,vv);features.push({type:'Feature',geometry:{type:'LineString',coordinates:[[lng,lat],[lng+uu*.018,lat+vv*.018]]},properties:{speed}});}remove(map,[WIND_LAYER],[WIND_SOURCE]);map.addSource(WIND_SOURCE,{type:'geojson',data:{type:'FeatureCollection',features}});map.addLayer({id:WIND_LAYER,type:'line',source:WIND_SOURCE,paint:{'line-width':['interpolate',['linear'],['get','speed'],0,1,15,3],'line-opacity':.8,'line-color':['interpolate',['linear'],['get','speed'],0,'#38bdf8',5,'#2dd4bf',10,'#facc15',15,'#ef4444']}});}).catch(e=>{if((e as Error).name!=='AbortError')console.warn('Native wind unavailable',e);});void load();const timer=window.setInterval(load,WIND_REFRESH_MS);return()=>{alive=false;controller.abort();window.clearInterval(timer);remove(map,[WIND_LAYER],[WIND_SOURCE]);};
-  },[map,props.canViewMapLayers,windVisible]);
-
-  useEffect(()=>{
     if(!activeLayers.has(MapLayer.METEOBLUE)||!props.canViewMapLayers){remove(map,[METEOBLUE_LAYER],[METEOBLUE_SOURCE]);return;}let alive=true;const controller=new AbortController();fetch('https://maps-api.meteoblue.com/v1/time/hourly/ICONAUTO?lang=en&apikey=be72f76237db',{signal:controller.signal}).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json();}).then(data=>{if(!alive)return;const url=`https://maps-api.meteoblue.com/v1/map/raster/ICONAUTO/${data.current}/11~2%20m%20above%20gnd~hourly~none~contourSteps~-10.0~rgba(52,140,237,1.0)~0.0~rgba(0,239,124,1.0)~10.0~rgba(0,114,41,1.0)~20.0~rgba(255,246,0,1.0)~30.0~rgba(255,102,0,1.0)/{z}/{x}/{y}?temperatureUnit=C&apikey=be72f76237db&lastUpdate=${data.lastUpdate}`;remove(map,[METEOBLUE_LAYER],[METEOBLUE_SOURCE]);map.addSource(METEOBLUE_SOURCE,{type:'raster',tiles:[url],tileSize:256});map.addLayer({id:METEOBLUE_LAYER,type:'raster',source:METEOBLUE_SOURCE,paint:{'raster-opacity':.78}});}).catch(e=>{if((e as Error).name!=='AbortError')console.warn('Meteoblue unavailable',e);});return()=>{alive=false;controller.abort();remove(map,[METEOBLUE_LAYER],[METEOBLUE_SOURCE]);};
   },[map,meteoblueVisible,props.canViewMapLayers]);
 
+  const fwiActive = props.canViewFwi && Boolean(activeLayers.has(MapLayer.FWI_BOSNIAN) || timelineIndexType(activeLayers));
+  useEffect(() => {
+    if (!fwiActive) return;
+    return () => {
+      const frame = fwiFrame.current;
+      if (frame) remove(map, [frame.layer], [frame.source]);
+      fwiFrame.current = null;
+    };
+  }, [fwiActive, map]);
+
   useEffect(() => {
     const bosnian = props.canViewFwi && activeLayers.has(MapLayer.FWI_BOSNIAN);
-    const canadian = props.canViewFwi && activeLayers.has(MapLayer.FIRE_INTELLIGENCE_FWI);
+    const requestedDate = props.fwiDate ?? sarajevoDate();
     const type = timelineIndexType(activeLayers);
-    if (!bosnian && !type) return;
+    if (!fwiActive) return;
     let alive = true;
-    let release: (() => void) | undefined;
+    let disposePending: (() => void) | undefined;
     const controller = new AbortController();
     const load = async () => {
       try {
         let image;
         if (bosnian) {
-          const points = await fetchBosnianFwiSurface(props.fwiDate ?? sarajevoDate());
+          const points = await fetchBosnianFwiSurface(requestedDate);
           if (!alive) return;
           props.onBosnianFwiMean?.(points.reduce((sum, point) => sum + point.fwi, 0) / points.length);
           const mask = props.bosnianBoundaryLayerId
@@ -329,23 +334,63 @@ export function MapboxOperationalLayers(props: Props) {
               .sort((a, b) => Date.parse(b.valid_at) - Date.parse(a.valid_at))[0]?.id;
           }
           if (!id) throw new Error(type === 'FWI' ? 'No Canadian FWI COG is saved for the selected date.' : 'No approved ' + type + ' raster is saved for the selected date.');
-          image = type === 'FWI'
-            ? await renderFwiCogForMapbox(`/api/fire-intelligence/products/${id}/artifact/cog`, controller.signal)
-            : await renderFwiCogForMapbox(`/api/fire-intelligence/products/${id}/artifact/cog`, controller.signal, type ?? 'FWI');
+          const mask = props.bosnianBoundaryLayerId
+            ? await fetchDatasetLayerFeatures(props.bosnianBoundaryLayerId, { limit: 500, signal: controller.signal })
+              .catch(error => { if (controller.signal.aborted) throw error; return undefined; })
+            : undefined;
+          image = await renderFwiCogForMapbox(`/api/fire-intelligence/products/${id}/artifact/cog`, controller.signal, type ?? 'FWI', mask);
         }
         if (!alive) { image.release(); return; }
-        release = image.release;
-        map.addSource(FWI_SOURCE, { type: 'image', url: image.url, coordinates: image.coordinates });
-        map.addLayer({ id: FWI_LAYER, type: 'raster', source: FWI_SOURCE, paint: { 'raster-opacity': .78, 'raster-resampling': 'linear' } });
+        const seq = ++fwiSequence.current;
+        const source = `${FWI_SOURCE}-${seq}`;
+        const layer = `${FWI_LAYER}-${seq}`;
+        const stopWatching = () => {
+          window.clearTimeout(timeout);
+          map.off('sourcedata', ready);
+          image.release();
+        };
+        const ready = (event: { sourceId?: string }) => {
+          if (!alive || event.sourceId !== source || !map.getLayer(layer) || !map.isSourceLoaded(source)) return;
+          stopWatching();
+          disposePending = undefined;
+          const previous = fwiFrame.current;
+          fwiFrame.current = { layer, source };
+          if (previous) remove(map, [previous.layer], [previous.source]);
+          map.setPaintProperty(layer, 'raster-opacity', .78);
+          if (bosnian) props.onBosnianFrameReady?.(requestedDate);
+          props.onFwiLoadingChange?.(false);
+        };
+        const timeout = window.setTimeout(() => {
+          disposePending?.();
+          disposePending = undefined;
+          if (alive) {
+            props.onFwiLoadingChange?.(false);
+            props.onFwiError?.('Unable to display raster image');
+          }
+        }, 30_000);
+        disposePending = () => { stopWatching(); remove(map, [layer], [source]); };
+        map.on('sourcedata', ready);
+        map.addSource(source, { type: 'image', url: image.url, coordinates: image.coordinates });
+        map.addLayer({ id: layer, type: 'raster', source, paint: {
+          'raster-opacity': .62, 'raster-opacity-transition': { duration: 200 },
+          'raster-resampling': 'linear',
+        } });
       } catch (error) {
-        if (alive && !controller.signal.aborted) { console.warn('FWI layer unavailable', error); props.onFwiError?.((error as Error).message); }
+        disposePending?.();
+        disposePending = undefined;
+        if (alive && !controller.signal.aborted) {
+          props.onFwiLoadingChange?.(false);
+          console.warn('FWI layer unavailable', error);
+          props.onFwiError?.((error as Error).message);
+        }
       }
     };
     props.onBosnianFwiMean?.(null);
     props.onFwiError?.(null);
+    props.onFwiLoadingChange?.(true);
     void load();
-    return () => { alive = false; controller.abort(); release?.(); remove(map, [FWI_LAYER, FWI_HEAT_LAYER], [FWI_SOURCE, FWI_POINTS_SOURCE]); };
-  }, [fwiSignature, map, props.canViewFwi, props.selectedFwiProductId, props.fwiDate, props.bosnianBoundaryLayerId, props.onBosnianFwiMean, props.onFwiError]);
+    return () => { alive = false; controller.abort(); disposePending?.(); };
+  }, [fwiActive, fwiSignature, map, props.canViewFwi, props.selectedFwiProductId, props.fwiDate, props.bosnianBoundaryLayerId, props.onBosnianFwiMean, props.onFwiError, props.onFwiLoadingChange, props.onBosnianFrameReady]);
 
   useEffect(()=>{
     remove(map,[EDIT_FILL,EDIT_LINE,EDIT_VERTEX_LAYER],[EDIT_SOURCE,EDIT_VERTEX_SOURCE]);
@@ -362,5 +407,6 @@ export function MapboxOperationalLayers(props: Props) {
     map.on('click',click);if(map.getLayer(EDIT_VERTEX_LAYER))map.on('contextmenu',EDIT_VERTEX_LAYER,context);return()=>{map.off('click',click);if((map as GLMap & {style?: unknown}).style&&map.getLayer(EDIT_VERTEX_LAYER))map.off('contextmenu',EDIT_VERTEX_LAYER,context);remove(map,[EDIT_FILL,EDIT_LINE,EDIT_VERTEX_LAYER],[EDIT_SOURCE,EDIT_VERTEX_SOURCE]);};
   },[map,props.geoEditorDrawing,props.geoEditorFeatures,props.geoEditorMode,props.geoEditorSelectedFeatureId,props.geoEditorShowDraft,props.geoEditorSnappingEnabled,props.onGeoEditorDrawingChange,props.onGeoEditorFeaturesChange]);
 
-  return null;
+  return props.canViewMapLayers && windVisible
+    ? <GLWindVectorLayer map={map} boundaryLayerId={props.bosnianBoundaryLayerId} /> : null;
 }

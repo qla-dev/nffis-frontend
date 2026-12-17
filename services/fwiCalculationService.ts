@@ -61,10 +61,20 @@ export function inspectFwiWeather(weather: FwiWeather, response: Pick<FwiWeather
   return { supplementaryInputs: inspectSupplementaryWeather(weather, response.date, response.supplementary_settings), bosnian, canadian, currentCanadian: calculateCanadianComparison(comparisonInputs, targetTime!), comparisonInputs, observationTime: targetTime!, precipitationDays };
 }
 
-export async function fetchBosnianFwiSurface(date = sarajevoDate()) {
-  const response = await fetchFwiWeather(FWI_SAMPLE_LOCATIONS, date);
+function bosnianSurface(response: FwiWeatherResponse) {
   return response.data.map((weather, index) => ({
     id: String(index), ...FWI_SAMPLE_LOCATIONS[index],
     ...inspectFwiWeather(weather, response).bosnian,
   }));
+}
+
+const surfaceByWeather = new WeakMap<FwiWeatherResponse, ReturnType<typeof bosnianSurface>>();
+
+export async function fetchBosnianFwiSurface(date = sarajevoDate()) {
+  const response = await fetchFwiWeather(FWI_SAMPLE_LOCATIONS, date);
+  const saved = surfaceByWeather.get(response);
+  if (saved) return saved;
+  const surface = bosnianSurface(response);
+  surfaceByWeather.set(response, surface);
+  return surface;
 }

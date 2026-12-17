@@ -119,6 +119,7 @@ export interface CogRasterStyle {
   min: number;
   max: number;
   smooth?: boolean;
+  fullExtent?: boolean;
 }
 
 interface CogRasterLayerProps {
@@ -130,20 +131,24 @@ interface CogRasterLayerProps {
   boundaryMask?: GeoJSON.FeatureCollection;
   onLoadingChange?: (loading: boolean) => void;
   onError?: (message: string | null) => void;
+  onFrameReady?: (url: string) => void;
 }
 
-export function CogRasterLayer({ url, pane, style, opacity = .78, boundaryMask, onLoadingChange, onError }: CogRasterLayerProps) {
+export function CogRasterLayer({ url, pane, style, opacity = .78, boundaryMask, onLoadingChange, onError, onFrameReady }: CogRasterLayerProps) {
   const map = useMap();
   const [viewVersion, setViewVersion] = useState(0);
   const layerRef = useRef<any>(null);
   const releaseRef = useRef<(() => void) | null>(null);
   const requestVersionRef = useRef(0);
+  const onFrameReadyRef = useRef(onFrameReady);
+  onFrameReadyRef.current = onFrameReady;
 
   useEffect(() => {
+    if (style.fullExtent) return;
     const update = () => setViewVersion(version => version + 1);
     map.on('moveend', update);
     return () => { map.off('moveend', update); };
-  }, [map]);
+  }, [map, style.fullExtent]);
 
   useEffect(() => {
     let cancelled = false;
@@ -161,8 +166,8 @@ export function CogRasterLayer({ url, pane, style, opacity = .78, boundaryMask, 
         }[style.scale];
         const rendered = await createLeafletRasterOverlay(buffer, {
           colorScale, displayMin: style.min, displayMax: style.max, pane, opacity: 0,
-          boundaryMask, smooth: style.smooth,
-          viewport: (() => { const bounds = map.getBounds().pad(.15); return { west: bounds.getWest(), south: bounds.getSouth(), east: bounds.getEast(), north: bounds.getNorth() }; })(),
+          boundaryMask, smooth: style.smooth, alignFwiBoundary: style.fullExtent,
+          viewport: style.fullExtent ? undefined : (() => { const bounds = map.getBounds().pad(.15); return { west: bounds.getWest(), south: bounds.getSouth(), east: bounds.getEast(), north: bounds.getNorth() }; })(),
         });
         if (cancelled || requestVersion !== requestVersionRef.current) { rendered.release(); return; }
         pending = rendered;
@@ -176,12 +181,20 @@ export function CogRasterLayer({ url, pane, style, opacity = .78, boundaryMask, 
           // their opacity adds up into a dark viewport-shaped patch. Keep the
           // previous decoded image during loading, then swap in one JS turn.
           previousLayer?.remove?.();
-          rendered.layer.setOpacity(opacity);
+          const image = rendered.layer.getElement();
+          if (style.fullExtent && image && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            rendered.layer.setOpacity(opacity * .8);
+            image.style.transition = 'opacity 200ms ease';
+            window.requestAnimationFrame(() => rendered.layer.setOpacity(opacity));
+          } else {
+            rendered.layer.setOpacity(opacity);
+          }
           layerRef.current = rendered.layer;
           releaseRef.current = rendered.release;
           pending = null;
           previousRelease?.();
           onLoadingChange?.(false);
+          onFrameReadyRef.current?.(url);
         });
         rendered.layer.once('error', () => {
           rendered.layer.remove();
@@ -196,7 +209,7 @@ export function CogRasterLayer({ url, pane, style, opacity = .78, boundaryMask, 
       cancelled = true;
       if (pending) { pending.layer.off(); pending.layer.remove(); pending.release(); pending = null; }
     };
-  }, [boundaryMask, map, onError, onLoadingChange, opacity, pane, style.max, style.min, style.scale, style.smooth, url, viewVersion]);
+  }, [boundaryMask, map, onError, onLoadingChange, opacity, pane, style.fullExtent, style.max, style.min, style.scale, style.smooth, url, viewVersion]);
 
   useEffect(() => () => {
     requestVersionRef.current += 1;
@@ -210,9 +223,9 @@ export function CogRasterLayer({ url, pane, style, opacity = .78, boundaryMask, 
   return null;
 }
 
-export const FWI_COG_STYLE: CogRasterStyle = { scale: 'fwi', min: 0, max: EFFIS_FWI_DISPLAY_MAX, smooth: true };
+export const FWI_COG_STYLE: CogRasterStyle = { scale: 'fwi', min: 0, max: EFFIS_FWI_DISPLAY_MAX, smooth: true, fullExtent: true };
 
 export function supplementaryIndexCogStyle(type: SupplementaryIndexType): CogRasterStyle {
   const { displayMin, displayMax } = SUPPLEMENTARY_INDICES[type];
-  return { scale: type.toLowerCase() as CogRasterStyle['scale'], min: displayMin, max: displayMax, smooth: true };
+  return { scale: type.toLowerCase() as CogRasterStyle['scale'], min: displayMin, max: displayMax, smooth: true, fullExtent: true };
 }

@@ -1,6 +1,6 @@
 import { LocalizedDateInput } from '../LocalizedDateInput';
 import { formatUiDate } from '../../lib/i18n/uiText';
-import {tr, useTr, translate } from '../../lib/i18n/uiText';
+import {tr, useTr, translate, localeFor } from '../../lib/i18n/uiText';
 import { TRANSLATIONS } from '../../constants';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -115,7 +115,7 @@ const StatisticsDashboard: React.FC<StatisticsDashboardProps> = ({ language, isD
     [statistics],
   );
 
-  const cardClass = `rounded-2xl border shadow-sm ${isDarkMode ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white'}`;
+  const cardClass = `rounded-xl border ${isDarkMode ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white'}`;
   const mutedText = isDarkMode ? 'text-slate-400' : 'text-slate-500';
   const mainText = isDarkMode ? 'text-white' : 'text-slate-900';
   const inputClass = `rounded-lg border px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 ${isDarkMode ? 'border-slate-700 bg-slate-950 text-white' : 'border-slate-300 bg-white text-slate-900'}`;
@@ -173,16 +173,28 @@ const StatisticsDashboard: React.FC<StatisticsDashboardProps> = ({ language, isD
         <MetricCard icon={<CalendarDays size={20} />} label={copy.activeDays} value={data.daily.length} color="violet" isDarkMode={isDarkMode} />
       </div>
 
-      <section className={`${cardClass} p-5`}>
+      <section className={`${cardClass} p-4`}>
         <SectionHeading title={tr("FireWatch live monitoring")} hint={tr("Satellite fire events are shown separately from incident reports; linked reports are not added to these counts.")} icon={<Flame size={18} />} isDarkMode={isDarkMode} />
-        {firewatchStatistics ? (
+        {firewatchStatistics ? (<>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <MetricCard icon={<Flame size={20} />} label={tr("Active FireWatch events")} value={firewatchStatistics.active_events} color="red" isDarkMode={isDarkMode} />
             <MetricCard icon={<AlertCircle size={20} />} label={tr("High-priority events")} value={firewatchStatistics.high_priority} color="violet" isDarkMode={isDarkMode} />
             <MetricCard icon={<CalendarDays size={20} />} label={tr("New in 24 hours")} value={firewatchStatistics.new_last_24h} color="blue" isDarkMode={isDarkMode} />
             <MetricCard icon={<BarChart3 size={20} />} label={tr("Highest current FRP (MW)")} value={firewatchStatistics.highest_current_frp} color="cyan" isDarkMode={isDarkMode} />
           </div>
-        ) : <p className={`text-sm ${mutedText}`}>{tr("FireWatch statistics are currently unavailable.")}</p>}
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {[
+              { title: tr('FireWatch events by canton'), items: firewatchStatistics.by_canton },
+              { title: tr('FireWatch events by source'), items: firewatchStatistics.by_source },
+            ].filter(group => group.items?.length > 0).map(group => (
+              <section key={group.title} className={`${cardClass} p-4`}>
+                <SectionHeading title={group.title} isDarkMode={isDarkMode} />
+                <DistributionList items={group.items} total={group.items.reduce((sum, item) => sum + item.count, 0)}
+                  colors={TYPE_COLORS} isDarkMode={isDarkMode} language={language} labelKind="source" />
+              </section>
+            ))}
+          </div>
+        </>) : <p className={`text-sm ${mutedText}`}>{tr("FireWatch statistics are currently unavailable.")}</p>}
       </section>
 
       {data.total === 0 ? (
@@ -191,16 +203,16 @@ const StatisticsDashboard: React.FC<StatisticsDashboardProps> = ({ language, isD
           <p className={`text-sm ${mutedText}`}>{copy.noData}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <section className={`${cardClass} p-5 xl:col-span-2`}>
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+          <section className={`${cardClass} p-4 xl:col-span-2`}>
             <SectionHeading title={copy.trend} hint={copy.trendHint} isDarkMode={isDarkMode} />
             <DailyTrendChart daily={data.daily} isDarkMode={isDarkMode} language={language} />
           </section>
-          <section className={`${cardClass} p-5`}>
+          <section className={`${cardClass} p-4`}>
             <SectionHeading title={copy.types} isDarkMode={isDarkMode} />
             <DistributionList items={data.by_incident_type} total={data.total} colors={TYPE_COLORS} isDarkMode={isDarkMode} language={language} labelKind="incident" />
           </section>
-          <section className={`${cardClass} p-5 xl:col-span-3`}>
+          <section className={`${cardClass} p-4 xl:col-span-3`}>
             <SectionHeading title={copy.weather} hint={copy.weatherHint} icon={<CloudSun size={18} />} isDarkMode={isDarkMode} />
             <DistributionList items={data.by_weather_condition} total={data.total} colors={['#0ea5e9', '#14b8a6', '#6366f1', '#f59e0b', '#64748b']} isDarkMode={isDarkMode} language={language} labelKind="weather" columns />
           </section>
@@ -217,10 +229,12 @@ const MetricCard: React.FC<{ icon: React.ReactNode; label: string; value: number
     cyan: 'bg-cyan-500/10 text-cyan-500', violet: 'bg-violet-500/10 text-violet-500',
   };
   return (
-    <div className={`rounded-2xl border p-5 shadow-sm ${isDarkMode ? "border-slate-800 bg-slate-900" : "border-slate-200 bg-white"}`}>
-      <div className={`mb-4 inline-flex rounded-xl p-2.5 ${colors[color]}`}>{icon}</div>
-      <div className={`text-3xl font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{value.toLocaleString()}</div>
-      <div className={`mt-1 text-xs font-semibold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{tr(label)}</div>
+    <div className={`flex items-start gap-3 rounded-xl border p-3 ${isDarkMode ? "border-slate-800 bg-slate-900" : "border-slate-200 bg-white"}`}>
+      <div className={`inline-flex shrink-0 rounded-lg p-2 ${colors[color]}`}>{icon}</div>
+      <div>
+        <div className={`text-xl font-bold tabular-nums ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{value.toLocaleString(localeFor(), { maximumFractionDigits: 3 })}</div>
+        <div className={`mt-1 text-xs font-semibold ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{tr(label)}</div>
+      </div>
     </div>
   );
 };
@@ -235,7 +249,8 @@ const SectionHeading: React.FC<{ title: string; hint?: string; icon?: React.Reac
   </div>
 );
 
-function statisticLabel(label: string, kind: 'incident' | 'weather', language: Language): string {
+function statisticLabel(label: string, kind: 'incident' | 'weather' | 'source', language: Language): string {
+  if (kind === 'source') return translate(label, language);
   const normalized = label.trim().toLowerCase();
   if (kind === 'incident') {
     const name = normalized === 'fire' ? 'Fire' : normalized === 'flood' ? 'Flood' : null;
@@ -253,7 +268,7 @@ function statisticLabel(label: string, kind: 'incident' | 'weather', language: L
   return normalized === 'rain' ? translate('Rain', language) : label;
 }
 
-const DistributionList: React.FC<{ items: StatisticsCountItem[]; total: number; colors: string[]; isDarkMode: boolean; language: Language; labelKind: 'incident' | 'weather'; columns?: boolean }> = ({ items, total, colors, isDarkMode, language, labelKind, columns }) => (
+const DistributionList: React.FC<{ items: StatisticsCountItem[]; total: number; colors: string[]; isDarkMode: boolean; language: Language; labelKind: 'incident' | 'weather' | 'source'; columns?: boolean }> = ({ items, total, colors, isDarkMode, language, labelKind, columns }) => (
   <div className={columns ? "grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2" : "space-y-5"}>
     {items.map((item, index) => {
       const percentage = total > 0 ? Math.round((item.count / total) * 100) : 0;

@@ -8,7 +8,7 @@ vi.mock('react-leaflet', () => ({ useMap: () => mocks.map }));
 vi.mock('geotiff', () => ({ fromCustomClient: vi.fn(async () => ({})) }));
 vi.mock('plotty', () => ({ addColorScale: vi.fn() }));
 vi.mock('../lib/gis/leafletRasterOverlay', () => ({ createLeafletRasterOverlay: mocks.create }));
-import { CogRasterLayer } from '../components/Map/layers/Rasters/CogRasterLayer';
+import { CogRasterLayer, FWI_COG_STYLE } from '../components/Map/layers/Rasters/CogRasterLayer';
 
 const visible = new Set<Overlay>();
 let overlays: Overlay[] = [];
@@ -26,7 +26,8 @@ class Overlay {
   addTo() { visible.add(this); trackOpacity(); return this; }
   remove() { visible.delete(this); return this; }
   setOpacity(value: number) { this.opacity = value; trackOpacity(); return this; }
-  getElement() { return { animate: mocks.animate }; }
+  readonly style = { transition: '' };
+  getElement() { return { animate: mocks.animate, style: this.style }; }
 }
 beforeEach(() => {
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })));
@@ -50,6 +51,20 @@ async function loadFirst() {
 }
 
 describe('raster zoom replacement', () => {
+  it('fades the newly decoded FWI date without stacking it over the previous date', async () => {
+    const view = render(<CogRasterLayer url="/api/fwi-first" pane="overlayPane" style={FWI_COG_STYLE} />);
+    await loadFirst();
+    await waitFor(() => expect(overlays[0].opacity).toBe(.78));
+    view.rerender(<CogRasterLayer url="/api/fwi-next" pane="overlayPane" style={FWI_COG_STYLE} />);
+    await waitFor(() => expect(overlays).toHaveLength(2));
+    expect(visible.has(overlays[0])).toBe(true);
+    expect(overlays[1].opacity).toBe(0);
+    act(() => overlays[1].handlers.load());
+    expect([...visible]).toEqual([overlays[1]]);
+    expect(overlays[1].style.transition).toBe('opacity 200ms ease');
+    await waitFor(() => expect(overlays[1].opacity).toBe(.78));
+    expect(peakOpacity).toBeLessThanOrEqual(.78);
+  });
   it('keeps the old image until decode, then swaps without stacking opacity or a cross-fade', async () => {
     show(); await loadFirst();
     act(() => move());

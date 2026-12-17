@@ -5,6 +5,7 @@ import { API_BASE_URL } from '../../services/api';
 import { SUPPLEMENTARY_INDICES, indexColorStops, type DailyIndexType } from '../fwi/supplementaryIndices';
 import { createFwiRasterSurface, FWI_NO_DATA_VALUE } from '../fwi/fwiRasterSurface';
 import { BH_FWI_RASTER_BOUNDS } from '../fwi/bhFwiColorScale';
+import { clipFwiDisplay, extendFwiBoundaryCells } from './fwiRasterBoundary';
 
 export async function renderBosnianFwiForMapbox(points: Array<{ id: string; lat: number; lng: number; fwi: number }>, mask?: GeoJSON.FeatureCollection): Promise<MapboxRasterImage> {
   const surface = createFwiRasterSurface(points, point => point.fwi, 0.42, BH_FWI_RASTER_BOUNDS, mask);
@@ -34,7 +35,7 @@ function blob(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Unable to encode raster image.')), 'image/png'));
 }
 
-export async function renderFwiCogForMapbox(url: string, signal?: AbortSignal, type: DailyIndexType = 'FWI'): Promise<MapboxRasterImage> {
+export async function renderFwiCogForMapbox(url: string, signal?: AbortSignal, type: DailyIndexType = 'FWI', boundary?: GeoJSON.FeatureCollection): Promise<MapboxRasterImage> {
   const definition = type === 'FWI' ? null : SUPPLEMENTARY_INDICES[type];
   const scale = definition ? `nffis-mapbox-${type}` : SCALE;
   if (type !== 'FWI') {
@@ -57,14 +58,18 @@ export async function renderFwiCogForMapbox(url: string, signal?: AbortSignal, t
     throw new Error(`Unsupported FWI GeoTIFF projection EPSG:${projection}.`);
   }
   const canvas = document.createElement('canvas');
-  canvas.width = image.getWidth();
-  canvas.height = image.getHeight();
+  const noData = image.getGDALNoData();
+  const aligned = boundary && !projection
+    ? extendFwiBoundaryCells(values, image.getWidth(), image.getHeight(), { west, south, east, north }, noData ?? -9999, boundary) : null;
+  canvas.width = aligned?.width ?? image.getWidth();
+  canvas.height = aligned?.height ?? image.getHeight();
   new plotty.plot({
-    canvas, data: values, width: canvas.width, height: canvas.height,
+    canvas, data: aligned?.data ?? values, width: canvas.width, height: canvas.height,
     domain: [definition?.displayMin ?? 0, definition?.displayMax ?? EFFIS_FWI_DISPLAY_MAX], colorScale: scale,
-    clampLow: true, clampHigh: true, noDataValue: image.getGDALNoData(), useWebGL: false,
+    clampLow: true, clampHigh: true, noDataValue: aligned ? noData ?? -9999 : noData, useWebGL: false,
   }).render();
-  const objectUrl = URL.createObjectURL(await blob(canvas));
+  if (aligned) ({ west, south, east, north } = aligned.bounds);
+  const objectUrl = URL.createObjectURL(await blob(aligned && boundary ? clipFwiDisplay(canvas, aligned.bounds, boundary) : canvas));
   return {
     url: objectUrl,
     coordinates: [[west, north], [east, north], [east, south], [west, south]],

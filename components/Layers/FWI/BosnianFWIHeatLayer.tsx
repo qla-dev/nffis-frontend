@@ -37,6 +37,8 @@ interface BosnianFWIHeatLayerProps {
   rasterMask?: GeoJSON.FeatureCollection;
   activeFires?: FireEventProperties[];
   fireSpreadVisible?: boolean;
+  onRenderComplete?: () => void;
+  onFrameReady?: () => void;
 }
 
 export const BosnianFWIHeatLayer: React.FC<BosnianFWIHeatLayerProps> = ({
@@ -47,6 +49,8 @@ export const BosnianFWIHeatLayer: React.FC<BosnianFWIHeatLayerProps> = ({
   rasterMask,
   activeFires = [],
   fireSpreadVisible = false,
+  onRenderComplete,
+  onFrameReady,
 }) => {
   const getFwiValue = useCallback(
     (point: BosnianFWIHeatLayerProps['points'][number]) => point.fwiBosnian,
@@ -85,6 +89,8 @@ export const BosnianFWIHeatLayer: React.FC<BosnianFWIHeatLayerProps> = ({
       opacity={0.72}
       influenceRadius={0.65}
       pane={pane}
+      onRenderComplete={onRenderComplete}
+      onFrameReady={onFrameReady}
     />
   );
 };

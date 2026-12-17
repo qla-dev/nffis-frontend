@@ -1,4 +1,4 @@
-import {tr, useTr } from '../../lib/i18n/uiText';
+import { tr as translateCurrentUi, useTr } from '../../lib/i18n/uiText';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Map as MapLibreMap,
@@ -28,6 +28,9 @@ import { MapControls } from './MapControls';
 import { MapboxOperationalLayers } from './MapboxOperationalLayers';
 import { GLMapScaleControl } from './GLMapScaleControl';
 import { BosnianFwiDateControls, archiveFwiDateRange, defaultFwiDateRange, filterFwiProducts, FwiDateRangePicker, FwiDateTimeline, type FwiDateRange } from './FwiDateTimeline';
+import './fwi-location-cursor.css';
+import { LocationFwiReadout } from './LocationFwiReadout';
+import { weatherForecastIcon } from './weatherForecastIcon';
 import { fetchFwiAvailability, fetchDailyIndexAvailability, type FireWeatherProduct } from '../../services/fireMonitoringService';
 import { timelineIndexType, SUPPLEMENTARY_INDICES, indexCssGradient, indexTicks } from '../../lib/fwi/supplementaryIndices';
 import { BH_FWI_CSS_GRADIENT } from '../../lib/fwi/bhFwiColorScale';
@@ -307,6 +310,8 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
   const [fwiIndex, setFwiIndex] = useState(0);
   const [bosnianFwiMean, setBosnianFwiMean] = useState<number | null>(null);
   const [fwiLayerError, setFwiLayerError] = useState<string | null>(null);
+  const [fwiRasterLoading, setFwiRasterLoading] = useState(false);
+  const [renderedBosnianDate, setRenderedBosnianDate] = useState<string>();
   const [fwiPlaying, setFwiPlaying] = useState(false);
   const [isPickingWeather, setIsPickingWeather] = useState(false);
   const [weatherLocation, setWeatherLocation] = useState<{ name: string; lat: number; lng: number } | null>(null);
@@ -425,14 +430,14 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
   };
 
   useEffect(() => {
-    if (!fwiPlaying || fwiArchive.length < 2) return;
+    if (!fwiPlaying || fwiRasterLoading || fwiArchive.length < 2) return;
     const timer = window.setTimeout(() => {
       const next = (fwiIndex + 1) % fwiArchive.length;
       setFwiIndex(next);
       onFwiDateChange?.(fwiArchive[next].valid_at.slice(0, 10));
     }, 1400);
     return () => window.clearTimeout(timer);
-  }, [fwiArchive, fwiIndex, fwiPlaying, onFwiDateChange]);
+  }, [fwiArchive, fwiIndex, fwiPlaying, fwiRasterLoading, onFwiDateChange]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -461,17 +466,21 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
     setWeatherLoading(true);
     const { lat, lng } = weatherLocation;
     fetchLocationWeather(lat, lng, controller.signal)
-      .then(({ data, stale }) => { setWeather(data); setWeatherStale(stale); })
+      .then(({ data, stale }) => {
+        if (controller.signal.aborted) return;
+        setWeather(data);
+        setWeatherStale(stale);
+      })
       .catch(error => {
-        if ((error as Error).name === 'AbortError') return;
+        if (controller.signal.aborted) return;
         console.warn('Weather unavailable', error);
         setWeatherError(error instanceof ApiError && error.status === 429
-          ? (language === Language.BS ? 'Vremenski servis je dostigao ograničenje zahtjeva (429). Pokušajte kasnije.' : 'The weather service has reached its request limit (429). Try again later.')
-          : (language === Language.BS ? 'Vremenski podaci trenutno nisu dostupni. Pokušajte ponovo.' : 'Weather data is unavailable right now. Please try again.'));
+          ? 'The weather service has reached its request limit (429). Try again later.'
+          : 'Weather data is unavailable right now. Please try again.');
       })
       .finally(() => { if (!controller.signal.aborted) setWeatherLoading(false); });
     return () => controller.abort();
-  }, [weatherLocation, weatherRetry, language]);
+  }, [weatherLocation, weatherRetry]);
 
   useEffect(() => {
     window.__NFFIS_MAP_METRICS__ = metrics;
@@ -537,16 +546,21 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
         return;
       }
       if (clickState.isPickingFwiLocation) {
-        clickState.onFwiLocationSelect?.({ name: 'Selected location', lat: event.lngLat.lat, lng: event.lngLat.lng });
+        clickState.onFwiLocationSelect?.({ name: translateCurrentUi('Selected location'), lat: event.lngLat.lat, lng: event.lngLat.lng });
         return;
       }
       if (clickState.isPickingWeather) {
-        setWeatherLocation({
-          name: language === Language.BS ? 'Odabrana lokacija' : 'Selected location',
+        const location = {
+          name: translateCurrentUi('Selected location'),
           lat: event.lngLat.lat,
           lng: event.lngLat.lng,
-        });
+        };
         setIsPickingWeather(false);
+        setWeather(null);
+        setWeatherError(null);
+        setWeatherStale(false);
+        setWeatherLoading(true);
+        setWeatherLocation(location);
         return;
       }
       if (clickState.geoEditorMode === 'draw' || clickState.geoEditorMode === 'edit-shared') return;
@@ -693,11 +707,14 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
     if (!mapReady || !map) return;
     let disposed = false;
     let timer: number | null = null;
-    let controllers: AbortController[] = [];
+    let viewportRequest: AbortController | undefined;
 
     const synchronize = async () => {
-      controllers.forEach((controller) => controller.abort());
-      controllers = [];
+      viewportRequest?.abort();
+      const controller = new AbortController();
+      viewportRequest = controller;
+      const bbox = mapBbox(map);
+      const tolerance = toleranceForZoom(map.getZoom());
       const activeIds = new Set(activeNonRasterLayers.map(layer => layer.id));
       renderedDatasetsRef.current.forEach((entry, id) => {
         if (!activeIds.has(id)) {
@@ -709,7 +726,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
       datasetByRenderedLayerRef.current.clear();
 
       for (const layer of activeNonRasterLayers) {
-        if (disposed) return;
+        if (disposed || controller.signal.aborted) return;
         const source = sourceId(layer.id);
         const signature = JSON.stringify([layer.data_delivery, layer.tile_version, layer.style, layer.geometry_family, layer.min_zoom, datasetLayerFilters[layer.id], datasetLayerRefreshKey]);
         let existing = renderedDatasetsRef.current.get(layer.id);
@@ -729,7 +746,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
           datasetCallbacksRef.current.onDatasetLayerLoadingChange(layer.id, false);
           continue;
         }
-        const request = `${mapBbox(map)}|${toleranceForZoom(map.getZoom())}`;
+        const request = `${bbox}|${tolerance}`;
         if (existing?.request === request) continue;
         datasetCallbacksRef.current.onDatasetLayerLoadingChange(layer.id, true);
         try {
@@ -745,11 +762,9 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
             renderedDatasetsRef.current.set(layer.id, { signature, ids: interactiveIds });
             datasetCallbacksRef.current.onDatasetFeaturesLoaded(layer.id, null);
           } else {
-            const controller = new AbortController();
-            controllers.push(controller);
             const collection = await fetchDatasetLayerFeatures(layer.id, {
-              bbox: mapBbox(map), filters: datasetLayerFilters[layer.id], limit: 1800,
-              tolerance: toleranceForZoom(map.getZoom()), signal: controller.signal,
+              bbox, filters: datasetLayerFilters[layer.id], limit: 1800,
+              tolerance, signal: controller.signal,
             });
             if (disposed || controller.signal.aborted) continue;
             if (existing && map.getSource(source)) {
@@ -767,7 +782,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
           interactiveLayersRef.current.push(...interactiveIds.filter(id => !interactiveLayersRef.current.includes(id)));
           datasetCallbacksRef.current.onDatasetLayerLoadingChange(layer.id, false);
         } catch (error) {
-          if (!disposed && (error as Error).name !== 'AbortError') {
+          if (!disposed && !controller.signal.aborted && (error as Error).name !== 'AbortError') {
             console.error(`[${renderer}] failed to render dataset ${layer.id}`, error);
             datasetCallbacksRef.current.onDatasetFeaturesLoaded(layer.id, null);
             datasetCallbacksRef.current.onDatasetLayerLoadingChange(layer.id, false);
@@ -782,6 +797,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
       }
     };
     const queueSynchronize = () => {
+      viewportRequest?.abort();
       if (timer !== null) window.clearTimeout(timer);
       timer = window.setTimeout(() => void synchronize(), 140);
     };
@@ -791,7 +807,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
     return () => {
       disposed = true;
       if (timer !== null) window.clearTimeout(timer);
-      controllers.forEach((controller) => controller.abort());
+      viewportRequest?.abort();
       map.off('moveend', queueSynchronize);
     };
   }, [activeNonRasterLayers, activeRasterLayers, datasetLayerFilters, datasetLayerRefreshKey, datasetSignature, mapReady, renderer]);
@@ -872,7 +888,8 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
 
   return (
       <div className="relative h-full min-h-0 w-full" data-map-renderer={renderer}>
-      <div ref={containerRef} className="h-full w-full" style={{ background: isDarkMode ? '#0f172a' : '#f8fafc' }} />
+      <div ref={containerRef} className={`h-full w-full ${isPickingWeather || isPickingFwiLocation ? 'fwi-location-picking' : ''}`}
+        style={{ background: isDarkMode ? '#0f172a' : '#f8fafc' }} />
 
       {mapReady && mapRef.current && (
         <>
@@ -895,6 +912,8 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
             bosnianBoundaryLayerId={datasetLayers.find(layer => layer.table_name === 'bih_administrative_boundaries')?.id}
             onBosnianFwiMean={setBosnianFwiMean}
             onFwiError={setFwiLayerError}
+            onFwiLoadingChange={setFwiRasterLoading}
+            onBosnianFrameReady={setRenderedBosnianDate}
             geoEditorMode={gisMapProps.geoEditorMode}
             geoEditorFeatures={gisMapProps.geoEditorFeatures}
             geoEditorSelectedFeatureId={gisMapProps.geoEditorSelectedFeatureId}
@@ -982,7 +1001,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
             </div>
 
           </div>
-          {activeLayers.has(MapLayer.FWI_BOSNIAN) && <BosnianFwiDateControls date={fwiDate} onChange={onFwiDateChange} language={language} />}
+          {activeLayers.has(MapLayer.FWI_BOSNIAN) && <BosnianFwiDateControls date={fwiDate} renderedDate={renderedBosnianDate} onChange={onFwiDateChange} language={language} loading={fwiRasterLoading} onTimelineSelect={date => onFwiDateChange?.(date, isSuperAdmin)} />}
           {!activeLayers.has(MapLayer.FWI_BOSNIAN) && <div className="mt-3"><FwiDateRangePicker range={fwiRange} onChange={changeFwiRange} language={language}
             maxDate={defaultFwiDateRange().to} firstAvailableDate={allFwiArchive[0]?.valid_at.slice(0, 10)} /></div>}
           {!activeLayers.has(MapLayer.FWI_BOSNIAN) && allFwiArchive.length > 0 && <FwiDateTimeline products={fwiDate && !displayedFwiProduct ? [] : fwiArchive} range={fwiRange} index={fwiIndex}
@@ -994,7 +1013,13 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
                   }
               setFwiPlaying(value => !value);
             }}
-            onSelect={(index) => { setFwiPlaying(false); setFwiIndex(index); onFwiDateChange?.(fwiArchive[index]?.valid_at.slice(0, 10)); }} language={language} />}
+            onSelect={(index) => {
+              const product = fwiArchive[index];
+              if (!product) return;
+              setFwiPlaying(false);
+              setFwiIndex(index);
+              onFwiDateChange?.(product.valid_at.slice(0, 10), isSuperAdmin);
+            }} language={language} />}
           {!activeLayers.has(MapLayer.FWI_BOSNIAN) && (fwiError || !fwiArchive.length) && <p role="status" className="mt-2 text-xs text-amber-300">{fwiError || (fwiLoading ? tr("Loading raster products?") : tr("No approved raster products for this date range."))}</p>}
         </div>
       )}
@@ -1016,6 +1041,9 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
             <div className="text-xs font-black uppercase tracking-[.2em] text-cyan-400">{tr("Fire weather location")}</div>
             <h2 className="mt-2 text-4xl font-black">{weatherLocation.name}</h2>
             <div className="mt-2 font-mono text-sm text-slate-400">{weatherLocation.lat.toFixed(4)}, {weatherLocation.lng.toFixed(4)}</div>
+            <div className="mt-6">
+              <LocationFwiReadout key={`${weatherLocation.lat}:${weatherLocation.lng}`} {...weatherLocation} />
+            </div>
             {weatherStale && <p className="mt-4 text-sm text-amber-300" role="status">
               {tr("Showing the last saved weather data while the provider is unavailable.")}
             </p>}
@@ -1027,7 +1055,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
                   {language === Language.BS ? tr("Pokušaj ponovo") : tr("Retry")}
                 </button>
               </div> : !weather ? null : <>
-              <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+              <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
                 {[
                   ['Temperature', `${Math.round(weather.current.temperature_2m)} °C`],
                   ['Feels like', `${Math.round(weather.current.apparent_temperature)} °C`],
@@ -1039,7 +1067,24 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
                   ['Wind direction', `${weather.current.wind_direction_10m}°`],
                 ].map(([label,value]) => <div key={label} className="rounded-2xl border border-slate-800 bg-slate-900 p-5"><div className="text-[10px] font-black uppercase tracking-wider text-slate-500">{tr(label)}</div><div className="mt-2 text-2xl font-black">{value}</div></div>)}
               </div>
-              <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-5"><div className="mb-4 text-xs font-black uppercase tracking-wider text-slate-500">{tr("7-day forecast")}</div><div className="grid grid-cols-2 gap-3 md:grid-cols-7">{weather.daily.time.slice(0,7).map((day,index)=><div key={day} className="rounded-xl bg-slate-950 p-3 text-center"><div className="text-[10px] text-slate-500">{day.slice(5)}</div><div className="mt-2 font-black">{Math.round(weather.daily.temperature_2m_max[index])}°</div><div className="text-xs text-slate-500">{Math.round(weather.daily.temperature_2m_min[index])}°</div></div>)}</div></div>
+              <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+                <div className="mb-4 text-xs font-black uppercase tracking-wider text-slate-500">{tr("7-day forecast")}</div>
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-7">
+                  {weather.daily.time.map((day, index) => ({ day, index }))
+                    .filter(({ day }) => day >= (weather.current.time?.slice(0, 10) ?? sarajevoDate())).slice(0, 7)
+                    .map(({ day, index }) => {
+                      const code = weather.daily.weather_code?.[index];
+                      const Icon = weatherForecastIcon(code);
+                      const condition = t.weather[code as keyof typeof t.weather];
+                      return <div key={day} className="rounded-xl bg-slate-950 p-3 text-center" title={condition}>
+                        <div className="text-[10px] text-slate-400">{day.slice(5)}</div>
+                        {condition && <Icon role="img" aria-label={condition} size={24} className="mx-auto mt-2 text-sky-300" />}
+                        <div className="mt-2 font-black">{Math.round(weather.daily.temperature_2m_max[index])}°</div>
+                        <div className="text-xs text-slate-400">{Math.round(weather.daily.temperature_2m_min[index])}°</div>
+                      </div>;
+                    })}
+                </div>
+              </div>
             </>}
           </div>
         </div>

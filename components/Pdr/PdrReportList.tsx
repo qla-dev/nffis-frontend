@@ -1,7 +1,8 @@
+import { PdrLoader } from './PdrLoader';
 import { formatUiDateTime } from '../../lib/i18n/uiText';
 import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useEffect, useState } from 'react';
-import { Loader2, Plus, Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { Language } from '../../types';
 import { listPdrReports, type PdrReport, type PdrStatus } from '../../services/pdrService';
 import { formatNumber, pdrText, type PdrText } from '../../lib/pdr/i18n';
@@ -44,7 +45,7 @@ export function PdrReportList({ language, isDarkMode, canCreate }: { language: L
   }, [status, jurisdiction, query, page]);
 
   return (
-    <div className="space-y-4" data-testid="pdr-report-list">
+    <div className="flex min-h-full flex-col gap-4" data-testid="pdr-report-list">
       <PdrDashboardSummary language={language} isDarkMode={isDarkMode} compact />
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-56 flex-1">
@@ -66,7 +67,7 @@ export function PdrReportList({ language, isDarkMode, canCreate }: { language: L
       </div>
 
       {error && <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-600">{tr(error)}</div>}
-      {!reports && !error && <Loader2 className="animate-spin text-slate-400" />}
+      {!reports && !error && <PdrLoader />}
       {reports && reports.length === 0 && <div className={`rounded-xl border border-dashed p-8 text-center text-sm text-slate-500 ${panel}`}>{status || jurisdiction || query.trim() ? t.noMatches : t.noReports}</div>}
       {reports && reports.length > 0 && (
         <div className={`overflow-x-auto rounded-xl border ${panel}`}>

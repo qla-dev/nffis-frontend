@@ -97,7 +97,7 @@ describe('Canadian FWI map date synchronization', () => {
     await act(async () => h.emit('load'));
     expect(screen.getByTestId('map-product')).toHaveTextContent('3');
     fireEvent.change(screen.getByLabelText('FWI to date'), { target: { value: '2026-09-02' } });
-    expect(screen.getByLabelText('Date shown on map')).toHaveValue('2026-09-02');
+    expect(screen.getByLabelText('Date shown on map')).toHaveValue('02.09.2026');
     expect(screen.getByTestId('shared-date')).toHaveTextContent('2026-09-02');
     expect(screen.getByTestId('map-product')).toHaveTextContent('2');
     fireEvent.click(screen.getByRole('button', { name: 'Play FWI animation' }));
@@ -107,13 +107,13 @@ describe('Canadian FWI map date synchronization', () => {
     expect(screen.getByTestId('shared-date')).toHaveTextContent('2026-09-02');
     fireEvent.click(screen.getByRole('button', { name: 'Pause FWI animation' }));
     await act(async () => vi.advanceTimersByTimeAsync(2800));
-    expect(screen.getByLabelText('Date shown on map')).toHaveValue('2026-09-02');
+    expect(screen.getByLabelText('Date shown on map')).toHaveValue('02.09.2026');
     expect(screen.getByTestId('map-product')).toHaveTextContent('2');
     fireEvent.change(screen.getByLabelText('FWI from date'), { target: { value: '2026-09-10' } });
     expect(screen.getByTestId('map-product')).toHaveTextContent('none');
     expect(screen.getByText('No saved FWI for these dates. Change the range above.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'External date' }));
-    expect(screen.getByLabelText('Date shown on map')).toHaveValue('2026-09-01');
+    expect(screen.getByLabelText('Date shown on map')).toHaveValue('01.09.2026');
     expect(screen.getByTestId('map-product')).toHaveTextContent('1');
     fireEvent.click(screen.getByRole('button', { name: 'Missing date' }));
     expect(screen.getByTestId('map-product')).toHaveTextContent('none');

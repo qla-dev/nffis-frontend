@@ -16,6 +16,12 @@ export function hasUsableMapboxToken(token: string | undefined): boolean {
   return Boolean(token?.trim().startsWith('pk.'));
 }
 
+export function resolveMapboxAccessToken(buildToken?: string): string {
+  const runtimeToken = typeof document === 'undefined' ? ''
+    : document.querySelector<HTMLMetaElement>('meta[name="nffis-mapbox-token"]')?.content.trim();
+  return runtimeToken || buildToken?.trim() || '';
+}
+
 declare global {
   interface Window {
     __NFFIS_MAP_METRICS__?: MapPerformanceMetrics;

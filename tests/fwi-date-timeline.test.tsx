@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BosnianFwiDateControls, archiveFwiDateRange, defaultFwiDateRange, filterFwiProducts, FwiDateRangePicker, FwiDateTimeline } from '../components/Map/FwiDateTimeline';
 import type { FireWeatherProduct } from '../services/fireMonitoringService';
@@ -12,12 +12,29 @@ const products = ['2025-12-05', '2026-06-15', '2026-10-05'].map((date, index) =>
 afterEach(() => vi.useRealTimers());
 
 describe('FWI date range', () => {
+  it('keeps the visible date until a slow Bosnian frame is ready', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-10-09T12:00:00Z'));
+    const onChange = vi.fn();
+    const view = render(<BosnianFwiDateControls date="2026-10-09" renderedDate="2026-10-09" onChange={onChange} language="en" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Play FWI animation' }));
+    act(() => vi.advanceTimersByTime(3000));
+    expect(onChange).toHaveBeenCalledWith('2026-07-12');
+    view.rerender(<BosnianFwiDateControls date="2026-07-12" renderedDate="2026-10-09" loading onChange={onChange} language="en" />);
+    act(() => vi.advanceTimersByTime(5000));
+    expect(screen.getByLabelText('Date shown on map')).toHaveValue('09.10.2026');
+    expect(onChange).toHaveBeenCalledTimes(1);
+    view.rerender(<BosnianFwiDateControls date="2026-07-12" renderedDate="2026-07-12" onChange={onChange} language="en" />);
+    expect(screen.getByLabelText('Date shown on map')).toHaveValue('12.07.2026');
+    act(() => vi.advanceTimersByTime(3000));
+    expect(onChange).toHaveBeenLastCalledWith('2026-07-13');
+  });
   it('offers the same timeline for Bosnian calculations without any Canadian products', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-10-09T12:00:00Z'));
     const onChange = vi.fn();
     render(<BosnianFwiDateControls date="2026-10-09" onChange={onChange} language="en" />);
-    expect(screen.getByLabelText('Date shown on map')).toHaveValue('2026-10-09');
+    expect(screen.getByLabelText('Date shown on map')).toHaveValue('09.10.2026');
     fireEvent.click(screen.getByRole('button', { name: 'Previous FWI date' }));
     expect(onChange).toHaveBeenCalledWith('2026-10-08');
     fireEvent.change(screen.getByLabelText('Date shown on map'), { target: { value: '2026-09-01' } });
@@ -40,8 +57,8 @@ describe('FWI date range', () => {
     render(<FwiDateTimeline products={products} range={{ from: '2025-10-07', to: '2026-10-06' }}
       index={1} onSelect={onSelect} language="en" />);
     const datePicker = screen.getByLabelText('Date shown on map');
-    expect(datePicker).toHaveAttribute('type', 'date');
-    expect(datePicker).toHaveValue('2026-06-15');
+    expect(datePicker).toHaveAttribute('type', 'text');
+    expect(datePicker).toHaveValue('15.06.2026');
     expect(screen.queryByText('Date shown on map')).not.toBeInTheDocument();
     expect(screen.getByText('5 Dec')).toBeInTheDocument();
     expect(screen.getByText('15 Jun')).toBeInTheDocument();

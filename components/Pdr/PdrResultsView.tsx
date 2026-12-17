@@ -1,4 +1,4 @@
-import { formatUiDate, formatUiDateTime } from '../../lib/i18n/uiText';
+import { formatUiDate, formatUiDateTime, translate } from '../../lib/i18n/uiText';
 import {tr, useTr } from '../../lib/i18n/uiText';
 import React from 'react';
 import { AlertTriangle, Building2, Coins, Database, Flame, Leaf, Route, ShieldCheck, Users } from 'lucide-react';
@@ -41,7 +41,10 @@ export function PdrResultsView({ results, language, isDarkMode }: Props) {
       {results.land_cover && (
         <section className={`rounded-xl border p-4 ${panel}`}>
           <h3 className="mb-3 flex items-center gap-2 text-sm font-black uppercase tracking-wider"><Leaf size={15} className="text-green-600" />{results.land_cover.dataset_label ? t.landCover.replace('CLC 2018', results.land_cover.dataset_label) : t.landCover}</h3>
-          {results.land_cover.classification === 'esa_worldcover_2021' && <p className={`mb-3 text-xs ${muted}`}>ESA WorldCover 2021 · {results.land_cover.resolution_m} m</p>}
+          {results.land_cover.classification === 'esa_worldcover_2021' && <p className={`mb-3 text-xs ${muted}`}>
+            ESA WorldCover 2021 · {results.land_cover.resolution_m} m
+            <span className="mt-1 block">{translate('Estimates based on local ESA WorldCover data may differ from estimates based on CLC.', language)}</span>
+          </p>}
           <div className="mb-4 flex h-5 w-full overflow-hidden rounded-full" role="img" aria-label={results.land_cover.dataset_label || t.landCoverGroups}>
             {results.land_cover.groups.map(group => <div key={group.key} title={`${bilingual(group.label, language)} ${n(group.area_ha)} ha`} style={{ width: `${Math.max(group.share * 100, 0.5)}%`, backgroundColor: GROUP_COLORS[group.key] || '#64748b' }} />)}
           </div>
