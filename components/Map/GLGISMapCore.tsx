@@ -1107,8 +1107,8 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
         ◎
       </button>
 
-      {canViewFwi && activeLayers.has(MapLayer.FWI_BOSNIAN) && fwiRasterLoading
-        && <FwiLoadingOverlay label={t.dashboard.loadingFwi} />}
+      {fwiVisible && (fwiRasterLoading || (dailyIndexType && fwiLoading))
+        && <FwiLoadingOverlay label={dailyIndexType ? t.dashboard.loadingFwiRaster : t.dashboard.loadingFwi} />}
     </div>
   );
 };

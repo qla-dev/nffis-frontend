@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { fetchFireIntelligenceProducts } from '../../../services/fireMonitoringService';
 import { CogRasterLayer, FWI_COG_STYLE, preloadCogRaster } from '../../Map/layers/Rasters/CogRasterLayer';
 
-export function FireIntelligenceCogLayer({ visible, pane, boundaryMask, productId, prefetchProductId, allowLatestFallback = true, onFrameReady }: {
+export function FireIntelligenceCogLayer({ visible, pane, boundaryMask, productId, prefetchProductId, allowLatestFallback = true, onFrameReady, onLoadingChange }: {
   visible: boolean; pane: string; productId?: number | null; prefetchProductId?: number | null; allowLatestFallback?: boolean; onFrameReady?: (productId: number) => void;
   boundaryMask?: GeoJSON.FeatureCollection;
+  onLoadingChange?: (loading: boolean) => void;
 }) {
   const [latestProductId, setLatestProductId] = useState<number | null>(null);
   useEffect(() => {
@@ -24,7 +25,7 @@ export function FireIntelligenceCogLayer({ visible, pane, boundaryMask, productI
   }, [prefetchProductId, productId, visible]);
   const resolvedProductId = productId ?? (allowLatestFallback ? latestProductId : null);
   const url = resolvedProductId ? `/api/fire-intelligence/products/${resolvedProductId}/artifact/cog` : null;
-  return visible && url && resolvedProductId ? <CogRasterLayer url={url} pane={pane} boundaryMask={boundaryMask} style={FWI_COG_STYLE} onFrameReady={completedUrl => {
+  return visible && url && resolvedProductId ? <CogRasterLayer url={url} pane={pane} boundaryMask={boundaryMask} style={FWI_COG_STYLE} onLoadingChange={onLoadingChange} onFrameReady={completedUrl => {
     if (completedUrl === url) onFrameReady?.(resolvedProductId);
   }} /> : null;
 }

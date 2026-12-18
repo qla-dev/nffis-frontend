@@ -643,6 +643,13 @@ export const GISMap: React.FC<GISMapProps> = ({
   // daily availability decides which dates it offers.
   const dailyIndexType = useMemo(() => activeLayers.has(MapLayer.FWI_BOSNIAN) ? null : timelineIndexType(activeLayers), [activeLayers]);
   type FwiMethod = DailyIndexType | 'bosnian';
+  const [loadingFwiRasters, setLoadingFwiRasters] = useState<Partial<Record<DailyIndexType, boolean>>>({});
+  const fwiRasterLoadingCallbacks = useMemo(() => {
+    const track = (method: DailyIndexType) => (loading: boolean) => {
+      setLoadingFwiRasters(current => current[method] === loading ? current : { ...current, [method]: loading });
+    };
+    return { FWI: track('FWI'), ANGSTROM: track('ANGSTROM'), GFDI: track('GFDI'), KBDI: track('KBDI') };
+  }, []);
   const requestedFwi = canViewFwi ? (activeLayers.has(MapLayer.FWI_BOSNIAN) ? 'bosnian' : dailyIndexType) : null;
   const [displayedFrame, setDisplayedFrame] = useState<{ method: FwiMethod; productId?: number } | null>(null);
   useEffect(() => {
@@ -726,6 +733,7 @@ export const GISMap: React.FC<GISMapProps> = ({
       : displayedFrame?.method === method ? displayedFrame.productId : undefined,
     prefetchProductId: requestedFwi === method && nextFwiProduct?.index_type === method ? nextFwiProduct.id : undefined,
     onFrameReady: (productId: number) => frameReady(method, productId),
+    onLoadingChange: fwiRasterLoadingCallbacks[method],
   });
   useEffect(() => {
     if (!isFwiTimelapsePlaying || fwiArchive.length < 2 || !dailyIndexType) return;
@@ -2206,7 +2214,9 @@ export const GISMap: React.FC<GISMapProps> = ({
         </div>
       )}
 
-      {bosnianVisible && isLoadingFwi && <FwiLoadingOverlay label={t.dashboard.loadingFwi} />}
+      {requestedFwi === 'bosnian' && isLoadingFwi && <FwiLoadingOverlay label={t.dashboard.loadingFwi} />}
+      {requestedFwi && requestedFwi !== 'bosnian' && (isLoadingFwiArchive || loadingFwiRasters[requestedFwi])
+        && <FwiLoadingOverlay label={t.dashboard.loadingFwiRaster} />}
       {bosnianVisible && bosnianFwiError && (
         <p role="alert" className="pointer-events-none absolute bottom-6 left-1/2 z-[1900] -translate-x-1/2 rounded-lg bg-slate-950/90 px-4 py-2 text-center text-sm text-amber-200">
           {tr(bosnianFwiError)}
