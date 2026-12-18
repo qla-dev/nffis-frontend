@@ -1,0 +1,61 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Trebević (example burnt area)",
+    "note": "Example perimeter for the PDR upload; WGS 84 (EPSG:4326)."
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        18.43,
+        43.8395
+       ],
+       [
+        18.428,
+        43.835
+       ],
+       [
+        18.4305,
+        43.83
+       ],
+       [
+        18.437,
+        43.8262
+       ],
+       [
+        18.446,
+        43.8255
+       ],
+       [
+        18.453,
+        43.829
+       ],
+       [
+        18.4545,
+        43.8352
+       ],
+       [
+        18.448,
+        43.8405
+       ],
+       [
+        18.4385,
+        43.842
+       ],
+       [
+        18.43,
+        43.8395
+       ]
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

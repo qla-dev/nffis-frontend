@@ -44,6 +44,9 @@ export const SessionLoginGate: React.FC<SessionLoginGateProps> = ({ user, checki
       <div className="w-full max-w-md overflow-hidden rounded-xl border border-slate-700/80 bg-slate-900 shadow-2xl shadow-black/60">
         <div className="relative border-b border-slate-800 px-6 py-6 text-center">
           <div className="absolute inset-x-0 top-0 h-1 bg-blue-600" />
+          <div className="mx-auto mb-4 w-44 rounded-lg bg-white px-4 py-3">
+            <img src="/branding/nffis-logo.png" alt="NFFIS" className="h-auto w-full" />
+          </div>
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600/15 text-blue-400 ring-1 ring-blue-500/30">
             {checking ? <Loader2 size={22} className="animate-spin" /> : <LockKeyhole size={22} />}
           </div>
