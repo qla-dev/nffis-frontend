@@ -186,10 +186,10 @@ const App: React.FC = () => {
     setFwiMapDate(date);
     if (openCalculator) {
       setIsPickingFwiLocation(false);
-      setFwiDetailsOpen(true);
+      setIsDatasetLayerPanelOpen(false); setIsDatasetFilterPanelOpen(false); setFwiDetailsOpen(true);
     }
   }, []);
-  const selectFwiLocation = (location: FwiLocation) => { setFwiLocation(location); setIsPickingFwiLocation(false); setFwiDetailsOpen(true); };
+  const selectFwiLocation = (location: FwiLocation) => { setFwiLocation(location); setIsPickingFwiLocation(false); setIsDatasetLayerPanelOpen(false); setIsDatasetFilterPanelOpen(false); setFwiDetailsOpen(true); };
 
   const useCyrillicStationNames = authUser?.role?.slug === 'ministry-of-rs';
   const canViewMapLayers = hasPermission(authUser, 'map-layers', 'view');
@@ -335,6 +335,8 @@ const App: React.FC = () => {
     if (!canViewDatasetLayers) return;
 
     setState(prev => ({ ...prev, view: 'map', isReporting: false }));
+    setFwiDetailsOpen(false);
+    setIsPickingFwiLocation(false);
     setIsDatasetLayerPanelOpen((isOpen) => {
       if (isOpen) {
         setIsDatasetFilterPanelOpen(false);
@@ -366,6 +368,8 @@ const App: React.FC = () => {
       setDatasetEditorInitialTab(feature && canUpdateDatasetLayers ? 'attributes' : feature ? 'information' : 'filters');
     }
     setDatasetFeatureSaveError(null);
+    setFwiDetailsOpen(false);
+    setIsPickingFwiLocation(false);
     setIsDatasetLayerPanelOpen(true);
     setIsDatasetFilterPanelOpen(true);
 

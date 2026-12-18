@@ -9,7 +9,6 @@ import {
   ScrapedData,
 } from '../../../../AWSFBiHData';
 import { AWSHoverCard } from './AWSHoverCard';
-import { awsPopupHoverHandlers } from './awsPopupHover';
 import { MapLayer } from '../../../../types';
 import { awsStationIdentity, fetchAwsStationAdjustments, type AwsStationAdjustment } from '../../../../services/awsStationService';
 import { AWS_DATASET_UPDATED_EVENT } from '../../../../services/awsCurrentService';
@@ -106,7 +105,6 @@ export const AWSFBiHLayer: React.FC<AWSFBiHLayerProps> = ({ activeTypes, canAdju
             key={`fbih-${name}-${i}`}
             position={coords}
             icon={makeIcon(station)}
-            eventHandlers={awsPopupHoverHandlers()}
           >
             <Popup closeButton closeOnClick={false} maxWidth={360} minWidth={280} className="aws-edit-popup">
               <AWSHoverCard station={station} source="fbih" canAdjust={canAdjust} adjustment={adjustment} onAdjusted={handleAdjusted} useCyrillicStationNames={useCyrillicStationNames} />

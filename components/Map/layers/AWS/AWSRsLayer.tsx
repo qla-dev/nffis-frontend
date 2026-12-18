@@ -4,7 +4,6 @@ import { Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import { scrapeRs, rsAwsDummyData, RsStation, RsScrapedData } from '../../../../AWSRsData';
 import { AWSHoverCard } from './AWSHoverCard';
-import { awsPopupHoverHandlers } from './awsPopupHover';
 import { MapLayer } from '../../../../types';
 import { awsStationIdentity, fetchAwsStationAdjustments, type AwsStationAdjustment } from '../../../../services/awsStationService';
 import { AWS_DATASET_UPDATED_EVENT } from '../../../../services/awsCurrentService';
@@ -59,7 +58,7 @@ export const AWSRsLayer: React.FC<AWSRsLayerProps> = ({ activeTypes, canAdjust, 
       {stations.map((sourceStation, i) => {
         const adjustment = adjustmentMap.get(awsStationIdentity('rs', sourceStation.type, sourceStation.name));
         const station = adjustment ? { ...sourceStation, ...adjustment.values } as RsStation : sourceStation;
-        return <Marker key={`rs-${station.name}-${i}`} position={[station.lat, station.lon]} icon={makeIcon(station)} eventHandlers={awsPopupHoverHandlers()}>
+        return <Marker key={`rs-${station.name}-${i}`} position={[station.lat, station.lon]} icon={makeIcon(station)}>
           <Popup closeButton closeOnClick={false} maxWidth={360} minWidth={280} className="aws-edit-popup">
             <AWSHoverCard station={station} source="rs" canAdjust={canAdjust} adjustment={adjustment} onAdjusted={handleAdjusted} useCyrillicStationNames={useCyrillicStationNames} />
           </Popup>

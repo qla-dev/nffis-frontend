@@ -110,7 +110,6 @@ export function FireMonitoringLayer({
             },
             onEachFeature: (feature, layer) => {
               layer.bindPopup(popup(feature.properties as FireEventProperties), { className: 'fire-monitoring-popup', maxWidth: 290, closeButton: false, autoClose: true });
-              layer.on({ mouseover: () => layer.openPopup(), mouseout: () => layer.closePopup() });
             },
           }).addTo(group);
         }

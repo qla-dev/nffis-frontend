@@ -2,7 +2,7 @@ import { formatUiDate } from '../../lib/i18n/uiText';
 import {tr, useTr } from '../../lib/i18n/uiText';
 
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { MapContainer, Marker, LayerGroup, GeoJSON, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, LayerGroup, GeoJSON, Popup, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet.heat';
 import { Layers, Waves, Flame, Globe2, Sun, Moon, Wind, Thermometer, Loader2, Navigation as NavIcon, Settings2, Info, ChevronRight, Check, Settings, Map as MapIcon, Satellite, Mountain, Leaf, X, Trash2, Trees, ShieldCheck, LandPlot, ThermometerSun, CloudRain, Droplets, Zap, Umbrella, Cloud, Eye, ArrowUp, Calendar, Clock, AlertTriangle, Sunrise, Sunset, Gauge, Navigation, Fan, Layers as LayersIcon, Sprout, SunDim, MoveUp, Radar, MapPin } from 'lucide-react';
@@ -1416,7 +1416,7 @@ export const GISMap: React.FC<GISMapProps> = ({
         />
         <CountryBorderReference visible={hasPlainBaseLayer} />
 
-        {/* FOREST MARKERS - Hover triggers Tooltip card, Button in Tooltip triggers Full Screen */}
+        {/* Forest markers open a detail card on click. */}
         <LayerGroup>
           {MOCK_FORESTS.map(forest => {
              if (forest.type === RegionType.LANDFILL && !activeLayers.has(MapLayer.LANDFILLS)) return null;
@@ -1440,9 +1440,9 @@ export const GISMap: React.FC<GISMapProps> = ({
                    }
                  }}
                >
-                 <Tooltip direction="top" offset={[0, -20]} opacity={1} interactive>
+                 <Popup offset={[0, -20]}>
                     <ForestHoverCard forest={forest} language={language} />
-                 </Tooltip>
+                 </Popup>
                </Marker>
              );
           })}

@@ -254,11 +254,9 @@ export const DatasetGeoJsonLayer: React.FC<DatasetGeoJsonLayerProps> = ({
         }) as any;
       }}
       onEachFeature={(feature, leafletLayer) => {
-        leafletLayer.bindTooltip(tooltipHtml(layer, feature as GeoJSON.Feature), {
-          sticky: true,
-          opacity: 1,
-          className: 'nffis-dataset-tooltip',
-        });
+        if (!onPolygonClick) {
+          leafletLayer.bindPopup(tooltipHtml(layer, feature as GeoJSON.Feature));
+        }
 
         if (onPolygonClick) {
           leafletLayer.on('click', (event: L.LeafletMouseEvent) => {

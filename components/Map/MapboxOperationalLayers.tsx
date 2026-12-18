@@ -204,15 +204,13 @@ export function MapboxOperationalLayers(props: Props) {
       .map((item) => {
         const coordinates: [number, number] = [item.coordinates[1], item.coordinates[0]];
         const element = assetMarkerElement(item.type);
-        element.addEventListener('mouseenter', () => {
+        element.setAttribute('aria-label', item.name);
+        element.addEventListener('click', (event) => {
+          event.stopPropagation();
           popupRef.current?.remove();
           popupRef.current = props.createPopup().setLngLat(coordinates).setHTML(popupHtml(item.name, [
             ['Type', item.type], ['Area', `${item.area} ha`], ['Risk', `${Math.round(item.riskScore * 100)}%`],
           ])).addTo(map);
-        });
-        element.addEventListener('mouseleave', () => { popupRef.current?.remove(); popupRef.current = null; });
-        element.addEventListener('click', (event) => {
-          event.stopPropagation();
           props.onLocationSelect?.({ name: item.name, lat: item.coordinates[0], lng: item.coordinates[1] });
         });
         return props.createMarker(element).setLngLat(coordinates).addTo(map);
@@ -241,8 +239,8 @@ export function MapboxOperationalLayers(props: Props) {
     void load(); const timer=window.setInterval(load,FIRE_REFRESH_MS);
     const click=(event:FeatureMouseEvent)=>{const feature=event.features?.[0];if(!feature)return;const p=feature.properties||{};popupRef.current?.remove();popupRef.current=props.createPopup().setLngLat((feature.geometry as GeoJSON.Point).coordinates as [number,number]).setHTML(popupHtml('Active fire',[['Status',p.status],['Peak FRP',`${p.peak_frp ?? '—'} MW`],['Detections',p.detection_count],['Municipality',p.municipality]])).addTo(map);};
     map.on('click',FIRE_LAYER,click);
-    const enter=(event:FeatureMouseEvent)=>{map.getCanvas().style.cursor='pointer';click(event);};
-    const leave=()=>{map.getCanvas().style.cursor='';popupRef.current?.remove();popupRef.current=null;};
+    const enter=()=>{map.getCanvas().style.cursor='pointer';};
+    const leave=()=>{map.getCanvas().style.cursor='';};
     map.on('mouseenter',FIRE_LAYER,enter);map.on('mouseleave',FIRE_LAYER,leave);
     return()=>{alive=false;controller?.abort();window.clearInterval(timer);map.off('click',FIRE_LAYER,click);map.off('mouseenter',FIRE_LAYER,enter);map.off('mouseleave',FIRE_LAYER,leave);remove(map,[FIRE_LAYER,SPREAD_FILL,SPREAD_LINE],[FIRE_SOURCE,SPREAD_SOURCE]);};
   },[fireSignature,map,props.canViewFireMonitoring,props.createPopup]);
@@ -260,28 +258,19 @@ export function MapboxOperationalLayers(props: Props) {
       if (existing?.signature === signature) return;
       if (existing) { existing.cancel(); existing.marker.remove(); }
       const element=awsMarkerElement(station,color,props.useCyrillicStationNames?toCyrillicScript(name):name);
-      let closeTimer: ReturnType<typeof setTimeout> | undefined;
       let stationPopup: PopupLike | null = null;
-      const cancelClose=()=>{if(closeTimer)clearTimeout(closeTimer);closeTimer=undefined;};
-      const scheduleClose=()=>{cancelClose();closeTimer=setTimeout(()=>{if(popupRef.current===stationPopup){stationPopup?.remove();popupRef.current=null;}},180);};
 
       const openStationPopup=()=>{
-        cancelClose();
         popupRef.current?.remove();popupRef.current=null;
         if(popupRootRef.current){popupRootRef.current.unmount();popupRootRef.current=null;}
         const container=document.createElement('div');const root=createRoot(container);popupRootRef.current=root;
-        container.addEventListener('mouseenter',cancelClose);
-        container.addEventListener('mouseleave',scheduleClose);
         root.render(<AWSHoverCard station={station} source={source} canAdjust={props.canAdjustAws} useCyrillicStationNames={props.useCyrillicStationNames} adjustment={adjustment} onAdjusted={value=>setAwsAdjustments(current=>[...current.filter(item=>item.id!==value.id),value])}/>);
-        const popup=props.createPopup().setLngLat(coordinates).setDOMContent(container).addTo(map).on('close',()=>{cancelClose();if(popupRootRef.current===root){root.unmount();popupRootRef.current=null;}});popupRef.current=popup;stationPopup=popup;
+        const popup=props.createPopup().setLngLat(coordinates).setDOMContent(container).addTo(map).on('close',()=>{if(popupRootRef.current===root){root.unmount();popupRootRef.current=null;}});popupRef.current=popup;stationPopup=popup;
       };
-      element.addEventListener('mouseenter',openStationPopup);
-      element.addEventListener('mouseleave',scheduleClose);
-      element.addEventListener('focus',openStationPopup);
       element.addEventListener('click',(event)=>{event.stopPropagation();openStationPopup();});
       awsMarkersRef.current.set(key, {
         marker: props.createMarker(element).setLngLat(coordinates).addTo(map),
-        cancel: () => { cancelClose(); if (stationPopup && popupRef.current === stationPopup) { stationPopup.remove(); popupRef.current = null; } },
+        cancel: () => { if (stationPopup && popupRef.current === stationPopup) { stationPopup.remove(); popupRef.current = null; } },
         signature,
       });
     };
