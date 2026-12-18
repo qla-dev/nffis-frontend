@@ -47,6 +47,13 @@ function harness(delivery: 'vector_tile' | 'geojson') {
 beforeEach(() => vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} }));
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe('GL dataset persistence', () => {
+  it('opens on the whole of Bosnia and Herzegovina', () => {
+    const h = harness('vector_tile');
+    render(<GLGISMapCore {...h.props} />);
+    const options = h.createMap.mock.calls[0][0];
+    expect(options.bounds).toEqual([[15.7, 42.5], [19.7, 45.4]]);
+    expect(options).not.toHaveProperty('zoom');
+  });
   it('retains border vector tiles across small pans, zoom events and unrelated layer toggles', async () => {
     vi.useFakeTimers();
     const h = harness('vector_tile');

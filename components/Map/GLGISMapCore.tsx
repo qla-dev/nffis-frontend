@@ -9,7 +9,7 @@ import {
   type StyleSpecification,
 } from 'maplibre-gl';
 import { ChevronRight, Info, Trees } from 'lucide-react';
-import { BIH_CENTER, REGION_STYLES, TRANSLATIONS } from '../../constants';
+import { REGION_STYLES, TRANSLATIONS } from '../../constants';
 import { Language, MapLayer, RegionType, type OpenMeteoResponse } from '../../types';
 import { fetchDatasetLayerEditFeatures, fetchDatasetLayerFeatures, type DatasetLayer } from '../../services/datasetService';
 import {
@@ -508,8 +508,9 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
       map = engine.createMap({
         container: containerRef.current,
         style: baseStyle(activeLayers),
-        center: [BIH_CENTER[1], BIH_CENTER[0]],
-        zoom: 7,
+        // Open on the whole of BiH, clear of the top bar and the FWI card.
+        bounds: [[15.7, 42.5], [19.7, 45.4]],
+        fitBoundsOptions: { padding: { top: 80, bottom: 90, left: 90, right: 60 } },
         dragRotate: false,
         pitchWithRotate: false,
         touchPitch: false,

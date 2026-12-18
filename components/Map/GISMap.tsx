@@ -1029,11 +1029,7 @@ export const GISMap: React.FC<GISMapProps> = ({
         animate: false
       });
 
-      if (isMobile) {
-        map.setView(map.getCenter(), Math.min(map.getZoom() + 1, 9), { animate: false });
-      } else {
-        map.setView(map.getCenter(), Math.min(map.getZoom() + 1, 10), { animate: false });
-      }
+      // Keep the fitted zoom so the whole of BiH stays in view.
 
       hasAppliedInitialViewportRef.current = true;
     };
