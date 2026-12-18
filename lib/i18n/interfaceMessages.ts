@@ -1,5 +1,6 @@
 /** Shared controls, maps, administration and reports. */
 const rows = `
+Entity boundaries|Granice entiteta|構成体の境界
 Station history is unavailable.|Historija stanice nije dostupna.|観測所の履歴を取得できません。
 Station adjustments are unavailable.|Korekcije mjerenja stanice nisu dostupne.|観測所の測定値の補正情報を取得できません。
 Station values could not be updated.|Vrijednosti stanice nisu se mogle ažurirati.|観測所の値を更新できませんでした。

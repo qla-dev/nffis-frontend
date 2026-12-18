@@ -188,6 +188,9 @@ describe('DatasetLayerOverlay source filters', () => {
       { ...makeLayer(2, 'Kanton Sarajevo', 'fbih'), subcategory: 'Cantons' },
       { ...makeLayer(3, 'Tuzlanski kanton', 'fbih'), subcategory: 'Cantons' },
       { ...makeLayer(4, 'Banja Luka Region', 'rs'), subcategory: 'RS Regions' },
+      { ...makeLayer(5, 'District Brcko', 'shared'), subcategory: 'Entity boundaries' },
+      { ...makeLayer(6, 'FederationBiH', 'fbih'), subcategory: 'Entity boundaries' },
+      { ...makeLayer(7, 'Republic of Srpska', 'rs'), subcategory: 'Entity boundaries' },
     ];
 
     render(
@@ -215,8 +218,17 @@ describe('DatasetLayerOverlay source filters', () => {
     expect(screen.queryByText('Kanton Sarajevo')).not.toBeInTheDocument();
     expect(screen.getByText('Banja Luka Region')).toBeInTheDocument();
 
+    const boundaries = screen.getByRole('button', { name: 'Entity boundaries (3 layers)' });
+    await interaction.click(boundaries);
+    expect(screen.queryByText('District Brcko')).not.toBeInTheDocument();
+    expect(screen.queryByText('FederationBiH')).not.toBeInTheDocument();
+    expect(screen.queryByText('Republic of Srpska')).not.toBeInTheDocument();
+    expect(screen.getByText('All administrative boundaries')).toBeInTheDocument();
+    await interaction.click(boundaries);
     const allOnButtons = screen.getAllByRole('button', { name: 'All on' });
     await interaction.click(allOnButtons[1]);
+    expect(setLayersActive).toHaveBeenCalledWith([5, 6, 7], true);
+    await interaction.click(allOnButtons[2]);
     expect(setLayersActive).toHaveBeenCalledWith([2, 3], true);
   });
 

@@ -645,7 +645,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                           return groups;
                         }, {}),
                       ).sort(([left], [right]) => {
-                        const preferredOrder = ['Cantons', 'RS Regions'];
+                        const preferredOrder = ['Entity boundaries', 'Cantons', 'RS Regions'];
                         const leftIndex = preferredOrder.indexOf(left);
                         const rightIndex = preferredOrder.indexOf(right);
                         if (leftIndex !== -1 || rightIndex !== -1) {
@@ -716,7 +716,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                                       <button
                                         type="button"
                                         aria-expanded={!isSubcategoryCollapsed}
-                                        aria-label={tr("{0} ({1} layers)", [subcategory, groupLayers.length])}
+                                        aria-label={tr("{0} ({1} layers)", [tr(subcategory), groupLayers.length])}
                                         className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1.5 text-left transition-colors hover:bg-slate-900"
                                         onClick={() => {
                                           setCollapsedSubcategories((previous) => {
@@ -729,7 +729,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                                       >
                                         <span className="flex min-w-0 items-center gap-2 text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">
                                           {isSubcategoryCollapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
-                                          <span className="truncate">{subcategory}</span>
+                                          <span className="truncate">{tr(subcategory)}</span>
                                         </span>
                                         <span className="text-[10px] font-bold text-slate-600">{groupLayers.length}</span>
                                       </button>
@@ -738,7 +738,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
                                         disabled={subcategoryHasLoadingLayer}
                                         onClick={() => setGroupLayersActive(groupLayers, !allSubcategoryLayersActive)}
                                         className="shrink-0 rounded-md border border-slate-800 px-2 py-1 text-[9px] font-black uppercase tracking-[0.08em] text-blue-400 transition-colors hover:border-blue-500/50 hover:bg-blue-600/10 disabled:cursor-wait disabled:opacity-50"
-                                        title={allSubcategoryLayersActive ? tr("Hide all {0} layers", [subcategory]) : tr("Show all {0} layers", [subcategory])}
+                                        title={allSubcategoryLayersActive ? tr("Hide all {0} layers", [tr(subcategory)]) : tr("Show all {0} layers", [tr(subcategory)])}
                                       >
                                         {allSubcategoryLayersActive ? tr("All off") : tr("All on")}
                                       </button>
