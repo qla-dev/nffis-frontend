@@ -1,4 +1,4 @@
-import { pointInPreparedMask, prepareMaskPolygons } from '../gis/geoMask';
+import { prepareMaskPolygons } from '../gis/geoMask';
 
 export interface FwiRasterPoint {
   id: string;
@@ -45,11 +45,29 @@ export function createFwiRasterSurface<TPoint extends FwiRasterPoint>(
   for (let y = 0; y < height; y += 1) {
     const lat = north - ((y + 0.5) / height) * latSpan;
     const cosLat = Math.cos((lat * Math.PI) / 180);
+    // Intersect the boundary with this latitude once, instead of traversing
+    // every polygon vertex for every cell in the row.
+    const rowMask = maskPolygons.filter(polygon => lat >= polygon.south && lat <= polygon.north).map(polygon =>
+      polygon.rings.map(ring => {
+        const crossings: number[] = [];
+        for (let i = 0, previous = ring.length - 1; i < ring.length; previous = i++) {
+          const [x, y] = ring[i];
+          const [px, py] = ring[previous];
+          if ((y > lat) !== (py > lat)) crossings.push(x + (px - x) * (lat - y) / (py - y));
+        }
+        return crossings.sort((a, b) => a - b);
+      }),
+    );
+    const insideRing = (lng: number, crossings: number[]) => {
+      let inside = false;
+      for (const crossing of crossings) if (lng < crossing) inside = !inside;
+      return inside;
+    };
 
     for (let x = 0; x < width; x += 1) {
       const cellIndex = (y * width) + x;
       const lng = west + ((x + 0.5) / width) * lngSpan;
-      if (maskPolygons.length > 0 && !pointInPreparedMask(lng, lat, maskPolygons)) {
+      if (maskPolygons.length > 0 && !rowMask.some(rings => insideRing(lng, rings[0]) && !rings.slice(1).some(hole => insideRing(lng, hole)))) {
         data[cellIndex] = FWI_NO_DATA_VALUE;
         continue;
       }

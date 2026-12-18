@@ -61,20 +61,21 @@ export function inspectFwiWeather(weather: FwiWeather, response: Pick<FwiWeather
   return { supplementaryInputs: inspectSupplementaryWeather(weather, response.date, response.supplementary_settings), bosnian, canadian, currentCanadian: calculateCanadianComparison(comparisonInputs, targetTime!), comparisonInputs, observationTime: targetTime!, precipitationDays };
 }
 
-function bosnianSurface(response: FwiWeatherResponse) {
-  return response.data.map((weather, index) => ({
-    id: String(index), ...FWI_SAMPLE_LOCATIONS[index],
-    ...inspectFwiWeather(weather, response).bosnian,
-  }));
-}
+type BosnianPoint = NonNullable<ReturnType<typeof calculateBosnianFwi>> & FwiLocation & { id: string };
+const bosnianCache = new Map<string, { expires: number; request: Promise<BosnianPoint[]> }>();
 
-const surfaceByWeather = new WeakMap<FwiWeatherResponse, ReturnType<typeof bosnianSurface>>();
-
-export async function fetchBosnianFwiSurface(date = sarajevoDate()) {
-  const response = await fetchFwiWeather(FWI_SAMPLE_LOCATIONS, date);
-  const saved = surfaceByWeather.get(response);
-  if (saved) return saved;
-  const surface = bosnianSurface(response);
-  surfaceByWeather.set(response, surface);
-  return surface;
+export function fetchBosnianFwiSurface(date = sarajevoDate()): Promise<BosnianPoint[]> {
+  const cached = bosnianCache.get(date);
+  if (cached && cached.expires > Date.now()) return cached.request;
+  const query = new URLSearchParams({ date, surface: '1' });
+  FWI_SAMPLE_LOCATIONS.forEach(location => {
+    query.append('latitude[]', String(location.lat));
+    query.append('longitude[]', String(location.lng));
+  });
+  const request = apiRequest<{ data: Array<NonNullable<ReturnType<typeof calculateBosnianFwi>>> }>(`/weather/fwi?${query}`)
+    .then(response => response.data.map((point, index) => ({ id: String(index), ...FWI_SAMPLE_LOCATIONS[index], ...point })))
+    .catch(error => { bosnianCache.delete(date); throw error; });
+  bosnianCache.set(date, { expires: date === sarajevoDate() ? Date.now() + 15 * 60_000 : Date.now() + 60 * 60_000, request });
+  while (bosnianCache.size > 366) bosnianCache.delete(bosnianCache.keys().next().value!);
+  return request;
 }

@@ -30,6 +30,9 @@ export default defineConfig(({ mode }) => {
 
     return {
       base: mode === 'production' ? '/dist/' : '/',
+      define: {
+        'import.meta.env.VITE_ENABLE_MAPBOX': JSON.stringify(env.VITE_ENABLE_MAPBOX ?? 'true'),
+      },
       server: {
         port: 3000,
         host: '0.0.0.0',
