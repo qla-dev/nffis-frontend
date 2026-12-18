@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Language, MapLayer } from '../types';
 import type { DatasetLayer } from '../services/datasetService';
 const { fetchFeatures, availability } = vi.hoisted(() => ({ fetchFeatures: vi.fn(), availability: vi.fn() }));
@@ -19,6 +19,7 @@ function harness(delivery: 'vector_tile' | 'geojson') {
   const sources = new Map<string, any>();
   const layers = new Map<string, any>();
   let west = 15;
+  const container = document.createElement('div');
   const map = {
     addControl: vi.fn(), getCanvas: () => document.createElement('canvas'),
     on: (event: string, callback: () => void) => { if (!handlers.has(event)) handlers.set(event, new Set()); handlers.get(event)!.add(callback); },
@@ -29,6 +30,7 @@ function harness(delivery: 'vector_tile' | 'geojson') {
     removeLayer: vi.fn((id: string) => layers.delete(id)), getLayer: (id: string) => layers.get(id),
     getStyle: () => ({ sources: Object.fromEntries(sources), layers: [...layers.values()] }),
     getBounds: () => ({ getWest: () => west, getSouth: () => 42, getEast: () => 20, getNorth: () => 46 }),
+    getContainer: () => container, stop: vi.fn(), project: () => ({ x: 0, y: 0 }),
     getZoom: () => 8, areTilesLoaded: () => true, remove: vi.fn(),
   };
   const layer = { id: 7, layer_kind: 'vector', data_delivery: delivery, tile_version: '1', geometry_family: 'polygon', style: { color: '#f00' }, filter_fields: [], display_name: 'Borders' } as DatasetLayer;
@@ -42,7 +44,8 @@ function harness(delivery: 'vector_tile' | 'geojson') {
   return { map, props, sources, createMap, emit: (event: string) => handlers.get(event)?.forEach(callback => callback()), pan: () => { west += .01; handlers.get('moveend')?.forEach(callback => callback()); } };
 }
 
-afterEach(() => vi.useRealTimers());
+beforeEach(() => vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} }));
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe('GL dataset persistence', () => {
   it('retains border vector tiles across small pans, zoom events and unrelated layer toggles', async () => {
     vi.useFakeTimers();

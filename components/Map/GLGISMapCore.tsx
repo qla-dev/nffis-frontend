@@ -32,6 +32,7 @@ import { BosnianFwiDateControls, archiveFwiDateRange, defaultFwiDateRange, filte
 import './fwi-location-cursor.css';
 import { LocationFwiReadout } from './LocationFwiReadout';
 import { FwiLoadingOverlay } from './FwiLoadingOverlay';
+import { FwiMapNavigation } from './FwiMapNavigation';
 import { weatherForecastIcon } from './weatherForecastIcon';
 import { fetchFwiAvailability, fetchDailyIndexAvailability, type FireWeatherProduct } from '../../services/fireMonitoringService';
 import { timelineIndexType, SUPPLEMENTARY_INDICES, indexCssGradient, indexTicks } from '../../lib/fwi/supplementaryIndices';
@@ -523,7 +524,6 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
     }
 
     mapRef.current = map;
-    map.addControl(engine.createNavigationControl(), 'bottom-right');
 
     const onLoad = () => {
       if (renderer === 'mapbox') recordApiUsage('mapbox', 'map_loads');
@@ -981,8 +981,16 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
         </div>
       )}
 
+      <div className="pointer-events-none absolute bottom-8 right-4 z-[1900] flex flex-col items-end gap-2">
+        <FwiMapNavigation language={language} disabled={fwiMapLoading || !mapReady}
+          onLocate={() => navigator.geolocation?.getCurrentPosition(position => {
+            const location: [number, number] = [position.coords.longitude, position.coords.latitude];
+            setUserLocation(location);
+            if (!mapRef.current?.getContainer().inert) mapRef.current?.flyTo({ center: location, zoom: 13, duration: 900 });
+          })}
+          onZoomIn={() => mapRef.current?.zoomIn()} onZoomOut={() => mapRef.current?.zoomOut()} />
       {fwiVisible && (
-        <div className="absolute bottom-8 right-24 z-[1900] hidden w-[min(560px,calc(100vw_-_8rem))] rounded-xl border border-slate-800 bg-slate-950/90 p-4 text-white shadow-2xl backdrop-blur-md md:block">
+        <div className="pointer-events-auto hidden w-[min(560px,calc(100vw_-_8rem))] rounded-xl border border-slate-800 bg-slate-950/90 p-4 text-white shadow-2xl backdrop-blur-md md:block">
           <div className="flex items-center justify-between gap-3">
             <div className="text-[11px] font-black">{activeLayers.has(MapLayer.FWI_BOSNIAN) ? tr("Bosnian NFFIS FWI · original formula") : indexDefinition ? indexName : tr("Canadian FWI COG · EFFIS scale")}</div>
             {displayedFwiMean != null && Number.isFinite(displayedFwiMean) && <div className="shrink-0 text-sm font-black text-orange-300" aria-live="polite">
@@ -1029,6 +1037,8 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
           {!activeLayers.has(MapLayer.FWI_BOSNIAN) && (fwiError || !fwiArchive.length) && <p role="status" className="mt-2 text-xs text-amber-300">{fwiError || (fwiLoading ? tr("Loading raster products?") : tr("No approved raster products for this date range."))}</p>}
         </div>
       )}
+
+      </div>
 
       {isReporting && (
         <div className="absolute left-20 top-20 z-[2500] rounded-xl border border-blue-400 bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-2xl">{tr("Select the incident location on the map. ")}<button onClick={onCancelReport} className="ml-4 rounded bg-white/15 px-2 py-1 hover:bg-white/25">{tr("Cancel")}</button>
@@ -1095,20 +1105,6 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
           </div>
         </div>
       )}
-
-      <button
-        type="button"
-        disabled={fwiMapLoading}
-        title={tr("My location")}
-        onClick={() => navigator.geolocation?.getCurrentPosition(position => {
-          const location: [number, number] = [position.coords.longitude, position.coords.latitude];
-          setUserLocation(location);
-          mapRef.current?.flyTo({ center: location, zoom: 13, duration: 900 });
-        })}
-        className="absolute bottom-28 right-3 z-[1900] flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl font-black text-slate-950 shadow-2xl hover:bg-blue-50"
-      >
-        ◎
-      </button>
 
       {fwiMapLoading && <FwiLoadingOverlay map={mapReady ? mapRef.current : null} label={dailyIndexType ? t.dashboard.loadingFwiRaster : t.dashboard.loadingFwi} />}
     </div>

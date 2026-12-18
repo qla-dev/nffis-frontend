@@ -40,6 +40,7 @@ import { BH_FWI_CSS_GRADIENT } from '../../lib/fwi/bhFwiColorScale';
 import './fwi-location-cursor.css';
 import { LocationFwiReadout } from './LocationFwiReadout';
 import { FwiLoadingOverlay } from './FwiLoadingOverlay';
+import { FwiMapNavigation } from './FwiMapNavigation';
 import { weatherForecastIcon } from './weatherForecastIcon';
 import { FwiScaleLabels, FWI_LEGEND_SCALE, IndexScaleLabels } from './FwiScaleLabels';
 import { classifyEffisFwi, EFFIS_FWI_DISPLAY_MAX, EFFIS_FWI_TICKS } from '../../lib/fwi/effisFwiScale';
@@ -2078,9 +2079,13 @@ export const GISMap: React.FC<GISMapProps> = ({
         </div>
       )}
 
-      {/* FWI Legend Scale */}
+      <div className="pointer-events-none absolute bottom-8 right-4 z-[2000] flex flex-col items-end gap-2">
+        <div ref={gpsFabRef}>
+          <FwiMapNavigation language={language} disabled={fwiMapLoading || !map} locating={isLocating}
+            onLocate={handleLocateMe} onZoomIn={() => map?.zoomIn()} onZoomOut={() => map?.zoomOut()} />
+        </div>
       {activeFwiLayerInfo && (
-        <div className="absolute bottom-8 right-24 z-[2000] hidden md:flex flex-col bg-slate-950/90 backdrop-blur-md border border-slate-800 p-4 rounded-xl shadow-2xl w-[min(560px,calc(100vw_-_8rem))] animate-in slide-in-from-right-2 duration-300">
+        <div className="pointer-events-auto hidden md:flex flex-col bg-slate-950/90 backdrop-blur-md border border-slate-800 p-4 rounded-xl shadow-2xl w-[min(560px,calc(100vw_-_8rem))] animate-in slide-in-from-right-2 duration-300">
           <div className="mb-2 flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <div className="w-2.5 h-2.5 rounded-full shadow-[0_0_8px_rgba(249,115,22,0.55)]" style={{ background: activeFwiLayerInfo.iconGradient }} />
@@ -2178,20 +2183,10 @@ export const GISMap: React.FC<GISMapProps> = ({
         </div>
       )}
 
+      </div>
+
       {/* Dynamic map scale */}
       <MapScaleControl map={map} />
-
-      {/* GPS FAB */}
-      <div ref={gpsFabRef} className="absolute bottom-8 right-6 z-[2000]">
-        <button 
-          onClick={handleLocateMe}
-          disabled={fwiMapLoading}
-          title={tr("My Location")}
-          className="w-12 h-12 bg-white text-slate-950 rounded-full shadow-2xl flex items-center justify-center hover:bg-blue-50 active:scale-95 transition-all"
-        >
-          {isLocating ? <Loader2 size={20} className="animate-spin" /> : <NavIcon size={20} className="fill-current" />}
-        </button>
-      </div>
 
       {/* Incident Reporting Banner - Relocated to top instead of status panel */}
       {isReporting && (
