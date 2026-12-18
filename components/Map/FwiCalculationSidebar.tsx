@@ -16,15 +16,19 @@ type Inspection = ReturnType<typeof inspectFwiWeather>;
 type AuditPoint = { lat: number; lng: number; calculation: CanadianFwiStep };
 interface Props {
   isSuperAdmin: boolean; date: string; location: FwiLocation | null;
+  nationalOverviewRequest?: number;
   onDateChange: (date: string) => void; onPickLocation: () => void; onClose: () => void;
 }
 const number = formatUiNumber;
 const rowsClass = 'w-full text-xs [&_td]:border-b [&_td]:border-slate-800 [&_td]:py-2 [&_td:last-child]:text-right [&_td:last-child]:font-mono';
 
-export function FwiCalculationSidebar({ isSuperAdmin, date, location, onDateChange, onPickLocation, onClose }: Props) {
+export function FwiCalculationSidebar({ isSuperAdmin, date, location, nationalOverviewRequest, onDateChange, onPickLocation, onClose }: Props) {
   const tr = useTr();
   const [activeTab, setActiveTab] = useState<'calculations' | 'comparison'>('calculations');
   const [mode, setMode] = useState<'point' | 'average'>(location ? 'point' : 'average');
+  useEffect(() => {
+    if (nationalOverviewRequest !== undefined) setMode('average');
+  }, [nationalOverviewRequest]);
   const [inspections, setInspections] = useState<Inspection[]>([]);
   const [sampleIndex, setSampleIndex] = useState(0);
   const [source, setSource] = useState('');
@@ -143,7 +147,6 @@ export function FwiCalculationSidebar({ isSuperAdmin, date, location, onDateChan
       {!location ? <button type="button" disabled className="w-full rounded-xl border border-slate-700 p-4 text-left text-sm font-bold text-slate-400 opacity-50">{tr("Saved Canadian map (optional reference)")}</button> : <details className="rounded-xl border border-slate-700 p-4"><summary className="cursor-pointer text-sm font-bold text-slate-300">{tr("Saved Canadian map (optional reference)")}</summary><h3 className="text-sm font-bold text-orange-300">{tr("Canadian FWI COG · saved product")}</h3>{archiveError ? <p role="alert" className="mt-2 text-xs text-red-300">{tr(archiveError)}</p> : !availabilityLoaded ? <p role="status" className="mt-2 text-xs">{tr("Checking saved map dates...")}</p> : !product ? <><p className="mt-2 text-xs">{tr("No Canadian COG is saved for ")}{date}.</p><p className="mt-2 text-xs text-slate-400">{tr("This refers only to the saved map archive. The Formula comparison tab calculates Canadian FWI directly and does not require a saved raster.")}</p></> : archive ? <><div className="my-3 text-3xl font-bold text-white">{number(archive.value)}</div><p className="mb-3 text-xs text-slate-400">{mode === 'average' ? tr("Saved grid mean; detailed inputs below are for the grid point nearest the selected Bosnian sample") : tr("Nearest saved grid point: {0}, {1}", [archive.point?.[1].toFixed(4), archive.point?.[0].toFixed(4)])} · {product.valid_at}</p>{archive.audit ? <CanadianSteps step={archive.audit} /> : <p className="text-xs text-amber-300">{tr(archive.message) || tr("Exact input records are unavailable for this older Canadian product.")}{tr(" New products retain weather inputs, previous moisture codes and all intermediate indices.")}</p>}</> : <p role="status" className="mt-2 text-xs">{tr("Loading saved product…")}</p>}</details>}
       <SavedSupplementaryCalculation date={date} location={targets[sampleIndex] ?? null} national={mode === 'average'} />
       {selected && !displayedCanadian && <p role="status" className="text-xs text-amber-300">{tr("Canadian current-weather calculation requires a complete 24-hour rainfall window. Use the Formula comparison tab to enter the missing parameter.")}</p>}
-      {selected?.canadian && <details><summary className="cursor-pointer text-sm font-bold">{tr("Canadian point recalculation · ")}{targets[sampleIndex]?.name}</summary><p className="my-3 text-xs text-slate-400">{tr("Independent replay of the available local-noon weather observations, initialized with FFMC 85, DMC 6 and DC 15. This is not the saved COG value; its weather window and initial state can differ.")}</p><div className="text-lg font-bold">FWI {number(selected.canadian.fwi)}</div><p className="my-2 text-xs">{selected.canadian.observationCount}{tr(" daily updates. FFMC → DMC → DC → ISI → BUI → FWI.")}</p>{selected.canadian.steps.map(step => <details key={step.time} className="mt-2 rounded-lg border border-slate-800 p-2"><summary className="cursor-pointer text-xs">{step.time}{tr(" · FWI ")}{number(step.fwi)}</summary><CanadianSteps step={step} /></details>)}</details>}
       </div>
     </div>
   </aside>;

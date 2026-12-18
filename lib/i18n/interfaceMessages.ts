@@ -1,5 +1,8 @@
 /** Shared controls, maps, administration and reports. */
 const rows = `
+Canadian FWI|Kanadski FWI|カナダ方式FWI
+No daily Canadian FWI observations are available for the selected location and date.|Nema dostupnih dnevnih opažanja za kanadski FWI za odabranu lokaciju i datum.|選択した地点と日付のカナダ方式FWIの日次観測データはありません。
+Unable to load Canadian FWI calculations.|Učitavanje proračuna kanadskog FWI nije uspjelo.|カナダ方式FWIの計算結果を読み込めませんでした。
 No measurements available for this station.|Za ovu stanicu nema dostupnih mjerenja.|この観測所の測定データはありません。
 No saved BH FWI for this date.|Nema spremljenog BH FWI za ovaj datum.|この日付の保存済みBH FWIはありません。
 Unable to load BH FWI.|Učitavanje BH FWI nije uspjelo.|BH FWIを読み込めませんでした。

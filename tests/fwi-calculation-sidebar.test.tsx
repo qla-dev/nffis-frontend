@@ -41,7 +41,7 @@ describe('superadmin calculation sidebar', () => {
     await screen.findAllByText('ISI estimate');
     await waitFor(() => expect(screen.getByText('No Canadian COG is saved for 2026-10-09.')).toBeInTheDocument());
     expect(screen.queryByText('Canadian archive is unavailable.')).not.toBeInTheDocument();
-    expect(screen.getByText('Canadian point recalculation · Tuzla')).toBeInTheDocument();
+    expect(screen.queryByText('Canadian point recalculation · Tuzla')).not.toBeInTheDocument();
   });
   it('places the formula comparison in its own tab and shows Canadian calculation details', async () => {
     fetchAvailability.mockResolvedValue({ data: [] });

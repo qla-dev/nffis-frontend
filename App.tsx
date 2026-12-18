@@ -53,6 +53,7 @@ const mapRenderers = {
 };
 const DatasetLayerOverlay = lazy(() => import('./components/Layers/DatasetLayerOverlay').then(module => ({ default: module.DatasetLayerOverlay })));
 const StatisticsDashboard = lazy(() => import('./components/Statistics/StatisticsDashboard'));
+const CanadianFwiStatistics = lazy(() => import('./components/Statistics/CanadianFwiStatistics'));
 const FwiHistoryViewer = lazy(() => import('./components/Pdr/HistoryViewer').then(({ HistoryViewer }) => ({ default: HistoryViewer })));
 const AwsUploadScreen = lazy(() => import('./components/AwsUploadPanel').then(({ AwsUploadPanel }) => ({ default: AwsUploadPanel })));
 const FireMonitoringDashboard = lazy(() => import('./components/FireMonitoring/OperationalFireDashboard'));
@@ -178,7 +179,9 @@ const App: React.FC = () => {
   const [fwiDetailsOpen, setFwiDetailsOpen] = useState(false);
   // A PDR report shows its own header (back link, reference and title) instead of the module title.
   const [pdrReportOpen, setPdrReportOpen] = useState(() => parsePdrHash(window.location.hash)?.page === 'report');
-  const [statisticsHistoryOpen, setStatisticsHistoryOpen] = useState(() => parsePdrHash(window.location.hash)?.page === 'history');
+  const [statisticsTab, setStatisticsTab] = useState<'statistics' | 'history' | 'canadian'>(() => parsePdrHash(window.location.hash)?.page === 'history' ? 'history' : 'statistics');
+  const statisticsHistoryOpen = statisticsTab === 'history';
+  const [nationalOverviewRequest, setNationalOverviewRequest] = useState(0);
   const [fwiCalculationDate, setFwiCalculationDate] = useState(sarajevoDate);
   const [fwiMapDate, setFwiMapDate] = useState<string | undefined>();
   const [fwiLocation, setFwiLocation] = useState<FwiLocation | null>(null);
@@ -252,7 +255,7 @@ const App: React.FC = () => {
       const route = parsePdrHash(window.location.hash);
       setPdrReportOpen(route?.page === 'report');
       if (route?.page === 'history') {
-        setStatisticsHistoryOpen(true);
+        setStatisticsTab('history');
         setState(prev => ({ ...prev, view: 'stats' }));
       } else if (route) {
         setState(prev => prev.view === 'pdr' ? prev : { ...prev, view: 'pdr' });
@@ -870,6 +873,7 @@ const App: React.FC = () => {
 
         {authUser && isSuperAdmin && (state.view === 'map' || (state.view === 'stats' && statisticsHistoryOpen && canViewPdr)) && fwiDetailsOpen && !isPickingFwiLocation && <FwiCalculationSidebar
           isSuperAdmin={isSuperAdmin} date={fwiCalculationDate} location={fwiLocation} onDateChange={changeFwiDate}
+          nationalOverviewRequest={state.view === 'stats' ? nationalOverviewRequest : undefined}
           onPickLocation={() => { handleSetView('map'); setIsPickingFwiLocation(true); }} onClose={() => { setFwiDetailsOpen(false); setIsPickingFwiLocation(false); }} />}
         {authUser && isSuperAdmin && state.view === 'map' && isPickingFwiLocation && <div className="absolute left-20 top-24 z-[2600] rounded-xl bg-purple-700 px-4 py-3 text-sm text-white">{tr("Select an FWI location on the map.")}<button onClick={() => setIsPickingFwiLocation(false)} className="ml-4 rounded border border-white/40 px-2 py-1">{tr("Cancel")}</button></div>}
         {state.view !== 'map' && (
@@ -892,14 +896,22 @@ const App: React.FC = () => {
                 <AwsUploadScreen isDarkMode={state.isDarkMode} />
               </Suspense>}
               {state.view === 'stats' && <>
-                {canViewPdr && <div role="tablist" className="mb-4 flex flex-wrap gap-2">
-                  {([[false, 'Statistics'], [true, 'FWI history']] as const).map(([history, label]) => (
-                    <button key={label} type="button" role="tab" aria-selected={statisticsHistoryOpen === history} aria-pressed={statisticsHistoryOpen === history} onClick={() => setStatisticsHistoryOpen(history)} className="rounded-lg border border-slate-500/40 px-4 py-2 text-sm font-bold aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white">{tr(label)}</button>
+                {(canViewPdr || (isSuperAdmin && canViewFwi)) && <div role="tablist" className="mb-4 flex flex-wrap gap-2">
+                  {([{ id: 'statistics', label: 'Statistics', visible: true },
+                    { id: 'history', label: 'FWI history', visible: canViewPdr },
+                    { id: 'canadian', label: 'Canadian FWI', visible: isSuperAdmin && canViewFwi }] as const).filter(tab => tab.visible).map(tab => (
+                    <button key={tab.id} type="button" role="tab" aria-selected={statisticsTab === tab.id} aria-pressed={statisticsTab === tab.id} onClick={() => { setStatisticsTab(tab.id); setFwiDetailsOpen(false); }} className="rounded-lg border border-slate-500/40 px-4 py-2 text-sm font-bold aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white">{tr(tab.label)}</button>
                   ))}
                 </div>}
                 <Suspense fallback={<ScreenLoader label={tr("Loading statistics")} />}>
                   {canViewPdr && statisticsHistoryOpen
-                    ? <FwiHistoryViewer language={state.language} isDarkMode={state.isDarkMode} onFwiTimelineSelect={isSuperAdmin ? date => changeFwiDate(date, true) : undefined} />
+                    ? <FwiHistoryViewer language={state.language} isDarkMode={state.isDarkMode} onFwiTimelineSelect={isSuperAdmin ? date => {
+                      setFwiLocation(null);
+                      setNationalOverviewRequest(value => value + 1);
+                      changeFwiDate(date, true);
+                    } : undefined} />
+                    : statisticsTab === 'canadian' && isSuperAdmin && canViewFwi
+                      ? <CanadianFwiStatistics language={state.language} isDarkMode={state.isDarkMode} initialDate={fwiCalculationDate} location={fwiLocation} />
                     : <StatisticsDashboard language={state.language} isDarkMode={state.isDarkMode} />}
                 </Suspense>
               </>}
