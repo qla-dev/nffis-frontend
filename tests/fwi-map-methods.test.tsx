@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { MapLayer } from '../types';
 const { surface, originalRaster, cogRaster, products, datasetFeatures } = vi.hoisted(() => ({ surface: vi.fn(), originalRaster: vi.fn(), cogRaster: vi.fn(), products: vi.fn(), datasetFeatures: vi.fn() }));
@@ -40,6 +40,35 @@ describe('FWI method separation on native maps', () => {
     expect(products).not.toHaveBeenCalled();
     view.unmount();
   });
+  it('keeps Bosnian loading active until the new raster source is ready', async () => {
+    surface.mockResolvedValue([{ id: '1', lat: 44, lng: 18, fwi: 9 }]);
+    originalRaster.mockResolvedValue(image());
+    const p = props(MapLayer.FWI_BOSNIAN);
+    const loading = vi.fn();
+    const frameReady = vi.fn();
+    const map = Object.assign(p.map, {
+      isSourceLoaded: vi.fn(() => true), setPaintProperty: vi.fn(), removeLayer: vi.fn(), removeSource: vi.fn(),
+    });
+    vi.mocked(map.getLayer).mockImplementation(id => id ? {} as ReturnType<typeof map.getLayer> : undefined);
+    const view = render(<MapboxOperationalLayers {...p} fwiDate="2026-09-20" onFwiLoadingChange={loading} onBosnianFrameReady={frameReady} />);
+    await waitFor(() => expect(map.addSource).toHaveBeenCalledTimes(1));
+    const complete = (index: number) => {
+      const sourceId = vi.mocked(map.addSource).mock.calls[index][0];
+      const listener = vi.mocked(map.on).mock.calls.filter(([event]) => event === 'sourcedata')[index][1];
+      act(() => (listener as unknown as (event: { sourceId: string }) => void)({ sourceId }));
+    };
+    expect(loading.mock.lastCall).toEqual([true]);
+    complete(0);
+    expect(loading.mock.lastCall).toEqual([false]);
+    view.rerender(<MapboxOperationalLayers {...p} fwiDate="2026-09-21" onFwiLoadingChange={loading} onBosnianFrameReady={frameReady} />);
+    await waitFor(() => expect(map.addSource).toHaveBeenCalledTimes(2));
+    expect(loading.mock.lastCall).toEqual([true]);
+    expect(frameReady.mock.lastCall).toEqual(['2026-09-20']);
+    complete(1);
+    expect(frameReady.mock.lastCall).toEqual(['2026-09-21']);
+    expect(loading.mock.lastCall).toEqual([false]);
+  });
+
   it('renders only the selected Canadian COG without calling the original calculation', async () => {
     cogRaster.mockResolvedValue(image());
     const boundary = { type: 'FeatureCollection', features: [] };

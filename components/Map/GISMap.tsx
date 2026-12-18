@@ -39,6 +39,7 @@ import type { MapPerformanceMetrics } from '../../lib/gis/mapRendererPoc';
 import { BH_FWI_CSS_GRADIENT, BH_FWI_RASTER_BOUNDS } from '../../lib/fwi/bhFwiColorScale';
 import './fwi-location-cursor.css';
 import { LocationFwiReadout } from './LocationFwiReadout';
+import { FwiLoadingOverlay } from './FwiLoadingOverlay';
 import { weatherForecastIcon } from './weatherForecastIcon';
 import { FwiScaleLabels, FWI_LEGEND_SCALE, IndexScaleLabels } from './FwiScaleLabels';
 import { classifyEffisFwi, EFFIS_FWI_DISPLAY_MAX, EFFIS_FWI_TICKS } from '../../lib/fwi/effisFwiScale';
@@ -586,7 +587,11 @@ export const GISMap: React.FC<GISMapProps> = ({
   const [activeFireEvents, setActiveFireEvents] = useState<FireEventProperties[]>([]);
   const [isSpreadLegendExpanded, setIsSpreadLegendExpanded] = useState(false);
   const [isLoadingFwi, setIsLoadingFwi] = useState(false);
-  const finishFwiRender = useCallback(() => setIsLoadingFwi(false), []);
+  const requestedBosnianDate = useRef<string | undefined>(undefined);
+  requestedBosnianDate.current = fwiDate ?? sarajevoDate();
+  const finishFwiRender = useCallback(() => {
+    if (bosnianFrameDate === requestedBosnianDate.current) setIsLoadingFwi(false);
+  }, [bosnianFrameDate]);
   const [allFwiArchive, setAllFwiArchive] = useState<FireWeatherProduct[]>([]);
   const [fwiRange, setFwiRange] = useState<FwiDateRange>(defaultFwiDateRange);
   const fwiArchive = useMemo(() => filterFwiProducts(allFwiArchive, fwiRange), [allFwiArchive, fwiRange]);
@@ -1075,7 +1080,10 @@ export const GISMap: React.FC<GISMapProps> = ({
 
   const bosnianVisible = canViewFwi && activeLayers.has(MapLayer.FWI_BOSNIAN);
   useEffect(() => {
-    if (!bosnianVisible) return;
+    if (!bosnianVisible) {
+      setIsLoadingFwi(false);
+      return;
+    }
     let alive = true;
     setIsLoadingFwi(true);
     const requestedDate = fwiDate ?? sarajevoDate();
@@ -2193,25 +2201,8 @@ export const GISMap: React.FC<GISMapProps> = ({
         </div>
       )}
 
-      {/* FWI Loading Overlay */}
-      {isLoadingFwi && (
-        <div className="fixed inset-0 z-[10000] bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center gap-8 animate-in fade-in duration-500">
-          <div className="relative flex items-center justify-center">
-             <div className="absolute w-32 h-32 bg-blue-600/20 rounded-full blur-3xl animate-pulse" />
-             <Loader2 size={64} className="text-blue-500 animate-spin relative z-10" strokeWidth={2.5} />
-          </div>
-          <div className="flex flex-col items-center gap-4 relative z-10">
-            <h2 className="text-3xl md:text-5xl font-black text-white tracking-[0.2em] uppercase drop-shadow-2xl flex items-center gap-6">
-              {t.dashboard.calculatingFwi}
-              <div className="flex gap-2 items-center h-full pt-2">
-                 <div className="w-3 h-3 rounded-full bg-blue-500 animate-bounce [animation-delay:-0.3s] shadow-[0_0_15px_rgba(59,130,246,0.5)]" />
-                 <div className="w-3 h-3 rounded-full bg-blue-500 animate-bounce [animation-delay:-0.15s] shadow-[0_0_15px_rgba(59,130,246,0.5)]" />
-                 <div className="w-3 h-3 rounded-full bg-blue-500 animate-bounce shadow-[0_0_15px_rgba(59,130,246,0.5)]" />
-              </div>
-            </h2>
-          </div>
-        </div>
-      )}
+      {bosnianVisible && isLoadingFwi && <FwiLoadingOverlay label={t.dashboard.calculatingFwi} />}
+
     </div>
   );
 };

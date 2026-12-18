@@ -312,7 +312,10 @@ export function MapboxOperationalLayers(props: Props) {
     const bosnian = props.canViewFwi && activeLayers.has(MapLayer.FWI_BOSNIAN);
     const requestedDate = props.fwiDate ?? sarajevoDate();
     const type = timelineIndexType(activeLayers);
-    if (!fwiActive) return;
+    if (!fwiActive) {
+      props.onFwiLoadingChange?.(false);
+      return;
+    }
     let alive = true;
     let disposePending: (() => void) | undefined;
     const controller = new AbortController();

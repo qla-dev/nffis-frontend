@@ -30,6 +30,7 @@ import { GLMapScaleControl } from './GLMapScaleControl';
 import { BosnianFwiDateControls, archiveFwiDateRange, defaultFwiDateRange, filterFwiProducts, FwiDateRangePicker, FwiDateTimeline, type FwiDateRange } from './FwiDateTimeline';
 import './fwi-location-cursor.css';
 import { LocationFwiReadout } from './LocationFwiReadout';
+import { FwiLoadingOverlay } from './FwiLoadingOverlay';
 import { weatherForecastIcon } from './weatherForecastIcon';
 import { fetchFwiAvailability, fetchDailyIndexAvailability, type FireWeatherProduct } from '../../services/fireMonitoringService';
 import { timelineIndexType, SUPPLEMENTARY_INDICES, indexCssGradient, indexTicks } from '../../lib/fwi/supplementaryIndices';
@@ -1103,6 +1104,8 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
         ◎
       </button>
 
+      {canViewFwi && activeLayers.has(MapLayer.FWI_BOSNIAN) && fwiRasterLoading
+        && <FwiLoadingOverlay label={t.dashboard.calculatingFwi} />}
     </div>
   );
 };
