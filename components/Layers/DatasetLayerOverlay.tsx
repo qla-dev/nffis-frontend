@@ -122,6 +122,7 @@ function sourceLabel(source: string): string {
  * FBiH in the source tree, so it must be detected before the entity folders.
  */
 function sourceGroups(layer: DatasetLayer): string[] {
+  if (layer.subcategory === 'Cantons') return ['fbih', 'cantons'];
   const sourcePath = layer.source_path?.toLocaleLowerCase() || '';
   const cantonFolder = cantonSourceFolder(layer);
 

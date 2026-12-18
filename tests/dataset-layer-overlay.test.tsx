@@ -108,6 +108,7 @@ describe('DatasetLayerOverlay source filters', () => {
       makeLayer(1, 'Sarajevo forest', 'fbih', '10_FBiH data/Cantons/09_KantonSarajevo/forest.shp'),
       makeLayer(2, 'Federation roads', 'fbih', '10_FBiH data/roads.shp'),
       makeLayer(3, 'RS roads', 'rs', '20_RS data/roads.shp'),
+      { ...makeLayer(4, 'Tuzlanski kanton', 'fbih', 'Derived from public.bih_administrative_boundaries'), subcategory: 'Cantons' },
     ];
 
     render(
@@ -128,11 +129,12 @@ describe('DatasetLayerOverlay source filters', () => {
     );
 
     await interaction.click(screen.getByRole('button', { name: 'Layer filters' }));
-    await interaction.click(screen.getByRole('button', { name: /Cantons/ }));
+    await interaction.click(screen.getAllByRole('button', { name: /^Cantons/ })[0]);
 
     expect(screen.getByText('Sarajevo forest')).toBeInTheDocument();
     expect(screen.queryByText('Federation roads')).not.toBeInTheDocument();
     expect(screen.queryByText('RS roads')).not.toBeInTheDocument();
+    expect(screen.getByText('Tuzlanski kanton')).toBeInTheDocument();
   });
 
   it('keeps a cross-entity municipality layer visible for both entity source filters', async () => {
