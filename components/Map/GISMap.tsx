@@ -1014,7 +1014,11 @@ export const GISMap: React.FC<GISMapProps> = ({
         applyOverlayPadding(statusPanelRef.current, ['top']);
         applyOverlayPadding(mapControlsRef.current, ['top']);
         applyOverlayPadding(legendPanelRef.current, ['left'], 0.4);
-        applyOverlayPadding(gpsFabRef.current, ['bottom']);
+        // The map buttons sit above the FWI timeline card on desktop. Reserve
+        // only the buttons' own strip at the bottom; measuring their top edge
+        // would also reserve the card's height and push BiH towards the top.
+        const gpsFab = gpsFabRef.current?.getBoundingClientRect();
+        if (gpsFab) padding.bottom = Math.max(padding.bottom, gpsFab.height + 32 + edgeGap);
       }
       applyOverlayPadding(reportingBannerRef.current, ['top']);
 
