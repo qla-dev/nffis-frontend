@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Map, ListFilter, AlertTriangle, BarChart3, ShieldCheck, Globe, Settings, HelpCircle, LogOut, UserRound, Flame, UploadCloud, Calculator, FileSpreadsheet, PenTool } from 'lucide-react';
+import { Map, ListFilter, AlertTriangle, BarChart3, ShieldCheck, Globe, Settings, LogOut, UserRound, Flame, UploadCloud, Calculator, FileSpreadsheet, PenTool } from 'lucide-react';
 import { pdrText } from '../lib/pdr/i18n';
 import { Language, AppState } from '../types';
 import { TRANSLATIONS } from '../constants';
@@ -129,7 +129,6 @@ export const Navigation: React.FC<NavProps> = ({
              />
              {onOpenMapSettings && <NavItem icon={Settings} label={tr('Map settings')} onClick={onOpenMapSettings} />}
              <NavItem icon={ShieldCheck} label={t.system} id="admin" onClick={canViewUsers ? undefined : () => {}} />
-             <NavItem icon={HelpCircle} label={t.support} onClick={() => {}} />
              <NavItem icon={UserRound} label={`${user.username} · ${user.role?.name || "No role"}${isSuperAdmin ? " · " + tr("API usage") : ''}`} onClick={() => isSuperAdmin && setShowApiUsage(true)} />
              <NavItem icon={LogOut} label={"Sign out"} onClick={onLogout} color="text-red-400" />
            </div>

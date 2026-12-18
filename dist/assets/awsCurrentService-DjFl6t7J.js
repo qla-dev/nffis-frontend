@@ -1,1 +1,0 @@
-import{A as a}from"./index-BME4lrpu.js";const e="nffis:aws-dataset-updated";async function n(){const t=await fetch(`${a}/aws`,{credentials:"include",headers:{Accept:"application/json"}});if(t.status===404)return null;if(!t.ok)throw new Error(`AWS dataset unavailable (${t.status}).`);return await t.json()}export{e as A,n as f};
