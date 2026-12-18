@@ -1,5 +1,6 @@
 /** Shared controls, maps, administration and reports. */
 const rows = `
+No measurements available for this station.|Za ovu stanicu nema dostupnih mjerenja.|この観測所の測定データはありません。
 No saved BH FWI for this date.|Nema spremljenog BH FWI za ovaj datum.|この日付の保存済みBH FWIはありません。
 Unable to load BH FWI.|Učitavanje BH FWI nije uspjelo.|BH FWIを読み込めませんでした。
 Access|Pristup|アクセス

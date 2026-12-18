@@ -110,6 +110,10 @@ export const AWSHoverCard: React.FC<AWSHoverCardProps> = ({ station, source, can
       </div>
       <div className="my-3 border-t border-slate-800" />
 
+      {mode === 'view' && visibleFields.length === 0 && (
+        <p className="mb-3 text-xs text-slate-400">{tr("No measurements available for this station.")}</p>
+      )}
+
       {mode === 'history' ? (
         <div>
           <div className="mb-3 flex items-center justify-between"><span className="flex items-center gap-1.5 text-xs font-bold text-white"><Clock3 size={14} />{tr(" History")}</span><button type="button" onClick={() => setMode('view')} className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"><X size={14} /></button></div>

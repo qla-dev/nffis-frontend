@@ -106,7 +106,7 @@ export const AWSFBiHLayer: React.FC<AWSFBiHLayerProps> = ({ activeTypes, canAdju
             position={coords}
             icon={makeIcon(station)}
           >
-            <Popup closeButton closeOnClick={false} maxWidth={360} minWidth={280} className="aws-edit-popup">
+            <Popup autoPan={false} closeButton closeOnClick={false} maxWidth={360} minWidth={280} className="aws-edit-popup">
               <AWSHoverCard station={station} source="fbih" canAdjust={canAdjust} adjustment={adjustment} onAdjusted={handleAdjusted} useCyrillicStationNames={useCyrillicStationNames} />
             </Popup>
           </Marker>

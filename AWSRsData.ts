@@ -97,9 +97,8 @@ async function scrapeRsFeed(): Promise<RsScrapedData> {
   const stations: RsStation[] = locations
     .filter((loc: any) => loc.lat && loc.lat !== '0' && loc.lon && loc.lon !== '0')
     .map((loc: any) => {
-      const obsArr: any[] = Array.isArray(loc?.observations?.observation)
-        ? loc.observations.observation
-        : [];
+      const observations = loc?.observations?.observation;
+      const obsArr = Array.isArray(observations) ? observations : observations ? [observations] : [];
       const latest = obsArr[obsArr.length - 1] ?? null;
       return {
         type: 'meteo' as const,

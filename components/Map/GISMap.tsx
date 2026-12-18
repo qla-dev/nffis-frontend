@@ -41,6 +41,7 @@ import './fwi-location-cursor.css';
 import { LocationFwiReadout } from './LocationFwiReadout';
 import { FwiLoadingOverlay } from './FwiLoadingOverlay';
 import { FwiMapNavigation } from './FwiMapNavigation';
+import { LeafletPopupPlacement } from './LeafletPopupPlacement';
 import { weatherForecastIcon } from './weatherForecastIcon';
 import { FwiScaleLabels, FWI_LEGEND_SCALE, IndexScaleLabels } from './FwiScaleLabels';
 import { classifyEffisFwi, EFFIS_FWI_DISPLAY_MAX, EFFIS_FWI_TICKS } from '../../lib/fwi/effisFwiScale';
@@ -1441,7 +1442,7 @@ export const GISMap: React.FC<GISMapProps> = ({
                    }
                  }}
                >
-                 <Popup offset={[0, -20]}>
+                 <Popup autoPan={false}>
                     <ForestHoverCard forest={forest} language={language} />
                  </Popup>
                </Marker>
@@ -1450,6 +1451,7 @@ export const GISMap: React.FC<GISMapProps> = ({
         </LayerGroup>
 
         {userPos && <Marker position={userPos} icon={UserIcon} />}
+        <LeafletPopupPlacement />
       </MapContainer>
 
       {/* --- FULL SCREEN WEATHER DASHBOARD OVERLAY --- */}

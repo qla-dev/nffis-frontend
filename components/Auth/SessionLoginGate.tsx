@@ -1,6 +1,6 @@
 import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useState, type FormEvent } from 'react';
-import { Loader2, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { Loader2, ShieldCheck } from 'lucide-react';
 import { login, type AuthUser } from '@/lib/auth/session';
 
 interface SessionLoginGateProps {
@@ -47,9 +47,9 @@ export const SessionLoginGate: React.FC<SessionLoginGateProps> = ({ user, checki
           <div className="mx-auto mb-4 w-44">
             <img src="/branding/nffis-logo-white.png" alt="NFFIS" className="h-auto w-full" />
           </div>
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600/15 text-blue-400 ring-1 ring-blue-500/30">
-            {checking ? <Loader2 size={22} className="animate-spin" /> : <LockKeyhole size={22} />}
-          </div>
+          {checking && <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600/15 text-blue-400 ring-1 ring-blue-500/30">
+            <Loader2 size={22} className="animate-spin" aria-hidden="true" />
+          </div>}
           <div className="flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-blue-400">
             <ShieldCheck size={13} />{tr("NFFIS secure session ")}</div>
           <h2 className="mt-3 text-2xl font-black tracking-tight text-white">

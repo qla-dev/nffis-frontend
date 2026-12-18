@@ -109,7 +109,7 @@ export function FireMonitoringLayer({
               return L.circleMarker(latlng, { radius: Math.max(7, Math.min(17, 7 + Math.sqrt(event.peak_frp ?? 0))), color: '#fff', weight: 1.5, fillColor: color(event), fillOpacity: event.is_active ? 0.9 : 0.45 });
             },
             onEachFeature: (feature, layer) => {
-              layer.bindPopup(popup(feature.properties as FireEventProperties), { className: 'fire-monitoring-popup', maxWidth: 290, closeButton: false, autoClose: true });
+              layer.bindPopup(popup(feature.properties as FireEventProperties), { autoPan: false, className: 'fire-monitoring-popup', maxWidth: 290, closeButton: false, autoClose: true });
             },
           }).addTo(group);
         }

@@ -255,7 +255,7 @@ export const DatasetGeoJsonLayer: React.FC<DatasetGeoJsonLayerProps> = ({
       }}
       onEachFeature={(feature, leafletLayer) => {
         if (!onPolygonClick) {
-          leafletLayer.bindPopup(tooltipHtml(layer, feature as GeoJSON.Feature));
+          leafletLayer.bindPopup(tooltipHtml(layer, feature as GeoJSON.Feature), { autoPan: false });
         }
 
         if (onPolygonClick) {

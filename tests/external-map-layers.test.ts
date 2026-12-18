@@ -13,7 +13,7 @@ describe('external map layers', () => {
   it('uses a key-free OpenStreetMap fallback instead of unkeyed CARTO tiles', () => {
     expect(OPENSTREETMAP_BASE_LAYER.url).toBe('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
     expect(OPENSTREETMAP_BASE_LAYER.attribution).toContain('openstreetmap.org/copyright');
-    expect(OPENSTREETMAP_BASE_LAYER.className).toBe('nffis-positron-basemap');
+    expect(OPENSTREETMAP_BASE_LAYER.className).toBeUndefined();
     expect(JSON.stringify(EXTERNAL_BASE_LAYERS)).not.toContain('cartocdn.com');
   });
 

@@ -90,10 +90,19 @@
             color: #cbd5e1;
             font-size: 20px;
         }
-        /* A key-free, Positron-like treatment for detailed OSM raster tiles. */
-        .nffis-positron-basemap .leaflet-tile {
-          filter: grayscale(72%) saturate(32%) brightness(1.1) contrast(84%);
-          opacity: 0.94;
+        .leaflet-popup.nffis-popup-repositioned .leaflet-popup-tip-container {
+          visibility: hidden;
+        }
+        .leaflet-popup-content {
+          max-height: min(60dvh, 32rem);
+          max-width: calc(100vw - 4rem);
+          overflow: auto;
+        }
+        .nffis-operational-popup .mapboxgl-popup-content,
+        .nffis-operational-popup .maplibregl-popup-content {
+          max-height: min(60dvh, 32rem);
+          max-width: calc(100vw - 4rem);
+          overflow: auto;
         }
         .leaflet-popup-content-wrapper, .leaflet-popup-tip {
             background: #0f172a !important;

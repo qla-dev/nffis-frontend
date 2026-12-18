@@ -59,7 +59,7 @@ export const AWSRsLayer: React.FC<AWSRsLayerProps> = ({ activeTypes, canAdjust, 
         const adjustment = adjustmentMap.get(awsStationIdentity('rs', sourceStation.type, sourceStation.name));
         const station = adjustment ? { ...sourceStation, ...adjustment.values } as RsStation : sourceStation;
         return <Marker key={`rs-${station.name}-${i}`} position={[station.lat, station.lon]} icon={makeIcon(station)}>
-          <Popup closeButton closeOnClick={false} maxWidth={360} minWidth={280} className="aws-edit-popup">
+          <Popup autoPan={false} closeButton closeOnClick={false} maxWidth={360} minWidth={280} className="aws-edit-popup">
             <AWSHoverCard station={station} source="rs" canAdjust={canAdjust} adjustment={adjustment} onAdjusted={handleAdjusted} useCyrillicStationNames={useCyrillicStationNames} />
           </Popup>
         </Marker>;
