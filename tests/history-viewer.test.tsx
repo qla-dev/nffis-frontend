@@ -49,10 +49,12 @@ describe('History catalogue and availability', () => {
   });
   it('shows and selects archived dates in day/month/year format in Bosnian', async () => {
     setup(Language.BS);
-    const date = await screen.findByRole('combobox');
-    expect(date).toHaveDisplayValue('03/08/2026');
-    await userEvent.selectOptions(date, '2026-08-01');
-    expect(date).toHaveDisplayValue('01/08/2026');
+    const date = await screen.findByRole('textbox', { name: 'Datum' });
+    expect(date).toHaveValue('03.08.2026');
+    fireEvent.click(date);
+    expect(screen.getByRole('dialog')).toHaveClass('nffis-calendar-light');
+    fireEvent.change(date, { target: { value: '01.08.2026' } });
+    expect(date).toHaveValue('01.08.2026');
     expect(screen.getByTestId('raster')).toHaveAttribute('data-url', '/api/fire-intelligence/products/1/artifact/cog');
   });
   it('allows all four indices and sends the selected date/product to the raster', async () => {

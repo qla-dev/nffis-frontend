@@ -132,14 +132,10 @@ export function HistoryViewer({ language, isDarkMode, onFwiTimelineSelect }: { l
               <button type="button" aria-label={t.previous} onClick={() => { setError(''); setIndex(current => Math.max(0, current - 1)); }} disabled={index === 0} className="rounded-lg bg-slate-500/10 p-2 disabled:opacity-40"><ChevronLeft size={16} /></button>
               <button type="button" aria-label={playing ? tr("Pause") : tr("Play")} onClick={() => setPlaying(value => !value)} className="rounded-lg bg-blue-600 p-2 text-white">{playing ? <Pause size={16} /> : <Play size={16} />}</button>
               <button type="button" aria-label={t.next} onClick={() => { setError(''); setIndex(current => Math.min(layer.dates.length - 1, current + 1)); }} disabled={index >= layer.dates.length - 1} className="rounded-lg bg-slate-500/10 p-2 disabled:opacity-40"><ChevronRight size={16} /></button>
-              {language === Language.BS ? (
-                <select aria-label={t.historyDate} value={entry.date} onChange={event => selectDate(event.target.value)} className="pdr-input w-auto min-w-0">
-                  {layer.dates.map(({ date }) => <option key={date} value={date}>{formatDate(date)}</option>)}
-                </select>
-              ) : (
-                <LocalizedDateInput language={language} type="date" aria-label={t.historyDate} value={entry.date} min={layer.dates[0].date} max={layer.dates[layer.dates.length - 1].date}
-                  onValueChange={value => { if (value) selectDate(value); }} className="pdr-input w-36 min-w-0" />
-              )}
+              <LocalizedDateInput language={language} calendarTheme={isDarkMode ? 'dark' : 'light'} type="date"
+                aria-label={t.historyDate} value={entry.date} min={layer.dates[0].date} max={layer.dates[layer.dates.length - 1].date}
+                onValueChange={value => { if (value) selectDate(value); }}
+                className={`w-full min-w-0 rounded-lg border px-2 py-2 text-sm tabular-nums ${isDarkMode ? 'border-slate-700 bg-slate-950 text-slate-100' : 'border-slate-300 bg-white text-slate-900'}`} />
               <input type="range" aria-label={t.historyTimeline} min={0} max={layer.dates.length - 1} value={index} onChange={event => {
                 setPlaying(false);
                 setError('');

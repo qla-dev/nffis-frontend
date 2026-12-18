@@ -4,6 +4,7 @@ import { Japanese } from 'flatpickr/dist/l10n/ja.js';
 import type { CustomLocale } from 'flatpickr/dist/types/locale';
 import type { Instance } from 'flatpickr/dist/types/instance';
 import 'flatpickr/dist/flatpickr.min.css';
+import './LocalizedDateInput.css';
 import { Language } from '../types';
 import { useUiLanguage } from '../lib/i18n/uiText';
 
@@ -27,6 +28,7 @@ type Props = Omit<ComponentProps<'input'>, 'value' | 'type' | 'onChange'> & {
   value: string;
   type?: 'date' | 'datetime-local';
   language?: string;
+  calendarTheme?: 'light' | 'dark';
   onValueChange: (value: string) => void;
 };
 
@@ -48,7 +50,7 @@ function parseDate(text: string, withTime: boolean): string | null {
   return Number.isFinite(checked.getTime()) && checked.toISOString().slice(0, 10) === day ? iso : null;
 }
 
-export function LocalizedDateInput({ value, type = 'date', language, onValueChange, onBlur, onClick, onKeyDown, min, max, name, disabled, readOnly, ...props }: Props) {
+export function LocalizedDateInput({ value, type = 'date', language, calendarTheme, onValueChange, onBlur, onClick, onKeyDown, min, max, name, disabled, readOnly, ...props }: Props) {
   const appLanguage = useUiLanguage();
   const activeLanguage = language ?? appLanguage;
   const withTime = type === 'datetime-local';
@@ -82,11 +84,12 @@ export function LocalizedDateInput({ value, type = 'date', language, onValueChan
       onChange: (_dates, iso) => onValueChangeRef.current(iso),
     });
     picker.calendarContainer.style.zIndex = '7000';
+    if (calendarTheme) picker.calendarContainer.classList.add(`nffis-calendar-${calendarTheme}`);
     picker.calendarContainer.id = calendarId;
     picker.calendarContainer.setAttribute('role', 'dialog');
     calendar.current = picker;
     return () => { picker.destroy(); calendar.current = null; };
-  }, [activeLanguage, withTime, calendarId]);
+  }, [activeLanguage, withTime, calendarId, calendarTheme]);
 
   useEffect(() => {
     const picker = calendar.current;

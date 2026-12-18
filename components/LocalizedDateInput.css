@@ -1,0 +1,52 @@
+/* The calendar is appended to body, outside the history panel's theme. */
+.flatpickr-calendar.nffis-calendar-light {
+  color-scheme: light;
+}
+.flatpickr-calendar.nffis-calendar-dark {
+  color-scheme: dark;
+  background: #0f172a;
+  border: 1px solid #334155;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 45%);
+}
+.nffis-calendar-dark .flatpickr-months .flatpickr-month,
+.nffis-calendar-dark .flatpickr-current-month .flatpickr-monthDropdown-months,
+.nffis-calendar-dark .flatpickr-current-month .flatpickr-monthDropdown-months option {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+.nffis-calendar-dark .flatpickr-monthDropdown-months:hover,
+.nffis-calendar-dark .numInputWrapper:hover {
+  background: #1e293b;
+}
+.nffis-calendar-dark .flatpickr-months .flatpickr-prev-month,
+.nffis-calendar-dark .flatpickr-months .flatpickr-next-month {
+  color: #e2e8f0;
+  fill: #e2e8f0;
+}
+.nffis-calendar-dark span.flatpickr-weekday,
+.nffis-calendar-dark .flatpickr-day {
+  color: #cbd5e1;
+}
+.nffis-calendar-dark .flatpickr-day:hover,
+.nffis-calendar-dark .flatpickr-day:focus {
+  background: #334155;
+  border-color: #334155;
+}
+.nffis-calendar-dark .flatpickr-day.selected {
+  color: white;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+.nffis-calendar-dark .flatpickr-day.flatpickr-disabled,
+.nffis-calendar-dark .flatpickr-day.prevMonthDay,
+.nffis-calendar-dark .flatpickr-day.nextMonthDay {
+  color: #64748b;
+}
+.nffis-calendar-dark.arrowTop::before,
+.nffis-calendar-dark.arrowTop::after {
+  border-bottom-color: #0f172a;
+}
+.nffis-calendar-dark.arrowBottom::before,
+.nffis-calendar-dark.arrowBottom::after {
+  border-top-color: #0f172a;
+}
