@@ -11,6 +11,7 @@ import { Language, AppState, MapLayer, IncidentReport, IncidentType } from './ty
 import { INITIAL_INCIDENTS, TRANSLATIONS } from './constants';
 import { Database } from 'lucide-react';
 import type { DatasetLayer, DatasetLayerFilterState, DatasetLayerStyle } from './services/datasetService';
+import { showSuccess } from './lib/swal';
 import { bulkSaveDatasetFeatureGeometries, createDatasetPolygon, fetchDatasetLayerFeature, fetchDatasetLayers, saveActiveDatasetLayerIds, saveDatasetLayerStyle, updateDatasetFeatureAttributes } from './services/datasetService';
 import { createIncidentReport, type CreateReportPayload } from './services/reportStatisticsService';
 import type { EditLayerSidebarTabId } from './components/Layers/EditLayerSidebar/EditLayerSidebar';
@@ -55,6 +56,7 @@ const StatisticsDashboard = lazy(() => import('./components/Statistics/Statistic
 const FwiHistoryViewer = lazy(() => import('./components/Pdr/HistoryViewer').then(({ HistoryViewer }) => ({ default: HistoryViewer })));
 const AwsUploadScreen = lazy(() => import('./components/AwsUploadPanel').then(({ AwsUploadPanel }) => ({ default: AwsUploadPanel })));
 const FireMonitoringDashboard = lazy(() => import('./components/FireMonitoring/OperationalFireDashboard'));
+const GeoEditorPage = lazy(() => import('./components/GeoEditor/GeoEditorPage'));
 const PdrModule = lazy(() => import('./components/Pdr/PdrModule'));
 const UserManagement = lazy(() => import('./components/Admin/UserManagement'));
 
@@ -235,6 +237,7 @@ const App: React.FC = () => {
     if (view === 'pdr' && !canViewPdr) return;
     if (view === 'admin' && !canViewUsers) return;
     if (view === 'aws-upload' && !canAdjustAws) return;
+    if (view === 'geoeditor' && !canViewDatasetLayers) return;
     if (view !== 'pdr' && window.location.hash.startsWith('#/pdr')) window.history.replaceState(null, '', window.location.pathname + window.location.search);
 
     setIsDatasetLayerPanelOpen(false);
@@ -738,6 +741,14 @@ const App: React.FC = () => {
     setGeoEditorMode('view');
   }, [geoEditorDrawing, geoEditorNewPolygonName]);
 
+  // Geoeditor menu → "Open in map editor": the existing map editor on that layer.
+  const openGeoEditorOnMap = useCallback((layerId: number) => {
+    setState(previous => ({ ...previous, view: 'map' }));
+    if (!activeDatasetLayerIds.has(layerId)) toggleDatasetLayer(layerId);
+    openDatasetFilterForLayer(layerId);
+    setDatasetEditorInitialTab('geoeditor');
+  }, [activeDatasetLayerIds, openDatasetFilterForLayer, toggleDatasetLayer]);
+
   const resetGeoEditor = useCallback(() => {
     setGeoEditorFeatures(cloneFeatures(geoEditorOriginalFeatures));
     setGeoEditorDrawing([]);
@@ -754,12 +765,14 @@ const App: React.FC = () => {
     setIsSavingGeometry(true);
     setGeometrySaveError(null);
     try {
+      let pending = false;
       if (updated.length) {
-        await bulkSaveDatasetFeatureGeometries(selectedDatasetLayerId, updated.map((feature) => ({ id: feature.id ?? feature.properties?.id as string | number, geometry: feature.geometry as GeoJSON.Polygon | GeoJSON.MultiPolygon })));
+        pending = (await bulkSaveDatasetFeatureGeometries(selectedDatasetLayerId, updated.map((feature) => ({ id: feature.id ?? feature.properties?.id as string | number, geometry: feature.geometry as GeoJSON.Polygon | GeoJSON.MultiPolygon })))) === null || pending;
       }
       for (const feature of created) {
-        await createDatasetPolygon(selectedDatasetLayerId, String(feature.properties?.name || 'Polygon'), feature.geometry as GeoJSON.Polygon | GeoJSON.MultiPolygon);
+        pending = (await createDatasetPolygon(selectedDatasetLayerId, String(feature.properties?.name || 'Polygon'), feature.geometry as GeoJSON.Polygon | GeoJSON.MultiPolygon)) === null || pending;
       }
+      if (pending) void showSuccess(tr('Sent for approval'), tr('A super admin must approve the polygon before it appears on the layer.'));
       setGeoEditorMode('view');
       setGeoEditorDrawing([]);
       setGeoEditorSelectedFeatureId(null);
@@ -798,6 +811,7 @@ const App: React.FC = () => {
         canViewFireMonitoring={canViewFireMonitoring}
         canViewPdr={canViewPdr}
         canViewUsers={canViewUsers}
+        canViewGeoEditor={canViewDatasetLayers && (canCreateDatasetLayers || canUpdateDatasetLayers || isSuperAdmin)}
         onLogout={handleLogout}
       />}
       {authUser && mapSettingsOpen && <MapSettings renderer={mapRenderer} mapboxAvailable={mapboxAvailable}
@@ -863,12 +877,15 @@ const App: React.FC = () => {
               {!(state.view === 'pdr' && pdrReportOpen) && <header className={`mb-8 flex shrink-0 items-center justify-between border-b pb-6 ${state.isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
                 <div>
                   <h1 className={`text-3xl font-bold tracking-tight ${state.isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-                    {state.view === 'reports' ? t.recentReports : state.view === 'layers' ? t.layers : state.view === 'fires' ? tr('Fire monitoring') : state.view === 'pdr' ? pdrText(state.language).module : state.view === 'admin' ? tr('User administration') : state.view === 'aws-upload' ? tr('Upload AWS data') : t.stats}
+                    {state.view === 'reports' ? t.recentReports : state.view === 'geoeditor' ? 'Geoeditor' : state.view === 'layers' ? t.layers : state.view === 'fires' ? tr('Fire monitoring') : state.view === 'pdr' ? pdrText(state.language).module : state.view === 'admin' ? tr('User administration') : state.view === 'aws-upload' ? tr('Upload AWS data') : t.stats}
                   </h1>
                 </div>
                 {state.view === 'fires' && <div id="fire-monitoring-header-actions" className="relative flex items-center" />}
               </header>}
 
+              {state.view === 'geoeditor' && canViewDatasetLayers && <Suspense fallback={<ScreenLoader label={tr("Loading")} />}>
+                <GeoEditorPage isDarkMode={state.isDarkMode} layers={datasetLayers} canCreate={canCreateDatasetLayers} canUpdate={canUpdateDatasetLayers} isSuperAdmin={isSuperAdmin} onEditOnMap={openGeoEditorOnMap} />
+              </Suspense>}
               {state.view === 'reports' && <IncidentReportGrid incidents={state.incidents} dark={state.isDarkMode} fireLabel={t.fireAlert} floodLabel={t.floodAlert} />}
               {state.view === 'aws-upload' && canAdjustAws && <Suspense fallback={<PdrLoader />}>
                 <AwsUploadScreen isDarkMode={state.isDarkMode} />

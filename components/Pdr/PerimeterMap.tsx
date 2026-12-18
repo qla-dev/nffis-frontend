@@ -45,7 +45,12 @@ function FitToGeometry({ geometry }: { geometry?: MultiPolygon | null }) {
   useEffect(() => {
     if (!geometry) return;
     const bounds = L.geoJSON(geometry as GeoJSON.GeoJsonObject).getBounds();
-    if (bounds.isValid()) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 15 });
+    if (!bounds.isValid()) return;
+    // The container may still be resizing (grid or panel layout): fit again once it settles.
+    const fit = () => { map.invalidateSize(); map.fitBounds(bounds, { padding: [24, 24], maxZoom: 15 }); };
+    fit();
+    const timer = window.setTimeout(fit, 200);
+    return () => window.clearTimeout(timer);
   }, [geometry, map]);
   return null;
 }

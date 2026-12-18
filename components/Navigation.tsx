@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Map, ListFilter, AlertTriangle, BarChart3, ShieldCheck, Globe, Settings, HelpCircle, LogOut, UserRound, Flame, UploadCloud, Calculator, FileSpreadsheet } from 'lucide-react';
+import { Map, ListFilter, AlertTriangle, BarChart3, ShieldCheck, Globe, Settings, HelpCircle, LogOut, UserRound, Flame, UploadCloud, Calculator, FileSpreadsheet, PenTool } from 'lucide-react';
 import { pdrText } from '../lib/pdr/i18n';
 import { Language, AppState } from '../types';
 import { TRANSLATIONS } from '../constants';
@@ -25,6 +25,7 @@ interface NavProps {
   canViewFireMonitoring?: boolean;
   canViewPdr?: boolean;
   canViewUsers?: boolean;
+  canViewGeoEditor?: boolean;
   onLogout: () => void;
 }
 
@@ -45,6 +46,7 @@ export const Navigation: React.FC<NavProps> = ({
   canViewFireMonitoring = false,
   canViewPdr = false,
   canViewUsers = false,
+  canViewGeoEditor = false,
   onLogout,
 }) => {
   const tr = useTr();
@@ -101,6 +103,7 @@ export const Navigation: React.FC<NavProps> = ({
           {canViewPdr && <NavItem icon={FileSpreadsheet} label={pdrText(state.language).module} id="pdr" color="text-amber-500" />}
           {canViewReports && <NavItem icon={BarChart3} label={t.stats} id="stats" />}
           {canViewLayers && <NavItem icon={ListFilter} label={t.layers} id="layers" onClick={onOpenLayers} />}
+          {canViewGeoEditor && <NavItem icon={PenTool} label={"Geoeditor"} id="geoeditor" color="text-pink-500" />}
           {isSuperAdmin && onOpenFwiCalculations && <NavItem icon={Calculator} label={tr("FWI calculations")} id="fwi-calculations" onClick={onOpenFwiCalculations} />}
           {canUploadAws(user) && <NavItem icon={UploadCloud} label={"Upload AWS data"} id="aws-upload" />}
 

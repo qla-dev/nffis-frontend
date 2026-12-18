@@ -137,4 +137,16 @@ describe('dataset/GIS service', () => {
     expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/dataset-layers/7/features', expect.objectContaining({ method: 'POST', body: JSON.stringify({ name: 'Zone', geometry, attributes: {}, source_srid: 4326 }) }));
     expect(fetchMock).toHaveBeenNthCalledWith(4, '/api/dataset-layers/7/features', expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ changes: [{ id: 91, geometry }], source_srid: 4326 }) }));
   });
+  it('reports a polygon that waits for super-admin approval', async () => {
+    const geometry: GeoJSON.Polygon = { type: 'Polygon', coordinates: [[[18, 44], [19, 44], [19, 45], [18, 44]]] };
+    const pending = { status: 'pending_approval', submission: { id: 4 } };
+    vi.stubGlobal('fetch', vi.fn()
+      .mockImplementationOnce(async () => { document.cookie = 'XSRF-TOKEN=geo-csrf; path=/'; return new Response(null, { status: 204 }); })
+      .mockResolvedValueOnce(new Response(JSON.stringify(pending), { status: 202 }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(pending), { status: 202 })));
+
+    await expect(createDatasetPolygon(7, 'Zone', geometry)).resolves.toBeNull();
+    await expect(bulkSaveDatasetFeatureGeometries(7, [{ id: 91, geometry }])).resolves.toBeNull();
+  });
 });

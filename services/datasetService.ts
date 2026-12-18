@@ -358,12 +358,13 @@ export async function bulkSaveDatasetFeatureGeometries(
   layerId: number,
   changes: Array<{ id: string | number; geometry: GeoJSON.Polygon | GeoJSON.MultiPolygon }>,
   sourceSrid = 4326,
-): Promise<string[]> {
-  const data = await requestJson<{ updated_feature_ids: string[] }>(`/dataset-layers/${layerId}/features`, {
+): Promise<string[] | null> {
+  const data = await requestJson<{ updated_feature_ids?: string[]; status?: string }>(`/dataset-layers/${layerId}/features`, {
     method: 'PATCH',
     body: JSON.stringify({ changes, source_srid: sourceSrid }),
   });
-  return data.updated_feature_ids;
+  // null: sent for super-admin approval.
+  return data.status === 'pending_approval' ? null : data.updated_feature_ids ?? [];
 }
 
 export async function createDatasetPolygon(
@@ -371,12 +372,44 @@ export async function createDatasetPolygon(
   name: string,
   geometry: GeoJSON.Polygon | GeoJSON.MultiPolygon,
   attributes: Record<string, unknown> = {},
-): Promise<GeoJSON.Feature> {
-  const data = await requestJson<{ feature: GeoJSON.Feature }>(`/dataset-layers/${layerId}/features`, {
+): Promise<GeoJSON.Feature | null> {
+  const data = await requestJson<{ feature?: GeoJSON.Feature; status?: string }>(`/dataset-layers/${layerId}/features`, {
     method: 'POST',
     body: JSON.stringify({ name, geometry, attributes, source_srid: 4326 }),
   });
-  return data.feature;
+  // null: sent for super-admin approval, the layer is unchanged until then.
+  return data.status === 'pending_approval' ? null : data.feature ?? null;
+}
+
+export type GeoSubmissionStatus = 'pending' | 'approved' | 'rejected';
+
+/** A drawn polygon or geometry change waiting for, or decided by, a super admin. */
+export interface GeoSubmission {
+  id: number;
+  layer_id: number;
+  layer_name: string | null;
+  kind: 'create' | 'update';
+  name: string | null;
+  status: GeoSubmissionStatus;
+  payload: { geometry?: GeoJSON.Polygon | GeoJSON.MultiPolygon; attributes?: Record<string, unknown>; changes?: Array<{ id: string | number; geometry: GeoJSON.Polygon | GeoJSON.MultiPolygon }> };
+  submitted_by: string | null;
+  reviewed_by: string | null;
+  review_note: string | null;
+  reviewed_at: string | null;
+  feature_ids: string[] | null;
+  created_at: string;
+}
+
+export function fetchGeoSubmissions(status: GeoSubmissionStatus | 'all' = 'pending', signal?: AbortSignal) {
+  return requestJson<{ data: GeoSubmission[]; pending_count: number | null; can_review: boolean }>(`/geo-submissions?status=${status}`, { signal });
+}
+
+export function approveGeoSubmission(id: number) {
+  return requestJson<{ data: GeoSubmission }>(`/geo-submissions/${id}/approve`, { method: 'POST' });
+}
+
+export function rejectGeoSubmission(id: number, note: string) {
+  return requestJson<{ data: GeoSubmission }>(`/geo-submissions/${id}/reject`, { method: 'POST', body: JSON.stringify({ note }) });
 }
 
 export async function saveDatasetLayerStyle(

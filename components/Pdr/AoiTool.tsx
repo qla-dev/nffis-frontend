@@ -1,5 +1,5 @@
 import { tr } from '../../lib/i18n/uiText';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Loader2, Undo2 } from 'lucide-react';
 import { Language } from '../../types';
 import { aoiStatistics, type MultiPolygon, type PdrResults } from '../../services/pdrService';
@@ -13,6 +13,11 @@ export function AoiTool({ language, isDarkMode }: { language: Language; isDarkMo
   const t = pdrText(language);
   const [points, setPoints] = useState<[number, number][]>([]);
   const [results, setResults] = useState<PdrResults | null>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  // After Calculate, bring the new results into view.
+  useEffect(() => {
+    if (results) resultsRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }, [results]);
   const [fileGeometry, setFileGeometry] = useState<MultiPolygon | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -40,7 +45,7 @@ export function AoiTool({ language, isDarkMode }: { language: Language; isDarkMo
       </div>
       <PerimeterMap geometry={fileGeometry} drawing={points} onAddVertex={(vertex) => { setPoints(current => [...current, vertex]); setFileGeometry(null); setResults(null); }} height={420} label={tr("AOI")} />
       {error && <ErrorBox message={error} />}
-      {results && <PdrResultsView results={results} language={language} isDarkMode={isDarkMode} />}
+      {results && <div ref={resultsRef} className="scroll-mt-4" data-testid="aoi-results"><PdrResultsView results={results} language={language} isDarkMode={isDarkMode} /></div>}
     </div>
   );
 }

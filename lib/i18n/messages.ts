@@ -425,6 +425,52 @@ Done|Gotovo|完了
 Municipal land-cover shares|Udjeli pokrova po općinama|自治体別の土地被覆割合
 Municipal road density|Gustina cesta po općinama|自治体別の道路密度
 Municipal building density|Gustina objekata po općinama|自治体別の建物密度
+A super admin must approve the polygon before it appears on the layer.|Superadmin mora odobriti poligon prije nego što se pojavi na sloju.|レイヤーに表示される前に、スーパー管理者がポリゴンを承認する必要があります。
+Approvals|Odobravanja|承認
+Approve this polygon?|Odobriti ovaj poligon?|このポリゴンを承認しますか？
+Change of {0} polygons|Izmjena {0} poligona|{0}件のポリゴンの変更
+Choose a polygon layer|Odaberite sloj poligona|ポリゴンレイヤーを選択
+Click on the map to add points.|Kliknite na mapu da dodate tačke.|地図をクリックして点を追加します。
+Create|Kreiraj|作成
+Drawing map|Mapa za crtanje|描画用の地図
+Existing polygons are reshaped on the main map: choose a layer and open it in the map editor. Changes from users other than a super admin also wait for approval.|Postojeći poligoni se mijenjaju na glavnoj mapi: odaberite sloj i otvorite ga u editoru mape. Izmjene korisnika koji nisu superadmin također čekaju odobrenje.|既存のポリゴンはメイン地図で編集します。レイヤーを選択して地図エディターで開いてください。スーパー管理者以外の変更も承認待ちになります。
+Geoeditor|Geoeditor|ジオエディター
+Geometry change|Izmjena geometrije|ジオメトリの変更
+It will be written to the layer {0}.|Biće upisan u sloj {0}.|レイヤー{0}に書き込まれます。
+My submissions|Moji prijedlozi|自分の申請
+New polygon|Novi poligon|新しいポリゴン
+New polygons are sent to a super admin for approval before they appear on the layer.|Novi poligoni se šalju superadminu na odobrenje prije nego što se pojave na sloju.|新しいポリゴンは、レイヤーに表示される前にスーパー管理者の承認に送られます。
+No submissions.|Nema prijedloga.|申請はありません。
+Note|Napomena|メモ
+Open in map editor|Otvori u editoru mape|地図エディターで開く
+Polygon|Poligon|ポリゴン
+Polygon approved|Poligon odobren|ポリゴンを承認しました
+Polygon rejected|Poligon odbijen|ポリゴンを却下しました
+Polygon saved|Poligon sačuvan|ポリゴンを保存しました
+Reason for rejection|Razlog odbijanja|却下の理由
+Reject this polygon?|Odbiti ovaj poligon?|このポリゴンを却下しますか？
+Reviewed by {0}|Pregledao/la {0}|{0}が確認
+Save polygon|Sačuvaj poligon|ポリゴンを保存
+Send for approval|Pošalji na odobrenje|承認に送信
+Sent for approval|Poslano na odobrenje|承認に送信しました
+Submitted by|Poslao/la|申請者
+Submitted polygon|Poslani poligon|申請されたポリゴン
+The author sees the note.|Autor vidi napomenu.|作成者はこのメモを確認できます。
+The decision was not saved|Odluka nije sačuvana|判断は保存されませんでした
+The polygon must lie inside Bosnia and Herzegovina.|Poligon mora biti unutar Bosne i Hercegovine.|ポリゴンはボスニア・ヘルツェゴビナ国内にある必要があります。
+The polygon was added to the layer.|Poligon je dodan na sloj.|ポリゴンをレイヤーに追加しました。
+The polygon was not saved|Poligon nije sačuvan|ポリゴンは保存されませんでした
+e.g. Burnt area Trebević|npr. Izgorjela površina Trebević|例：トレベヴィチの焼失区域
+Pending|Na čekanju|保留中
+All|Sve|すべて
+Edit|Uredi|編集
+Layer|Sloj|レイヤー
+Undo|Poništi|元に戻す
+Enter a note.|Unesite napomenu.|メモを入力してください。
+Only a super admin can approve or reject drawn polygons.|Samo superadmin može odobriti ili odbiti nacrtane poligone.|描画されたポリゴンを承認・却下できるのはスーパー管理者のみです。
+This submission has already been reviewed.|Ovaj prijedlog je već pregledan.|この申請はすでに確認済みです。
+Loading|Učitavanje|読み込み中
+Unable to load submissions.|Nije moguće učitati prijedloge.|申請を読み込めません。
 `;
 
 export const messages: Record<string, readonly [string, string]> = Object.fromEntries(
