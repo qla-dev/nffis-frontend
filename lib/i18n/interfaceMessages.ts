@@ -1,5 +1,8 @@
 /** Shared controls, maps, administration and reports. */
 const rows = `
+Station history is unavailable.|Historija stanice nije dostupna.|観測所の履歴を取得できません。
+Station adjustments are unavailable.|Korekcije mjerenja stanice nisu dostupne.|観測所の測定値の補正情報を取得できません。
+Station values could not be updated.|Vrijednosti stanice nisu se mogle ažurirati.|観測所の値を更新できませんでした。
 Canadian FWI|Kanadski FWI|カナダ方式FWI
 No daily Canadian FWI observations are available for the selected location and date.|Nema dostupnih dnevnih opažanja za kanadski FWI za odabranu lokaciju i datum.|選択した地点と日付のカナダ方式FWIの日次観測データはありません。
 Unable to load Canadian FWI calculations.|Učitavanje proračuna kanadskog FWI nije uspjelo.|カナダ方式FWIの計算結果を読み込めませんでした。

@@ -1,4 +1,5 @@
 import { csrfHeaders } from '../lib/auth/session';
+import { API_BASE_URL } from './api';
 
 export type AwsStationSource = 'fbih' | 'rs';
 
@@ -46,31 +47,31 @@ export function awsStationIdentity(source: AwsStationSource, stationType: string
 }
 
 export async function fetchAwsStationAdjustments(signal?: AbortSignal): Promise<AwsStationAdjustment[]> {
-  const response = await fetch('/api/aws/stations/adjustments', {
+  const response = await fetch(`${API_BASE_URL}/aws/stations/adjustments`, {
     credentials: 'include', headers: { Accept: 'application/json' }, signal,
   });
   if (!response.ok) throw await responseError(response, 'Station adjustments are unavailable.');
-  const payload = await response.json() as { data?: AwsStationAdjustment[] };
+  const payload = await response.json().catch(() => { throw new Error('Station adjustments are unavailable.'); }) as { data?: AwsStationAdjustment[] };
   return Array.isArray(payload.data) ? payload.data : [];
 }
 
 export async function adjustAwsStation(source: AwsStationSource, stationType: string, stationKey: string, values: AwsStationValues, baseline: AwsStationValues): Promise<AwsStationAdjustment> {
   const csrf = await csrfHeaders();
-  const response = await fetch(`/api/aws/stations/${encodeURIComponent(stationKey)}`, {
+  const response = await fetch(`${API_BASE_URL}/aws/stations/${encodeURIComponent(stationKey)}`, {
     method: 'PATCH', credentials: 'include',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...csrf },
     body: JSON.stringify({ source, station_type: stationType, values, baseline }),
   });
   if (!response.ok) throw await responseError(response, 'Station values could not be updated.');
-  return ((await response.json()) as { data: AwsStationAdjustment }).data;
+  return ((await response.json().catch(() => { throw new Error('Station values could not be updated.'); })) as { data: AwsStationAdjustment }).data;
 }
 
 export async function fetchAwsStationHistory(source: AwsStationSource, stationType: string, stationKey: string, signal?: AbortSignal): Promise<AwsStationHistoryEntry[]> {
   const params = new URLSearchParams({ source, station_type: stationType });
-  const response = await fetch(`/api/aws/stations/${encodeURIComponent(stationKey)}/history?${params}`, {
+  const response = await fetch(`${API_BASE_URL}/aws/stations/${encodeURIComponent(stationKey)}/history?${params}`, {
     credentials: 'include', headers: { Accept: 'application/json' }, signal,
   });
   if (!response.ok) throw await responseError(response, 'Station history is unavailable.');
-  const payload = await response.json() as { data?: AwsStationHistoryEntry[] };
+  const payload = await response.json().catch(() => { throw new Error('Station history is unavailable.'); }) as { data?: AwsStationHistoryEntry[] };
   return Array.isArray(payload.data) ? payload.data : [];
 }

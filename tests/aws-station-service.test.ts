@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { csrfHeaders } = vi.hoisted(() => ({ csrfHeaders: vi.fn() }));
 vi.mock('../lib/auth/session', () => ({ csrfHeaders }));
+vi.mock('../services/api', () => ({ API_BASE_URL: 'https://api.nffis.com:81/api' }));
 
 import {
   adjustAwsStation,
@@ -24,6 +25,7 @@ describe('AWS station service', () => {
     vi.stubGlobal('fetch', fetchMock);
     await expect(fetchAwsStationAdjustments()).resolves.toEqual([{ id: 1 }]);
     await expect(fetchAwsStationAdjustments()).resolves.toEqual([]);
+    expect(fetchMock).toHaveBeenCalledWith('https://api.nffis.com:81/api/aws/stations/adjustments', expect.any(Object));
   });
 
   it('updates every supplied station field with baseline and CSRF data', async () => {
@@ -34,7 +36,7 @@ describe('AWS station service', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(adjustAwsStation('fbih', 'precipitation', 'Šeherdžik', values, baseline)).resolves.toEqual(saved);
-    expect(fetchMock).toHaveBeenCalledWith('/api/aws/stations/%C5%A0eherd%C5%BEik', expect.objectContaining({
+    expect(fetchMock).toHaveBeenCalledWith('https://api.nffis.com:81/api/aws/stations/%C5%A0eherd%C5%BEik', expect.objectContaining({
       method: 'PATCH',
       headers: expect.objectContaining({ 'X-XSRF-TOKEN': 'csrf' }),
       body: JSON.stringify({ source: 'fbih', station_type: 'precipitation', values, baseline }),
@@ -46,11 +48,14 @@ describe('AWS station service', () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ data: [entry] }), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     await expect(fetchAwsStationHistory('rs', 'meteo', 'Banja Luka')).resolves.toEqual([entry]);
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/aws/stations/Banja%20Luka/history?source=rs&station_type=meteo');
+    expect(fetchMock.mock.calls[0][0]).toBe('https://api.nffis.com:81/api/aws/stations/Banja%20Luka/history?source=rs&station_type=meteo');
 
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({
       errors: { values: ['Temperature is invalid.'] },
     }), { status: 422 })));
     await expect(fetchAwsStationHistory('rs', 'meteo', 'x')).rejects.toThrow('Temperature is invalid.');
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<!DOCTYPE html>', { status: 200 })));
+    await expect(fetchAwsStationHistory('rs', 'meteo', 'x')).rejects.toThrow('Station history is unavailable.');
   });
 });

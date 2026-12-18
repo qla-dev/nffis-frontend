@@ -1,0 +1,6 @@
+import{c as p}from"./App-DaOSfHtq.js";import{j as a}from"./react-vendor-CE7NH2YE.js";/**
+ * @license lucide-react v0.463.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const d=p("MapPinned",[["path",{d:"M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0",key:"11u0oz"}],["circle",{cx:"12",cy:"8",r:"2",key:"1822b1"}],["path",{d:"M8.714 14h-3.71a1 1 0 0 0-.948.683l-2.004 6A1 1 0 0 0 3 22h18a1 1 0 0 0 .948-1.316l-2-6a1 1 0 0 0-.949-.684h-3.712",key:"q8zwxj"}]]);function x({tabs:t,active:r,onChange:l,label:o,className:i="mb-4"}){return a.jsx("div",{role:"tablist","aria-label":o,className:`flex shrink-0 flex-nowrap gap-2 overflow-x-auto pb-1 ${i}`,children:t.map(({id:e,label:n,icon:s})=>a.jsxs("button",{type:"button",role:"tab","aria-selected":r===e,"aria-pressed":r===e,onClick:()=>l(e),className:"inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-500/30 px-4 py-2 text-sm font-bold aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white",children:[s&&a.jsx(s,{size:15}),n]},String(e)))})}export{d as M,x as S};

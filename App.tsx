@@ -44,7 +44,7 @@ const mapRendererOptions = {
     || mapEnvironment.VITE_ENABLE_MAPBOX === 'true'
     || mapEnvironment.VITE_ENABLE_MAPBOX_POC === 'true',
   mapboxAccessToken,
-  defaultRenderer: String(mapEnvironment.VITE_MAP_RENDERER_DEFAULT || 'leaflet'),
+  defaultRenderer: 'mapbox',
 };
 const mapRenderers = {
   leaflet: lazy(() => import('./components/Map/GISMap').then(module => ({ default: module.GISMap }))),
