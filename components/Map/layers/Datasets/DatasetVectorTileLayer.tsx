@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
+import { API_BASE_URL } from '../../../../services/api';
 import type { DatasetLayer, DatasetLayerFilterState } from '../../../../services/datasetService';
 
 interface DatasetVectorTileLayerProps {
@@ -71,9 +72,10 @@ export function DatasetVectorTileLayer({ layer, filters, pane, onPolygonClick, o
         };
       };
       const query = tileQuery(layer.tile_version || '1', filters);
-      const grid = vectorGrid.protobuf(`/api/dataset-layers/${layer.id}/tiles/{z}/{x}/{y}.pbf?${query}`, {
+      const grid = vectorGrid.protobuf(`${API_BASE_URL}/dataset-layers/${layer.id}/tiles/{z}/{x}/{y}.pbf?${query}`, {
         pane,
         interactive: true,
+        fetchOptions: { credentials: 'include' },
         rendererFactory: L.canvas.tile,
         minZoom: layer.min_zoom ?? 0,
         maxNativeZoom: 22,

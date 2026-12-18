@@ -5,7 +5,7 @@ import { mountWindParticles } from './windParticles';
 export function LiveWindVectorLayer({ visible, mask }: { visible: boolean; mask?: GeoJSON.FeatureCollection }) {
   const map = useMap();
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || !mask?.features.length) return;
     return mountWindParticles({
       container: map.getContainer(),
       size: () => {

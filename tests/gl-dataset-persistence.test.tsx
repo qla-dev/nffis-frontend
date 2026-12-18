@@ -6,6 +6,9 @@ import type { DatasetLayer } from '../services/datasetService';
 const { fetchFeatures, availability } = vi.hoisted(() => ({ fetchFeatures: vi.fn(), availability: vi.fn() }));
 vi.mock('../services/fireMonitoringService', async original => ({ ...await original<typeof import('../services/fireMonitoringService')>(), fetchFwiAvailability: availability }));
 vi.mock('../services/datasetService', async original => ({ ...await original<typeof import('../services/datasetService')>(), fetchDatasetLayerFeatures: fetchFeatures }));
+vi.mock('../services/api', async original => ({
+  ...await original<typeof import('../services/api')>(), API_BASE_URL: 'https://api.nffis.com:81/api',
+}));
 vi.mock('../components/Map/MapControls', () => ({ MapControls: () => null }));
 vi.mock('../components/Map/GLMapScaleControl', () => ({ GLMapScaleControl: () => null }));
 vi.mock('../components/Map/MapboxOperationalLayers', () => ({ MapboxOperationalLayers: (props: { selectedFwiProductId?: number }) => <output data-testid="map-product">{props.selectedFwiProductId ?? 'none'}</output> }));
@@ -29,13 +32,14 @@ function harness(delivery: 'vector_tile' | 'geojson') {
     getZoom: () => 8, areTilesLoaded: () => true, remove: vi.fn(),
   };
   const layer = { id: 7, layer_kind: 'vector', data_delivery: delivery, tile_version: '1', geometry_family: 'polygon', style: { color: '#f00' }, filter_fields: [], display_name: 'Borders' } as DatasetLayer;
+  const createMap = vi.fn((_options: Record<string, unknown>) => map);
   const props = {
-    engine: { createMap: () => map, createNavigationControl: vi.fn() }, renderer: 'maplibre',
+    engine: { createMap, createNavigationControl: vi.fn() }, renderer: 'maplibre',
     activeLayers: new Set(), datasetLayers: [layer], activeDatasetLayerIds: new Set([7]), datasetLayerFilters: {}, datasetLayerRefreshKey: 0,
     language: Language.EN, incidents: [], geoEditorMode: 'view', geoEditorLayerId: null,
     onDatasetFeaturesLoaded: vi.fn(), onDatasetLayerLoadingChange: vi.fn(),
   } as unknown as React.ComponentProps<typeof GLGISMapCore>;
-  return { map, props, sources, emit: (event: string) => handlers.get(event)?.forEach(callback => callback()), pan: () => { west += .01; handlers.get('moveend')?.forEach(callback => callback()); } };
+  return { map, props, sources, createMap, emit: (event: string) => handlers.get(event)?.forEach(callback => callback()), pan: () => { west += .01; handlers.get('moveend')?.forEach(callback => callback()); } };
 }
 
 afterEach(() => vi.useRealTimers());
@@ -47,6 +51,11 @@ describe('GL dataset persistence', () => {
     await act(async () => h.emit('load'));
     const source = h.sources.get('poc-dataset-7-source');
     expect(source.type).toBe('vector');
+    const tile = 'https://api.nffis.com:81/api/dataset-layers/7/tiles/8/140/92.pbf?v=1-0';
+    expect(source.tiles).toEqual([tile.replace('8/140/92', '{z}/{x}/{y}')]);
+    const transform = h.createMap.mock.calls[0][0].transformRequest as (url: string) => object;
+    expect(transform(tile)).toEqual({ url: tile, credentials: 'include' });
+    expect(transform('https://example.com/tiles/8/140/92.pbf')).toEqual({ url: 'https://example.com/tiles/8/140/92.pbf' });
     await act(async () => { h.pan(); await vi.advanceTimersByTimeAsync(150); });
     expect(h.sources.get('poc-dataset-7-source')).toBe(source);
     view.rerender(<GLGISMapCore {...h.props} activeLayers={new Set([MapLayer.AWS_PRECIPITATION])} datasetLayers={[...h.props.datasetLayers]} />);

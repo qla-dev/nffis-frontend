@@ -66,8 +66,8 @@ describe('live wind rendering', () => {
     vi.stubGlobal('requestAnimationFrame', vi.fn((callback: FrameRequestCallback) => { nextFrame = callback; return 1; }));
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
     const line = vi.fn();
-    vi.stubGlobal('Path2D', class { moveTo = vi.fn(); lineTo = line; });
-    const context = { clearRect: vi.fn(), save: vi.fn(), restore: vi.fn(), stroke: vi.fn() };
+    vi.stubGlobal('Path2D', class { moveTo = vi.fn(); lineTo = line; closePath = vi.fn(); });
+    const context = { clearRect: vi.fn(), save: vi.fn(), restore: vi.fn(), clip: vi.fn(), stroke: vi.fn() };
     const contextSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as unknown as CanvasRenderingContext2D);
     const random = vi.spyOn(Math, 'random').mockReturnValue(.5);
     const fetchMock = vi.fn(async (input: string) => {
@@ -80,18 +80,28 @@ describe('live wind rendering', () => {
     const container = document.createElement('div');
     let offset = 17;
     let zoom = 100;
+    let setBoundary!: (mask: GeoJSON.FeatureCollection) => void;
+    const boundary = new Promise<GeoJSON.FeatureCollection>(resolve => { setBoundary = resolve; });
     const cleanup = mountWindParticles({
       container, size: () => ({ width: 100, height: 100 }),
       project: ({ lng, lat }) => ({ x: (lng - offset) * zoom, y: (44.5 - lat) * zoom }),
       unproject: (x, y) => ({ lng: offset + x / zoom, lat: 44.5 - y / zoom }),
-    }, async () => undefined);
+    }, () => boundary);
     try {
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+      nextFrame(performance.now() + 50);
+      expect(context.stroke).not.toHaveBeenCalled();
+      setBoundary({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: {
+        type: 'Polygon', coordinates: [[[16, 42], [20, 42], [20, 45], [16, 45], [16, 42]]],
+      } }] });
       await vi.waitFor(() => {
         nextFrame(performance.now() + 100);
         expect(context.clearRect).toHaveBeenCalled();
       });
       nextFrame(performance.now() + 200);
-      expect(line).toHaveBeenCalled();
+      expect(line.mock.calls.length).toBeGreaterThan(50);
+      expect(context.clip).toHaveBeenCalledWith(expect.any(Path2D), 'evenodd');
+      expect(context.clip.mock.invocationCallOrder[0]).toBeLessThan(context.stroke.mock.invocationCallOrder[0]);
       line.mockClear();
       offset += .1;
       zoom = 125;

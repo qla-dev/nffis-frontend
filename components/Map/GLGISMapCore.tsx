@@ -22,6 +22,7 @@ import {
 } from '../../lib/gis/externalMapLayers';
 import { FOREST_RASTER_LAYERS, FOREST_WMS_URL } from '../../lib/gis/forestRasterLayers';
 import { datasetTileQuery, mapLibreTileUrl, wmsTileUrl, type MapPerformanceMetrics } from '../../lib/gis/mapRendererPoc';
+import { API_BASE_URL } from '../../services/api';
 import { shouldUseVectorTiles } from '../../lib/gis/datasetLayerLoading';
 import type { GISMapProps } from './GISMap';
 import { MapControls } from './MapControls';
@@ -511,6 +512,8 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
         pitchWithRotate: false,
         touchPitch: false,
         attributionControl: { compact: true },
+        transformRequest: (url: string) => url.startsWith(`${API_BASE_URL}/dataset-layers/`)
+          ? { url, credentials: 'include' } : { url },
         canvasContextAttributes: { powerPreference: 'high-performance' },
       });
     } catch (error) {
@@ -756,7 +759,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
             const query = datasetTileQuery(`${layer.tile_version || '1'}-${datasetLayerRefreshKey}`, datasetLayerFilters[layer.id]);
             map.addSource(source, {
               type: 'vector',
-              tiles: [`/api/dataset-layers/${layer.id}/tiles/{z}/{x}/{y}.pbf?${query}`],
+              tiles: [`${API_BASE_URL}/dataset-layers/${layer.id}/tiles/{z}/{x}/{y}.pbf?${query}`],
               minzoom: layer.min_zoom ?? 0, maxzoom: 22, promoteId: 'id',
             });
             interactiveIds = addDatasetStyleLayers(map, layer, source, 'dataset');

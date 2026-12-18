@@ -54,7 +54,8 @@ export function mountWindParticles(viewport: WindViewport, getBoundary: (signal:
 
   const draw = (now: number) => {
     frame = requestAnimationFrame(draw);
-    if (!sample || now - last < frameLength) return;
+    // Never draw unmasked while the boundary and weather requests race.
+    if (!sample || !polygons.length || now - last < frameLength) return;
     last = now;
     const { width, height } = viewport.size();
     if (!width || !height) return;
@@ -68,15 +69,15 @@ export function mountWindParticles(viewport: WindViewport, getBoundary: (signal:
     const key = JSON.stringify([width, height, topLeft, topRight, bottomRight]);
     if (key !== projectionKey) {
       projectionKey = key;
-      clip = polygons.length ? new Path2D() : undefined;
+      clip = new Path2D();
       for (const polygon of polygons) {
         for (const ring of polygon.rings) {
           ring.forEach(([lng, lat], index) => {
             const { x, y } = viewport.project({ lng, lat });
-            if (index === 0) clip!.moveTo(x, y);
-            else clip!.lineTo(x, y);
+            if (index === 0) clip?.moveTo(x, y);
+            else clip?.lineTo(x, y);
           });
-          clip!.closePath();
+          clip.closePath();
         }
       }
     }
@@ -85,7 +86,7 @@ export function mountWindParticles(viewport: WindViewport, getBoundary: (signal:
     const vertical = { lng: bottomRight.lng - topRight.lng, lat: bottomRight.lat - topRight.lat };
     const area = Math.abs(horizontal.lng * vertical.lat - horizontal.lat * vertical.lng) * RADIANS ** 2;
     const scale = velocityScale * Math.cbrt(window.devicePixelRatio || 1) * (Number.isFinite(area) ? Math.min(area, 1) ** .4 : 0);
-    const target = Math.min(2200, Math.round(width * height * particleMultiplier));
+    const target = Math.min(3200, Math.round(width * height * particleMultiplier * 1.35));
     particles.length = Math.min(particles.length, target);
     const inside = ({ x, y }: Pixel) => x >= 0 && y >= 0 && x < width && y < height;
     const buckets = colorScale.map(() => new Path2D());
