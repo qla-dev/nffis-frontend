@@ -221,7 +221,9 @@ describe('DatasetLayerOverlay source filters', () => {
   it('requires confirmation before activating an expensive group', async () => {
     const interaction = userEvent.setup();
     const setLayersActive = vi.fn();
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const swal = await import('../lib/swal');
+    const confirm = vi.spyOn(swal, 'confirmAction').mockResolvedValue(false);
+    const nativeConfirm = vi.spyOn(window, 'confirm');
     const layers = Array.from({ length: 13 }, (_, index) => ({
       ...makeLayer(index + 1, `Boundary ${index + 1}`, 'shared'),
       feature_count: 1_800,
@@ -245,8 +247,10 @@ describe('DatasetLayerOverlay source filters', () => {
     );
 
     await interaction.click(screen.getByRole('button', { name: 'All on' }));
-    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('controlled batches'));
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: expect.stringContaining('controlled batches') }));
+    expect(nativeConfirm).not.toHaveBeenCalled();
     expect(setLayersActive).not.toHaveBeenCalled();
     confirm.mockRestore();
+    nativeConfirm.mockRestore();
   });
 });

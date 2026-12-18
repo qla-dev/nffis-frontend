@@ -3,7 +3,7 @@ import { LocalizedDateInput } from '../LocalizedDateInput';
 import { formatUiDateTime } from '../../lib/i18n/uiText';
 import {tr, useTr } from '../../lib/i18n/uiText';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CheckCircle2, FileUp, Loader2, PenLine, Send, Undo2, XCircle } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Download, FileUp, Loader2, PenLine, Send, Undo2, XCircle } from 'lucide-react';
 import { Language } from '../../types';
 import {
   calculatePdrReport, createPdrReport, getPdrMetadataSuggestions, getPdrReport, pdrExportUrl, previewPerimeter, reviewPdrReport, savePerimeter, submitPdrReport, updatePdrReport,
@@ -12,6 +12,9 @@ import {
 import { formatNumber, pdrText } from '../../lib/pdr/i18n';
 import { PerimeterMap, drawingToGeometry } from './PerimeterMap';
 import { PdrResultsView } from './PdrResultsView';
+import { WarningList } from '../ui/WarningList';
+import { showError, showWarning } from '../../lib/swal';
+import { checkPerimeterFile, insideBih, PerimeterFileError, type PerimeterFileProblem } from '../../lib/pdr/perimeterFile';
 import { StatusBadge } from './PdrReportList';
 import { navigatePdr } from './pdrRoute';
 import { AuthenticatedExport } from './AuthenticatedExport';
@@ -68,12 +71,11 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
   if (reportId === 'new') {
     return <Shell t={t} wizard><Stepper t={t} active={1} reachable={1} reportId={null} isDarkMode={isDarkMode} /><IncidentStep language={language} t={t} panel={panel} busy={busy} error={error} onSave={(title, jurisdiction) => run(async () => { const created = await createPdrReport({ title, jurisdiction }); navigatePdr(`/pdr/${created.data.id}/step/2`); })} /></Shell>;
   }
-  if (!report || !permissions) return <Shell t={t}>{error ? <ErrorBox message={error} /> : <PdrLoader />}</Shell>;
+  if (!report || !permissions) return <Shell t={t} header={<span />}>{error ? <ErrorBox message={error} /> : <PdrLoader />}</Shell>;
 
   if (!permissions.update) {
     return (
-      <Shell t={t}>
-        <ReportHeader report={report} t={t} language={language} />
+      <Shell t={t} header={<ReportHeader report={report} t={t} language={language} />}>
         {error && <ErrorBox message={error} />}
         <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
           <div className="space-y-5">
@@ -88,11 +90,12 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
   }
 
   const reachable = report.calculated_at ? 6 : report.perimeter_geometry ? 5 : 2;
+  // Land cover came from a local substitute because CLC 2018 had no data for this perimeter.
+  const clcMissing = !!report.results && report.results.land_cover?.classification !== undefined && report.results.land_cover?.classification !== 'clc_2018';
   const active = Math.min(step || (report.calculated_at ? 6 : report.perimeter_geometry ? 3 : 2), reachable);
 
   return (
-    <Shell t={t} wizard>
-      <ReportHeader report={report} t={t} language={language} />
+    <Shell t={t} wizard header={<ReportHeader report={report} t={t} language={language} />}>
       <Stepper t={t} active={active} reachable={reachable} reportId={report.id} isDarkMode={isDarkMode} />
       {error && <ErrorBox message={error} />}
       {report.status === 'rejected' && report.review_note && <div className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm"><strong>{t.status.rejected}</strong> · {report.reviewer_name}: {report.review_note}</div>}
@@ -112,9 +115,9 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
           </div>
           {!!report.perimeter_warnings?.length && <Warnings t={t} warnings={report.perimeter_warnings} />}
           </div>
-          <div className="shrink-0 border-t border-slate-500/20 p-4">
-            <button type="button" onClick={() => navigatePdr(`/pdr/${report.id}/step/5`)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white">{t.next}</button>
-          </div>
+          <StepFooter onBack={() => navigatePdr(`/pdr/${report.id}/step/3`)}>
+            <button type="button" onClick={() => navigatePdr(`/pdr/${report.id}/step/5`)} className={PRIMARY}>{t.next}</button>
+          </StepFooter>
         </div>
       )}
       {active === 5 && (
@@ -123,12 +126,13 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
             ? <PdrResultsView results={report.results} language={language} isDarkMode={isDarkMode} />
             : busy ? <PdrLoader /> : <p className="text-sm text-slate-500">{t.notCalculated}</p>}
           </div>
-          <div className={`flex shrink-0 flex-wrap items-center gap-3 rounded-xl border p-4 ${panel}`}>
+          <StepFooter boxed={panel} onBack={() => navigatePdr(`/pdr/${report.id}/step/4`)}>
+            {clcMissing && <button type="button" disabled={busy} onClick={() => run(async () => { await calculatePdrReport(report.id, { landCover: 'clc' }); await load(); })} className={SECONDARY}>{tr('Try again with CLC')}</button>}
             <button type="button" disabled={busy} onClick={() => run(async () => { await calculatePdrReport(report.id); await load(); })} className="inline-flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60">
               {busy ? <Loader2 size={16} className="animate-spin" /> : null}{busy ? t.calculating : report.calculated_at ? t.recalculate : t.calculate}
             </button>
-            {report.calculated_at && <button type="button" onClick={() => navigatePdr(`/pdr/${report.id}/step/6`)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white">{t.next}</button>}
-          </div>
+            {report.calculated_at && <button type="button" onClick={() => navigatePdr(`/pdr/${report.id}/step/6`)} className={PRIMARY}>{t.next}</button>}
+          </StepFooter>
         </div>
       )}
       {active === 6 && report.results && (
@@ -138,20 +142,24 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
             <MetadataSummary report={report} t={t} panel={panel} />
             <PdrResultsView results={report.results} language={language} isDarkMode={isDarkMode} />
           </div>
-          <div className={`flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-xl border p-4 ${panel}`}>
+          <StepFooter boxed={panel} onBack={() => navigatePdr(`/pdr/${report.id}/step/5`)}>
             <div className="text-sm">{t.summary}: <strong>{formatNumber(report.results.perimeter.area_ha, 2, language)} ha</strong> · {report.reference}</div>
             <button type="button" disabled={busy || !permissions.submit} onClick={() => run(async () => { await submitPdrReport(report.id); await load(); })} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60"><Send size={15} />{t.submit}</button>
-          </div>
+          </StepFooter>
         </div>
       )}
     </Shell>
   );
 }
 
-function Shell({ t, children, wizard = false }: { t: ReturnType<typeof pdrText>; children: React.ReactNode; wizard?: boolean }) {
+function Shell({ t, children, wizard = false, header }: { t: ReturnType<typeof pdrText>; children: React.ReactNode; wizard?: boolean; header?: React.ReactNode }) {
+  // The report replaces the module title: back link, reference and title form the page header.
   return (
     <div data-testid="pdr-report-page" className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col">
-      <button type="button" onClick={() => navigatePdr('/pdr')} className="mb-4 inline-flex shrink-0 items-center gap-1 self-start text-sm font-bold text-blue-500 hover:underline"><ArrowLeft size={15} />{t.back}</button>
+      <header className="mb-5 shrink-0 border-b border-slate-500/20 pb-4">
+        <button type="button" onClick={() => navigatePdr('/pdr')} className="mb-2 inline-flex items-center gap-1 text-sm font-bold text-blue-500 hover:underline"><ArrowLeft size={15} />{t.back}</button>
+        {header ?? <h1 className="text-3xl font-bold tracking-tight">{t.newReport}</h1>}
+      </header>
       <div className={`flex min-h-0 flex-1 flex-col ${wizard ? 'overflow-hidden' : 'overflow-y-auto'}`}>
       {children}
       </div>
@@ -162,10 +170,10 @@ function Shell({ t, children, wizard = false }: { t: ReturnType<typeof pdrText>;
 function ReportHeader({ report, t, language }: { report: PdrReport; t: ReturnType<typeof pdrText>; language: Language }) {
   const tr = useTr();
   return (
-    <div className="mb-4 flex shrink-0 flex-wrap items-start justify-between gap-3">
+    <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
       <div>
         <div className="font-mono text-xs text-slate-500">{report.reference}</div>
-        <h2 className="text-2xl font-black">{report.title}</h2>
+        <h1 className="text-3xl font-bold tracking-tight">{report.title}</h1>
         <div className="text-sm text-slate-500">{t.jurisdiction[report.jurisdiction]}{report.perimeter_area_ha ? tr(" · {0} ha", [formatNumber(report.perimeter_area_ha, 2, language)]) : ''}</div>
       </div>
       <div className="flex flex-col items-end gap-2">
@@ -228,14 +236,15 @@ function IncidentStep({ language, t, panel, busy, error, onSave, initialTitle = 
         </select>
       </Field>
       </div>
-      <div className="flex shrink-0 items-center gap-2 border-t border-slate-500/20 p-5">
-        <button type="submit" disabled={busy || !title.trim()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60">{initialTitle ? t.next : t.createDraft}</button>
-      </div>
+      <StepFooter>
+        <button type="submit" disabled={busy || !title.trim()} className={PRIMARY}>{initialTitle ? t.next : t.createDraft}</button>
+      </StepFooter>
     </form>
   );
 }
 
 function PerimeterStep({ t, panel, report, language, onSaved }: { t: ReturnType<typeof pdrText>; panel: string; report: PdrReport; language: Language; onSaved: () => Promise<void> }) {
+  const tr = useTr();
   const [mode, setMode] = useState<'upload' | 'draw'>('upload');
   const [file, setFile] = useState<File | null>(null);
   const [srid, setSrid] = useState('');
@@ -243,22 +252,66 @@ function PerimeterStep({ t, panel, report, language, onSaved }: { t: ReturnType<
   const [preview, setPreview] = useState<PerimeterPreview | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   const input = () => mode === 'upload' ? { file: file || undefined, sourceSrid: srid ? Number(srid) : null } : { geometry: drawingToGeometry(points) || undefined };
 
-  const act = async (action: () => Promise<void>) => { setBusy(true); setError(''); try { await action(); } catch (reason) { setError(errorText(reason)); } finally { setBusy(false); } };
+  const act = async (action: () => Promise<void>) => {
+    setBusy(true); setError('');
+    try { await action(); }
+    catch (reason) {
+      const message = errorText(reason);
+      // The server rejects a perimeter outside the country; say so plainly.
+      if (/bosnia|bih|outside/i.test(message)) void showWarning(tr('Only Bosnia and Herzegovina'), tr('The perimeter must lie inside Bosnia and Herzegovina.'));
+      else setError(message);
+    } finally { setBusy(false); }
+  };
+
+  const chooseFile = async (chosen: File | null) => {
+    setPreview(null);
+    if (!chosen) return;
+    try {
+      await checkPerimeterFile(chosen, !srid);
+      setFile(chosen);
+    } catch (reason) {
+      setFile(null);
+      if (fileInput.current) fileInput.current.value = '';
+      const problem = reason instanceof PerimeterFileError ? reason.problem : 'json';
+      if (problem === 'outside_bih') void showWarning(tr('Only Bosnia and Herzegovina'), tr('The perimeter must lie inside Bosnia and Herzegovina.'));
+      else void showError(tr('The file cannot be used'), tr(PERIMETER_FILE_MESSAGES[problem]));
+    }
+  };
+
+  const validate = () => {
+    if (mode === 'draw') {
+      const geometry = drawingToGeometry(points);
+      if (geometry && !insideBih(geometry.coordinates.flat(2))) {
+        void showWarning(tr('Only Bosnia and Herzegovina'), tr('The perimeter must lie inside Bosnia and Herzegovina.'));
+        return;
+      }
+    }
+    void act(async () => setPreview((await previewPerimeter(input())).data));
+  };
+
+  // Continue saves a newly validated perimeter, or moves on with the saved one.
+  const canContinue = !!preview || (!!report.perimeter_geometry && (mode === 'upload' ? !file : points.length === 0));
+  const next = () => preview
+    ? act(async () => { await savePerimeter(report.id, input()); await onSaved(); })
+    : navigatePdr(`/pdr/${report.id}/step/3`);
 
   return (
     <div className={`flex min-h-0 flex-1 flex-col rounded-xl border ${panel}`}>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
-      <p className="text-sm text-slate-500">{t.perimeterHelp}</p>
-      <div className="flex gap-2">
-        <button type="button" onClick={() => { setMode('upload'); setPreview(null); }} className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-bold ${mode === 'upload' ? 'bg-blue-600 text-white' : 'bg-slate-500/10'}`}><FileUp size={15} />{t.uploadFile}</button>
+      <p className="text-sm text-slate-500">{tr('Upload the burnt-area polygon as a GeoJSON file, or draw it on the map.')}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <input ref={fileInput} type="file" accept=".geojson,.json,application/geo+json,application/json" hidden onChange={event => void chooseFile(event.target.files?.[0] || null)} data-testid="perimeter-file" />
+        <button type="button" onClick={() => { setMode('upload'); setPreview(null); fileInput.current?.click(); }} className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-bold ${mode === 'upload' ? 'bg-blue-600 text-white' : 'bg-slate-500/10'}`}><FileUp size={15} />{t.uploadFile}</button>
+        <a href="/examples/pdr-perimeter-trebevic.geojson" download="pdr-perimeter-trebevic.geojson" className="inline-flex items-center gap-1 rounded-lg border border-slate-500/30 px-3 py-2 text-sm font-bold"><Download size={15} />{tr('Download example')}</a>
         <button type="button" onClick={() => { setMode('draw'); setPreview(null); }} className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-bold ${mode === 'draw' ? 'bg-blue-600 text-white' : 'bg-slate-500/10'}`}><PenLine size={15} />{t.drawOnMap}</button>
       </div>
       {mode === 'upload' ? (
-        <div className="grid gap-3 sm:grid-cols-[1fr_260px]">
-          <input type="file" accept=".zip,.kml,.kmz,.geojson,.json" onChange={event => { setFile(event.target.files?.[0] || null); setPreview(null); }} className="pdr-input" data-testid="perimeter-file" />
-          <input value={srid} onChange={event => setSrid(event.target.value.replace(/\D/g, ''))} placeholder={t.sourceSrid} className="pdr-input" aria-label={t.sourceSrid} />
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <span className={file ? 'font-semibold' : 'text-slate-500'}>{file ? file.name : tr('No file chosen. GeoJSON (.geojson or .json), WGS 84, up to 5 MB.')}</span>
+          <input value={srid} onChange={event => setSrid(event.target.value.replace(/\D/g, ''))} placeholder={t.sourceSrid} className="pdr-input w-auto max-w-56" aria-label={t.sourceSrid} />
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -278,14 +331,25 @@ function PerimeterStep({ t, panel, report, language, onSaved }: { t: ReturnType<
         </div>
       )}
       </div>
-      <div className="flex shrink-0 flex-wrap gap-2 border-t border-slate-500/20 p-4">
-        <button type="button" disabled={busy || (mode === 'upload' ? !file : points.length < 3)} onClick={() => act(async () => setPreview((await previewPerimeter(input())).data))} className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{t.validate}</button>
-        <button type="button" disabled={busy || !preview} onClick={() => act(async () => { await savePerimeter(report.id, input()); await onSaved(); })} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{t.usePerimeter}</button>
-        {report.perimeter_geometry && <button type="button" onClick={() => navigatePdr(`/pdr/${report.id}/step/3`)} className="rounded-lg bg-slate-500/10 px-4 py-2 text-sm font-bold">{t.next}</button>}
-      </div>
+      <StepFooter onBack={() => navigatePdr(`/pdr/${report.id}/step/1`)}>
+        <button type="button" disabled={busy || (mode === 'upload' ? !file : points.length < 3)} onClick={validate} className={SECONDARY}>{t.validate}</button>
+        <button type="button" disabled={busy || !canContinue} onClick={() => void next()} className={PRIMARY}>{busy ? <Loader2 size={15} className="animate-spin" /> : null}{t.next}</button>
+      </StepFooter>
     </div>
   );
 }
+
+const PERIMETER_FILE_MESSAGES: Record<PerimeterFileProblem, string> = {
+  extension: 'Only GeoJSON files (.geojson or .json) can be uploaded.',
+  size: 'The file is larger than 5 MB.',
+  empty: 'The file is empty.',
+  json: 'The file is not valid JSON.',
+  type: 'The file is not GeoJSON: expected a FeatureCollection, Feature, Polygon or MultiPolygon.',
+  no_polygon: 'The file contains no polygon. The burnt area must be a Polygon or MultiPolygon.',
+  ring: 'A polygon ring is not closed or has fewer than four positions.',
+  coordinates: 'Coordinates must be longitude and latitude in degrees (WGS 84). Enter the source SRID for projected coordinates.',
+  outside_bih: 'The perimeter must lie inside Bosnia and Herzegovina.',
+};
 
 /** Local `YYYY-MM-DDTHH:mm`, the only shape a datetime-local min/max accepts. */
 function localDateTime(date: Date): string {
@@ -402,9 +466,9 @@ function MetadataStep({ t, panel, busy, report, onSave }: { t: ReturnType<typeof
         </fieldset>
       ))}
       </div>
-      <div className="flex shrink-0 items-center gap-2 border-t border-slate-500/20 p-4">
-        <button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60">{busy ? t.saving : t.next}</button>
-      </div>
+      <StepFooter onBack={() => navigatePdr(`/pdr/${report.id}/step/2`)}>
+        <button type="submit" disabled={busy} className={PRIMARY}>{busy ? t.saving : t.next}</button>
+      </StepFooter>
     </form>
   );
 }
@@ -456,7 +520,21 @@ function Field({ label, children, wide, hint, title }: { label: string; children
 }
 
 function Warnings({ t, warnings }: { t: ReturnType<typeof pdrText>; warnings: string[] }) {
-  return <div className="mt-2 text-xs text-amber-600"><strong>{t.warnings}:</strong> {warnings.join(' ')}</div>;
+  return <WarningList title={t.warnings} warnings={warnings} />;
+}
+
+const PRIMARY = 'inline-flex items-center gap-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50';
+const SECONDARY = 'inline-flex items-center gap-1 rounded-lg border border-slate-500/30 px-4 py-2 text-sm font-bold disabled:opacity-50';
+
+/** Wizard footer: Back on the left, the step's actions always on the right. */
+function StepFooter({ onBack, children, boxed }: { onBack?: () => void; children: React.ReactNode; boxed?: string }) {
+  const tr = useTr();
+  return (
+    <div className={`flex shrink-0 flex-wrap items-center gap-2 p-4 ${boxed ? `rounded-xl border ${boxed}` : 'border-t border-slate-500/20'}`}>
+      {onBack && <button type="button" onClick={onBack} className={SECONDARY}><ArrowLeft size={15} />{tr('Back')}</button>}
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{children}</div>
+    </div>
+  );
 }
 
 export function ErrorBox({ message }: { message: string }) {

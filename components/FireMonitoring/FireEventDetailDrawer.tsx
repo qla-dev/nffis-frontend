@@ -2,9 +2,12 @@ import { formatUiDateTime, formatUiNumber } from '../../lib/i18n/uiText';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, Loader2, Trees, UserCheck, X } from 'lucide-react';
-import { createFirePerimeter, fetchBurnSeverity, fetchFireDetails, fetchFireImpacts, fetchFirePerimeters, fetchFireRecovery, fetchFireScenarios, requestBurnSeverity, reviewBurnSeverity, reviewFirePerimeter, runFireScenario, updateFireIncidentCase, type BurnSeverityAssessment, type FireEventDetails, type FirePerimeter, type FirePriority, type FireScenarioRun, type FireWorkflowStatus } from '../../services/fireMonitoringService';
+import { createFirePerimeter, fetchBurnSeverity, fetchFireDetails, fetchFireImpacts, fetchFirePerimeters, fetchFireRecovery, fetchFireScenarios, requestBurnSeverity, reviewBurnSeverity, reviewFirePerimeter, runFireScenario, updateFireIncidentCase, createFireResponsePlan, fetchFireResponsePlan, type FireResponsePlanPayload, type BurnSeverityAssessment, type FireEventDetails, type FirePerimeter, type FirePriority, type FireScenarioRun, type FireWorkflowStatus } from '../../services/fireMonitoringService';
 import { ResponseReadinessPanel } from './ResponseReadinessPanel';
+import { ScrollTabs } from '../ui/ScrollTabs';
 import {tr, useTr } from '../../lib/i18n/uiText';
+
+type RankedStation = FireResponsePlanPayload['ranked_stations'][number];
 
 const NEXT: Record<FireWorkflowStatus, FireWorkflowStatus[]> = {
   new: ['acknowledged', 'false_positive'], acknowledged: ['verified', 'false_positive'],
@@ -20,9 +23,13 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState<'operations' | 'intelligence' | 'readiness' | 'observations'>('operations');
+  const [tab, setTab] = useState<'operations' | 'workflow' | 'intelligence' | 'readiness' | 'observations'>('operations');
+  const [stations, setStations] = useState<RankedStation[]>([]);
+  const [savedStationId, setSavedStationId] = useState<number | undefined>();
+  const [stationId, setStationId] = useState<number | undefined>();
   const tabs = [
     { key: 'operations', label: tr('Operations') },
+    { key: 'workflow', label: tr('Response workflow') },
     ...(canViewIntelligence ? [{ key: 'intelligence', label: tr('Fire Intelligence') } as const] : []),
     { key: 'readiness', label: tr('Response readiness') },
     { key: 'observations', label: tr('Observations') },
@@ -38,14 +45,32 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
   };
   useEffect(load, [eventId]);
   const options = useMemo(() => [status, ...NEXT[status]], [status]);
+  useEffect(() => {
+    // Ranked stations for the workflow tab; the three nearest are always listed first.
+    const controller = new AbortController();
+    fetchFireResponsePlan(eventId, controller.signal).then(response => {
+      const plan = response.data?.plan ?? response.preview;
+      setStations(response.preview?.ranked_stations ?? plan.ranked_stations);
+      setSavedStationId(response.data?.plan.selected_station_id);
+      setStationId(response.data?.plan.selected_station_id);
+    }).catch(() => setStations([]));
+    return () => controller.abort();
+  }, [eventId]);
 
   const save = async (assignToMe = false) => {
     setSaving(true); setError('');
     try {
       await updateFireIncidentCase(eventId, { workflow_status: status, priority, note: note.trim() || undefined, assign_to_me: assignToMe || undefined });
+      // The chosen station is kept in the response plan snapshot, like on the readiness tab.
+      if (stationId !== undefined && stationId !== savedStationId) {
+        await createFireResponsePlan(eventId, stationId);
+        setSavedStationId(stationId);
+      }
       setNote(''); load(); onUpdated();
     } catch (reason) { setError((reason as Error).message); } finally { setSaving(false); }
   };
+
+  const stationOption = (station: RankedStation) => <option className="bg-slate-900" key={station.id} value={station.id}>{station.name} · {formatUiNumber(station.straight_line_distance_km, 1)} km</option>;
 
   const panel = isDarkMode ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-slate-200 bg-white text-slate-900';
   return createPortal(<div className="fixed inset-0 z-[6000] flex justify-end bg-slate-950/55" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -56,9 +81,7 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
       </header>
       {error && <div className="m-5 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500">{tr(error)}</div>}
       {!event ? <div className="flex p-8 text-slate-500"><Loader2 className="mr-2 animate-spin" /> {tr('Loading...')}</div> : <div className="space-y-6 p-5">
-        <div className="flex flex-wrap gap-1 rounded-xl bg-slate-500/10 p-1">
-          {tabs.map(({ key, label }) => <button key={key} type="button" aria-pressed={activeTab === key} onClick={() => setTab(key)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${activeTab === key ? 'bg-blue-600 text-white' : ''}`}>{label}</button>)}
-        </div>
+        <ScrollTabs tabs={tabs.map(({ key, label }) => ({ id: key, label }))} active={activeTab} onChange={id => setTab(id as typeof tab)} label={tr('Fire incident details')} className="" />
         {activeTab === 'operations' && <>
         <section className="grid grid-cols-2 gap-3 text-sm">
           <Info label={"Location"} value={[event.municipality, event.canton, event.entity].filter(Boolean).join(', ') || "Unresolved"} />
@@ -73,20 +96,30 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
 
         <InitialExposure exposure={event.initial_exposure} />
 
+
+
+        <Timeline title={tr('Operational audit')} items={(event.incident_case?.actions || []).map(action => ({ id: `case-${action.id}`, title: `${action.user_name || "System"}: ${(action.to_status || action.action).replaceAll('_', ' ')}`, detail: action.note, at: action.created_at }))} />
+        <Timeline title={tr('Satellite lifecycle')} items={(event.transitions || []).map((item, index) => ({ id: `transition-${index}`, title: String(item.kind || "transition").replaceAll('_', ' '), detail: String(item.detail || ''), at: String(item.occurred_at || '') }))} />
+        <Timeline title={tr("Linked field reports ({0})", [event.reports?.length || 0])} items={(event.reports || []).map((item, index) => ({ id: `report-${String(item.id || index)}`, title: `${String(item.locality || "Field report")} · ${String((item.user as { name?: string } | undefined)?.name || "Reporter")}`, detail: String(item.description || ''), at: String(item.reported_at || item.created_at || '') }))} />
+        </>}
+        {activeTab === 'workflow' && <>
         <section className="rounded-xl border border-slate-700/40 p-4">
           <h3 className="mb-4 flex items-center gap-2 font-bold"><UserCheck size={18} /> {tr('Response workflow')}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-xs font-bold text-slate-500">{tr('Status')}<select disabled={!canManage || saving} value={status} onChange={e => setStatus(e.target.value as FireWorkflowStatus)} className="mt-1 w-full rounded-lg border border-slate-600 bg-transparent p-2 text-sm text-inherit">{options.map(value => <option className="bg-slate-900" key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}</select></label>
             <label className="text-xs font-bold text-slate-500">{tr('Priority')}<select disabled={!canManage || saving} value={priority} onChange={e => setPriority(e.target.value as FirePriority)} className="mt-1 w-full rounded-lg border border-slate-600 bg-transparent p-2 text-sm text-inherit">{['low', 'normal', 'high', 'critical'].map(value => <option className="bg-slate-900" key={value}>{value}</option>)}</select></label>
           </div>
+          <label className="mt-3 block text-xs font-bold text-slate-500">{tr('Responding station')}
+            <select disabled={!canManage || saving || stations.length === 0} value={stationId ?? ''} onChange={e => setStationId(e.target.value ? Number(e.target.value) : undefined)} className="mt-1 w-full rounded-lg border border-slate-600 bg-transparent p-2 text-sm text-inherit">
+              <option className="bg-slate-900" value="">{stations.length ? tr('Choose a station') : tr('Loading...')}</option>
+              <optgroup className="bg-slate-900" label={tr('Nearest stations')}>{stations.slice(0, 3).map(stationOption)}</optgroup>
+              {stations.length > 3 && <optgroup className="bg-slate-900" label={tr('Other stations')}>{stations.slice(3).map(stationOption)}</optgroup>}
+            </select>
+          </label>
           <label className="mt-3 block text-xs font-bold text-slate-500">{tr('Operational note')}<textarea disabled={!canManage || saving} value={note} onChange={e => setNote(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-slate-600 bg-transparent p-2 text-sm text-inherit" placeholder={tr('Verification, resources, access or command note')} /></label>
           {canManage && <div className="mt-3 flex flex-wrap gap-2"><button type="button" disabled={saving} onClick={() => void save(false)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"><CheckCircle2 className="mr-1 inline" size={16} />{tr('Save update')}</button><button type="button" disabled={saving} onClick={() => void save(true)} className="rounded-lg border border-blue-500 px-4 py-2 text-sm font-bold text-blue-500">{tr('Assign to me')}</button></div>}
           <div className="mt-3 text-xs text-slate-500">{tr("Assigned to: ")}{event.incident_case?.assigned_user_name || tr('Unassigned')}</div>
         </section>
-
-        <Timeline title={tr('Operational audit')} items={(event.incident_case?.actions || []).map(action => ({ id: `case-${action.id}`, title: `${action.user_name || "System"}: ${(action.to_status || action.action).replaceAll('_', ' ')}`, detail: action.note, at: action.created_at }))} />
-        <Timeline title={tr('Satellite lifecycle')} items={(event.transitions || []).map((item, index) => ({ id: `transition-${index}`, title: String(item.kind || "transition").replaceAll('_', ' '), detail: String(item.detail || ''), at: String(item.occurred_at || '') }))} />
-        <Timeline title={tr("Linked field reports ({0})", [event.reports?.length || 0])} items={(event.reports || []).map((item, index) => ({ id: `report-${String(item.id || index)}`, title: `${String(item.locality || "Field report")} · ${String((item.user as { name?: string } | undefined)?.name || "Reporter")}`, detail: String(item.description || ''), at: String(item.reported_at || item.created_at || '') }))} />
         </>}
         {activeTab === 'intelligence' && <FireIntelligenceTab event={event} canRun={canRunIntelligence} canReview={canReviewIntelligence} reload={load} />}
         {activeTab === 'readiness' && <ResponseReadinessPanel eventId={event.id} canManage={canManage} />}

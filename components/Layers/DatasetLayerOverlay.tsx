@@ -1,4 +1,5 @@
 import { tr, translate, useTr } from '../../lib/i18n/uiText';
+import { confirmAction } from '../../lib/swal';
 import { Language } from '../../types';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -435,17 +436,17 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
 
   const activeCount = activeLayerIds.size;
 
-  const setGroupLayersActive = (groupLayers: DatasetLayer[], active: boolean) => {
+  const setGroupLayersActive = async (groupLayers: DatasetLayer[], active: boolean) => {
     if (active) {
       const inactiveLayers = groupLayers.filter((layer) => !activeLayerIds.has(layer.id));
       const cost = bulkLayerCost(inactiveLayers);
       if (cost.requiresConfirmation) {
-        const approved = window.confirm(
-          `Load ${cost.layerCount} layers in controlled batches?\n\n`
-          + `Estimated map cost: ${cost.estimatedCost.toLocaleString()} units; `
-          + `${cost.vectorTileCount} vector-tile and ${cost.rasterCount} raster layers.\n\n`
-          + 'The map will remain usable while the layers are added. You can use Clear view to cancel.'
-        );
+        const approved = await confirmAction({
+          title: tr('Load {0} layers in controlled batches?', [cost.layerCount]),
+          text: tr('Estimated map cost: {0} units; {1} vector-tile and {2} raster layers. The map will remain usable while the layers are added. You can use Clear view to cancel.',
+            [cost.estimatedCost.toLocaleString(), cost.vectorTileCount, cost.rasterCount]),
+          confirmText: tr('Load layers'),
+        });
         if (!approved) return;
       }
     }

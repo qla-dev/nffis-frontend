@@ -174,6 +174,8 @@ const App: React.FC = () => {
   const canManageLayerRoleAccess = hasPermission(authUser, 'layer-visibility', 'update');
   const isSuperAdmin = authUser?.role?.slug === 'super-admin';
   const [fwiDetailsOpen, setFwiDetailsOpen] = useState(false);
+  // A PDR report shows its own header (back link, reference and title) instead of the module title.
+  const [pdrReportOpen, setPdrReportOpen] = useState(() => parsePdrHash(window.location.hash)?.page === 'report');
   const [statisticsHistoryOpen, setStatisticsHistoryOpen] = useState(() => parsePdrHash(window.location.hash)?.page === 'history');
   const [fwiCalculationDate, setFwiCalculationDate] = useState(sarajevoDate);
   const [fwiMapDate, setFwiMapDate] = useState<string | undefined>();
@@ -245,6 +247,7 @@ const App: React.FC = () => {
     // PDR deep links (#/pdr/...) open the module from anywhere in the app.
     const openPdrFromHash = () => {
       const route = parsePdrHash(window.location.hash);
+      setPdrReportOpen(route?.page === 'report');
       if (route?.page === 'history') {
         setStatisticsHistoryOpen(true);
         setState(prev => ({ ...prev, view: 'stats' }));
@@ -852,18 +855,15 @@ const App: React.FC = () => {
         {authUser && isSuperAdmin && state.view === 'map' && isPickingFwiLocation && <div className="absolute left-20 top-24 z-[2600] rounded-xl bg-purple-700 px-4 py-3 text-sm text-white">{tr("Select an FWI location on the map.")}<button onClick={() => setIsPickingFwiLocation(false)} className="ml-4 rounded border border-white/40 px-2 py-1">{tr("Cancel")}</button></div>}
         {state.view !== 'map' && (
           <div className={`h-full w-full p-4 sm:p-8 md:pl-[5.5rem] ${state.view === 'pdr' ? 'overflow-hidden' : 'overflow-y-auto'} ${state.isDarkMode ? "bg-slate-950" : "bg-slate-50"}`}>
-            <div className={state.view === 'pdr' ? 'flex h-full min-h-0 flex-col' : 'max-w-6xl mx-auto'}>
-              <header className={`mb-10 flex shrink-0 items-center justify-between border-b pb-6 ${state.isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
+            <div className={state.view === 'pdr' ? 'flex h-full min-h-0 flex-col' : 'w-full'}>
+              {!(state.view === 'pdr' && pdrReportOpen) && <header className={`mb-8 flex shrink-0 items-center justify-between border-b pb-6 ${state.isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
                 <div>
-                  <div className="flex items-center gap-2 text-blue-500 text-xs font-bold tracking-[0.2em] uppercase mb-2">
-                    <Database size={14} /> {t.systemCoreData}
-                  </div>
                   <h1 className={`text-3xl font-bold tracking-tight ${state.isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                     {state.view === 'reports' ? t.recentReports : state.view === 'layers' ? t.layers : state.view === 'fires' ? tr('Fire monitoring') : state.view === 'pdr' ? pdrText(state.language).module : state.view === 'admin' ? tr('User administration') : state.view === 'aws-upload' ? tr('Upload AWS data') : t.stats}
                   </h1>
                 </div>
                 {state.view === 'fires' && <div id="fire-monitoring-header-actions" className="relative flex items-center" />}
-              </header>
+              </header>}
 
               {state.view === 'reports' && <IncidentReportGrid incidents={state.incidents} dark={state.isDarkMode} fireLabel={t.fireAlert} floodLabel={t.floodAlert} />}
               {state.view === 'aws-upload' && canAdjustAws && <Suspense fallback={<PdrLoader />}>

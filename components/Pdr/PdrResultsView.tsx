@@ -5,6 +5,7 @@ import { AlertTriangle, Building2, Coins, Database, Flame, Leaf, Route, ShieldCh
 import { Language } from '../../types';
 import type { PdrResults } from '../../services/pdrService';
 import { bilingual, formatMoney, formatNumber, pdrText } from '../../lib/pdr/i18n';
+import { WarningList } from '../ui/WarningList';
 
 const GROUP_COLORS: Record<string, string> = {
   forest: '#15803d', agricultural: '#ca8a04', low_vegetation: '#84cc16', bare_and_burnt: '#78716c',
@@ -25,11 +26,7 @@ export function PdrResultsView({ results, language, isDarkMode }: Props) {
 
   return (
     <div className="space-y-5" data-testid="pdr-results">
-      {results.warnings.length > 0 && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300">
-          <AlertTriangle size={15} className="mr-1 inline" />{results.warnings.join(' ')}
-        </div>
-      )}
+      <WarningList warnings={results.warnings} isDarkMode={isDarkMode} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Card icon={Flame} color="text-orange-500" label={t.area} value={`${n(results.perimeter.area_ha)} ha`} panel={panel} muted={muted} />
@@ -45,6 +42,9 @@ export function PdrResultsView({ results, language, isDarkMode }: Props) {
             ESA WorldCover 2021 · {results.land_cover.resolution_m} m
             <span className="mt-1 block">{translate('Estimates based on local ESA WorldCover data may differ from estimates based on CLC.', language)}</span>
           </p>}
+          {results.land_cover.classification === 'local_area_estimate' && <p className={`mb-3 text-xs ${muted}`}>
+            {translate('Estimated from the land-cover shares of the municipalities the perimeter overlaps. Values may differ from CLC and from the actual burnt area.', language)}
+          </p>}
           <div className="mb-4 flex h-5 w-full overflow-hidden rounded-full" role="img" aria-label={results.land_cover.dataset_label || t.landCoverGroups}>
             {results.land_cover.groups.map(group => <div key={group.key} title={`${bilingual(group.label, language)} ${n(group.area_ha)} ha`} style={{ width: `${Math.max(group.share * 100, 0.5)}%`, backgroundColor: GROUP_COLORS[group.key] || '#64748b' }} />)}
           </div>
@@ -57,7 +57,7 @@ export function PdrResultsView({ results, language, isDarkMode }: Props) {
             ))}
           </div>
           <table className="mt-4 w-full text-left text-sm">
-            <thead className={`text-xs uppercase ${muted}`}><tr><th className="py-1">{results.land_cover.classification === 'esa_worldcover_2021' ? 'WorldCover' : 'CLC'}</th><th>{t.landCoverClass}</th><th className="text-right">ha</th><th className="text-right">{t.share}</th></tr></thead>
+            <thead className={`text-xs uppercase ${muted}`}><tr><th className="py-1">{results.land_cover.classification === 'clc_2018' || !results.land_cover.classification ? 'CLC' : 'WorldCover'}</th><th>{t.landCoverClass}</th><th className="text-right">ha</th><th className="text-right">{t.share}</th></tr></thead>
             <tbody>
               {results.land_cover.classes.map(item => (
                 <tr key={item.code} className="border-t border-slate-500/15">
@@ -141,7 +141,7 @@ export function PdrResultsView({ results, language, isDarkMode }: Props) {
         <ul className="space-y-1.5 text-sm">
           {results.data_sources.map(source => (
             <li key={source.dataset} className="flex flex-wrap justify-between gap-2 border-t border-slate-500/15 pt-1.5">
-              <span><strong>{source.label}</strong> — {source.source} <span className={`text-xs ${muted}`}>({source.scale.toUpperCase()}, {source.table})</span></span>
+              <span><strong>{translate(source.label, language)}</strong> — {source.source} <span className={`text-xs ${muted}`}>({source.scale.toUpperCase()}, {source.table})</span></span>
               <span className={`text-xs ${muted}`}>{n(source.features_used, 0)} {source.feature_unit === 'classes' ? bilingual({ bs: 'klasa', en: 'classes' }, language) : t.features}{source.data_as_of ? ` · ${t.dataAsOf} ${formatUiDate(new Date(source.data_as_of), language)}` : ''}</span>
             </li>
           ))}

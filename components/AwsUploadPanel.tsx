@@ -148,7 +148,7 @@ function AwsStationReadings({ isDarkMode }: { isDarkMode: boolean }) {
         <button type="button" className={`${controlClass} disabled:opacity-50`} disabled={!readings?.next_date} onClick={() => selectDate(readings?.next_date ?? '')}>{tr('Next day with readings')}</button>
       </div>
       {readingsFailed ? <p role="alert">{tr('Unable to load AWS station readings.')}</p> : !readings ? <p role="status">{tr('Loading...')}</p> : readings.data.length === 0 ? <p>{tr('No station readings for this date.')}</p> :
-        <div className="overflow-x-auto">
+        <div className="nffis-table-card">
           <table className="w-full text-left text-sm">
             <thead><tr><th scope="col" className="p-2">{tr('Observation time')}</th>{columns.map(key => <th scope="col" key={key} className="p-2">{tr(sensorLabels[key] ?? key)}</th>)}</tr></thead>
             <tbody>{readings.data.map(({ time, values }) => <tr key={time} className="border-t border-slate-500/20">

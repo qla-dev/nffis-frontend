@@ -279,6 +279,21 @@ Save new plan snapshot|Sačuvaj novu verziju plana|計画の新しい版を保�
 Required review evidence or operational note|Obavezan dokaz pregleda ili operativna napomena|確認証拠または運用メモ（必須）
 Approve|Odobri|承認
 Reject|Odbij|却下
+Plan history|Historija plana|計画の履歴
+Loading plan history...|Učitavanje historije plana...|計画の履歴を読み込み中...
+Unable to load plan history: {0}|Nije moguće učitati historiju plana: {0}|計画の履歴を読み込めません：{0}
+No saved plan versions yet.|Još nema sačuvanih verzija plana.|保存済みの計画版はまだありません。
+Version {0}|Verzija {0}|版{0}
+Saved by {0}|Sačuvao/la: {0}|保存者：{0}
+Reviewed by {0} · {1}|Pregledao/la: {0} · {1}|確認者：{0}・{1}
+Unknown user|Nepoznat korisnik|不明なユーザー
+View|Prikaži|表示
+Shown|Prikazano|表示中
+Viewing saved version {0}|Prikazana sačuvana verzija {0}|保存済みの版{0}を表示中
+Back to latest|Nazad na najnoviju|最新に戻る
+Draft|Nacrt|下書き
+Approved|Odobreno|承認済み
+Rejected|Odbijeno|却下
 National coverage · advisory|Državna pokrivenost · savjetodavno|全国対象・参考情報
 Bosnia and Herzegovina Fire Intelligence|Analitika požara Bosne i Hercegovine|ボスニア・ヘルツェゴビナ火災分析
 Inputs ready|Ulazni podaci spremni|入力準備完了
@@ -363,6 +378,53 @@ Run Pyretechnics test scenario|Pokreni Pyretechnics testni scenarij|Pyretechnics
 No Pyretechnics scenarios yet.|Još nema Pyretechnics scenarija.|Pyretechnicsシナリオはまだありません。
 Arrival-time COG|COG vremena dolaska|到達時刻COG
 Perimeters GeoJSON|Perimetri GeoJSON|外周GeoJSON
+Responding station|Stanica koja interveniše|対応する消防署
+Load {0} layers in controlled batches?|Učitati {0} slojeva u kontrolisanim serijama?|{0}件のレイヤーを段階的に読み込みますか？
+Estimated map cost: {0} units; {1} vector-tile and {2} raster layers. The map will remain usable while the layers are added. You can use Clear view to cancel.|Procijenjeno opterećenje mape: {0} jedinica; {1} vektorskih i {2} rasterskih slojeva. Mapa ostaje upotrebljiva dok se slojevi dodaju. Učitavanje možete prekinuti dugmetom Očisti prikaz.|地図の推定負荷：{0}単位（ベクタータイル{1}件、ラスター{2}件）。レイヤーの追加中も地図は使用できます。「表示をクリア」で中止できます。
+Load layers|Učitaj slojeve|レイヤーを読み込む
+Try again with CLC|Pokušaj ponovo sa CLC|CLCで再試行
+Only Bosnia and Herzegovina|Samo Bosna i Hercegovina|ボスニア・ヘルツェゴビナのみ
+The perimeter must lie inside Bosnia and Herzegovina.|Perimetar mora biti unutar Bosne i Hercegovine.|外周はボスニア・ヘルツェゴビナ国内にある必要があります。
+The file cannot be used|Fajl se ne može koristiti|このファイルは使用できません
+Upload the burnt-area polygon as a GeoJSON file, or draw it on the map.|Učitajte poligon izgorjele površine kao GeoJSON fajl ili ga nacrtajte na mapi.|焼失区域のポリゴンをGeoJSONファイルでアップロードするか、地図上に描画してください。
+Download example|Preuzmi primjer|サンプルをダウンロード
+No file chosen. GeoJSON (.geojson or .json), WGS 84, up to 5 MB.|Fajl nije odabran. GeoJSON (.geojson ili .json), WGS 84, do 5 MB.|ファイルが選択されていません。GeoJSON（.geojsonまたは.json）、WGS 84、5 MBまで。
+No data for this period.|Nema podataka za ovaj period.|この期間のデータはありません。
+Count|Broj|件数
+Fire danger trend|Trend opasnosti od požara|火災危険度の推移
+The fire-danger archive is currently unavailable.|Arhiva opasnosti od požara trenutno nije dostupna.|火災危険度アーカイブは現在利用できません。
+Daily BiH mean of the saved index maps, last 12 months|Dnevni prosjek za BiH iz sačuvanih mapa indeksa, posljednjih 12 mjeseci|保存済み指数マップのBiH日平均（過去12か月）
+Fire danger 2025 vs 2026|Opasnost od požara 2025. i 2026.|火災危険度 2025年と2026年
+Monthly mean of the daily BiH means|Mjesečni prosjek dnevnih prosjeka za BiH|BiH日平均の月平均
+The archive has no 2025 days yet; only 2026 is shown.|Arhiva još nema dana iz 2025; prikazana je samo 2026.|アーカイブには2025年のデータがまだないため、2026年のみ表示しています。
+Satellite detections by month|Satelitske detekcije po mjesecima|月別の衛星検知
+2025 compared with 2026|2025. u poređenju sa 2026.|2025年と2026年の比較
+Hotspot detections in 2026|Detekcije žarišta u 2026.|2026年のホットスポット検知
+Active FireWatch events|Aktivni FireWatch događaji|アクティブなFireWatchイベント
+High-priority events|Događaji visokog prioriteta|高優先度イベント
+Highest current FRP (MW)|Najveći trenutni FRP (MW)|現在の最大FRP（MW）
+Satellite fire events are shown separately from incident reports; linked reports are not added to these counts.|Satelitski požarni događaji prikazani su odvojeno od prijava incidenata; povezane prijave nisu uračunate u ove brojeve.|衛星火災イベントはインシデント報告とは別に表示され、関連する報告はこれらの件数に含まれません。
+Only GeoJSON files (.geojson or .json) can be uploaded.|Mogu se učitati samo GeoJSON fajlovi (.geojson ili .json).|アップロードできるのはGeoJSONファイル（.geojsonまたは.json）のみです。
+The file is larger than 5 MB.|Fajl je veći od 5 MB.|ファイルが5 MBを超えています。
+The file is empty.|Fajl je prazan.|ファイルが空です。
+The file is not valid JSON.|Fajl nije ispravan JSON.|ファイルが有効なJSONではありません。
+The file is not GeoJSON: expected a FeatureCollection, Feature, Polygon or MultiPolygon.|Fajl nije GeoJSON: očekuje se FeatureCollection, Feature, Polygon ili MultiPolygon.|GeoJSONではありません。FeatureCollection、Feature、PolygonまたはMultiPolygonが必要です。
+The file contains no polygon. The burnt area must be a Polygon or MultiPolygon.|Fajl ne sadrži poligon. Izgorjela površina mora biti Polygon ili MultiPolygon.|ポリゴンが含まれていません。焼失区域はPolygonまたはMultiPolygonである必要があります。
+A polygon ring is not closed or has fewer than four positions.|Prsten poligona nije zatvoren ili ima manje od četiri tačke.|ポリゴンのリングが閉じていないか、頂点が4つ未満です。
+Coordinates must be longitude and latitude in degrees (WGS 84). Enter the source SRID for projected coordinates.|Koordinate moraju biti geografska dužina i širina u stepenima (WGS 84). Za projektovane koordinate unesite izvorni SRID.|座標は経度・緯度（度、WGS 84）である必要があります。投影座標の場合は元のSRIDを入力してください。
+CLC is not available; land cover is estimated from local municipal values.|CLC nije dostupan; pokrov se procjenjuje iz lokalnih vrijednosti općina.|CLCは利用できません。土地被覆は自治体のローカル値から推定しています。
+CLC is not available; local land cover (ESA WorldCover) is used.|CLC nije dostupan; koristi se lokalni pokrov (ESA WorldCover).|CLCは利用できません。ローカルの土地被覆（ESA WorldCover）を使用しています。
+Road length is estimated from local municipal values.|Dužina cesta procijenjena je iz lokalnih vrijednosti općina.|道路延長は自治体のローカル値から推定しています。
+Building counts are estimated from local municipal values.|Broj objekata procijenjen je iz lokalnih vrijednosti općina.|建物数は自治体のローカル値から推定しています。
+Estimated from the land-cover shares of the municipalities the perimeter overlaps. Values may differ from CLC and from the actual burnt area.|Procjena prema udjelima pokrova općina koje perimetar obuhvata. Vrijednosti se mogu razlikovati od CLC-a i od stvarne izgorjele površine.|外周が重なる自治体の土地被覆割合から推定しています。CLCや実際の焼失区域とは異なる場合があります。
+OK|U redu|OK
+Confirm|Potvrdi|確認
+Error|Greška|エラー
+Warning|Upozorenje|警告
+Done|Gotovo|完了
+Municipal land-cover shares|Udjeli pokrova po općinama|自治体別の土地被覆割合
+Municipal road density|Gustina cesta po općinama|自治体別の道路密度
+Municipal building density|Gustina objekata po općinama|自治体別の建物密度
 `;
 
 export const messages: Record<string, readonly [string, string]> = Object.fromEntries(

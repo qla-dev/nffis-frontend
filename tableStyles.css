@@ -27,3 +27,49 @@ body:has([data-nffis-app]) table > :is(thead, tbody) > tr > :is(th, td) {
 body:has([data-nffis-app]) table > tbody > tr:has(> td.text-right) > td.text-right {
   font-variant-numeric: tabular-nums;
 }
+
+/* Every page table looks like the PDR report list: full width, muted bold header,
+   1 rem side padding, row hover. Map sidebars keep their own compact tables. */
+body:has([data-nffis-app]) main table {
+  width: 100%;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-align: left;
+}
+
+body:has([data-nffis-app]) main table > thead > tr > th {
+  color: rgb(100 116 139);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+body:has([data-nffis-app]) main table > :is(thead, tbody) > tr > :is(th, td) {
+  padding: 0.75rem 0.75rem;
+}
+
+body:has([data-nffis-app]) main table > :is(thead, tbody) > tr > :is(th, td):first-child {
+  padding-left: 1rem;
+}
+
+body:has([data-nffis-app]) main table > :is(thead, tbody) > tr > :is(th, td):last-child {
+  padding-right: 1rem;
+}
+
+body:has([data-nffis-app]) main table > tbody > tr:hover {
+  background-color: rgb(59 130 246 / 0.05);
+}
+
+/* The card around a page table. */
+.nffis-table-card {
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(226 232 240);
+  background: #fff;
+}
+
+.pdr-dark .nffis-table-card,
+[data-nffis-app].bg-slate-950 .nffis-table-card {
+  border-color: rgb(30 41 59);
+  background: rgb(15 23 42);
+}

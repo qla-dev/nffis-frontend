@@ -194,8 +194,11 @@ export function savePerimeter(id: number, input: { file?: File; geometry?: Multi
   return apiRequest<{ data: PdrReport }>(`/pdr-reports/${id}/perimeter`, { method: 'POST', body: perimeterBody(input) });
 }
 
-export function calculatePdrReport(id: number) {
-  return apiRequest<{ data: PdrReport }>(`/pdr-reports/${id}/calculate`, { method: 'POST' });
+/** `landCover: 'clc'` retries with CLC 2018 only, without the local land-cover substitute. */
+export function calculatePdrReport(id: number, options: { landCover?: 'clc' } = {}) {
+  return apiRequest<{ data: PdrReport }>(`/pdr-reports/${id}/calculate`, {
+    method: 'POST', ...(options.landCover ? { body: JSON.stringify({ land_cover: options.landCover }), headers: { 'Content-Type': 'application/json' } } : {}),
+  });
 }
 
 export function submitPdrReport(id: number) {

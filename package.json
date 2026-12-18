@@ -31,7 +31,9 @@
     "plotty": "^0.4.9",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
-    "react-leaflet": "5.0.0"
+    "react-leaflet": "5.0.0",
+    "recharts": "^3.11.3",
+    "sweetalert2": "^11.26.28"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",

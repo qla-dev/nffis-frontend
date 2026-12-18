@@ -19,6 +19,10 @@ import {
   type StatisticsCountItem,
 } from '../../services/reportStatisticsService';
 import { fetchFireStatistics, type FireStatistics } from '../../services/fireMonitoringService';
+import { StatCard } from '../ui/StatCard';
+import { DonutPanel, FireDangerPanels, HorizontalBarsPanel, IncidentTrendPanel } from './StatisticsCharts';
+
+const fmtCount = (value: number) => value.toLocaleString(localeFor(), { maximumFractionDigits: 3 });
 
 interface StatisticsDashboardProps {
   language: Language;
@@ -166,58 +170,40 @@ const StatisticsDashboard: React.FC<StatisticsDashboardProps> = ({ language, isD
         </button>
       </form>
 
+      {/* Eight separate cards: four for incident reports, then four for live FireWatch. */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard icon={<BarChart3 size={20} />} label={copy.total} value={data.total} color="blue" isDarkMode={isDarkMode} />
-        <MetricCard icon={<Flame size={20} />} label={copy.fire} value={fireCount} color="red" isDarkMode={isDarkMode} />
-        <MetricCard icon={<Waves size={20} />} label={copy.flood} value={floodCount} color="cyan" isDarkMode={isDarkMode} />
-        <MetricCard icon={<CalendarDays size={20} />} label={copy.activeDays} value={data.daily.length} color="violet" isDarkMode={isDarkMode} />
+        <StatCard icon={BarChart3} label={copy.total} value={fmtCount(data.total)} tone="blue" isDarkMode={isDarkMode} />
+        <StatCard icon={Flame} label={copy.fire} value={fmtCount(fireCount)} tone="red" isDarkMode={isDarkMode} />
+        <StatCard icon={Waves} label={copy.flood} value={fmtCount(floodCount)} tone="cyan" isDarkMode={isDarkMode} />
+        <StatCard icon={CalendarDays} label={copy.activeDays} value={fmtCount(data.daily.length)} tone="violet" isDarkMode={isDarkMode} />
+      </div>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 className={`flex items-center gap-2 text-sm font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}><Flame size={16} className="text-orange-500" />{tr("FireWatch live monitoring")}</h2>
+        <p className={`text-xs ${mutedText}`}>{tr("Satellite fire events are shown separately from incident reports; linked reports are not added to these counts.")}</p>
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard icon={Flame} label={tr("Active FireWatch events")} value={firewatchStatistics ? fmtCount(firewatchStatistics.active_events) : '—'} tone="orange" isDarkMode={isDarkMode} />
+        <StatCard icon={AlertCircle} label={tr("High-priority events")} value={firewatchStatistics ? fmtCount(firewatchStatistics.high_priority) : '—'} tone="amber" isDarkMode={isDarkMode} />
+        <StatCard icon={CalendarDays} label={tr("New in 24 hours")} value={firewatchStatistics ? fmtCount(firewatchStatistics.new_last_24h) : '—'} tone="emerald" isDarkMode={isDarkMode} />
+        <StatCard icon={BarChart3} label={tr("Highest current FRP (MW)")} value={firewatchStatistics ? fmtCount(firewatchStatistics.highest_current_frp) : '—'} tone="slate" isDarkMode={isDarkMode} />
       </div>
 
-      <section className={`${cardClass} p-4`}>
-        <SectionHeading title={tr("FireWatch live monitoring")} hint={tr("Satellite fire events are shown separately from incident reports; linked reports are not added to these counts.")} icon={<Flame size={18} />} isDarkMode={isDarkMode} />
-        {firewatchStatistics ? (<>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <MetricCard icon={<Flame size={20} />} label={tr("Active FireWatch events")} value={firewatchStatistics.active_events} color="red" isDarkMode={isDarkMode} />
-            <MetricCard icon={<AlertCircle size={20} />} label={tr("High-priority events")} value={firewatchStatistics.high_priority} color="violet" isDarkMode={isDarkMode} />
-            <MetricCard icon={<CalendarDays size={20} />} label={tr("New in 24 hours")} value={firewatchStatistics.new_last_24h} color="blue" isDarkMode={isDarkMode} />
-            <MetricCard icon={<BarChart3 size={20} />} label={tr("Highest current FRP (MW)")} value={firewatchStatistics.highest_current_frp} color="cyan" isDarkMode={isDarkMode} />
-          </div>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {[
-              { title: tr('FireWatch events by canton'), items: firewatchStatistics.by_canton },
-              { title: tr('FireWatch events by source'), items: firewatchStatistics.by_source },
-            ].filter(group => group.items?.length > 0).map(group => (
-              <section key={group.title} className={`${cardClass} p-4`}>
-                <SectionHeading title={group.title} isDarkMode={isDarkMode} />
-                <DistributionList items={group.items} total={group.items.reduce((sum, item) => sum + item.count, 0)}
-                  colors={TYPE_COLORS} isDarkMode={isDarkMode} language={language} labelKind="source" />
-              </section>
-            ))}
-          </div>
-        </>) : <p className={`text-sm ${mutedText}`}>{tr("FireWatch statistics are currently unavailable.")}</p>}
-      </section>
-
-      {data.total === 0 ? (
-        <div className={`${cardClass} flex min-h-64 flex-col items-center justify-center p-8 text-center`}>
-          <BarChart3 size={42} className="mb-4 text-blue-500/60" />
+      {data.total === 0 && (
+        <div className={`${cardClass} flex min-h-40 flex-col items-center justify-center p-8 text-center`}>
+          <BarChart3 size={36} className="mb-3 text-blue-500/60" />
           <p className={`text-sm ${mutedText}`}>{copy.noData}</p>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-          <section className={`${cardClass} p-4 xl:col-span-2`}>
-            <SectionHeading title={copy.trend} hint={copy.trendHint} isDarkMode={isDarkMode} />
-            <DailyTrendChart daily={data.daily} isDarkMode={isDarkMode} language={language} />
-          </section>
-          <section className={`${cardClass} p-4`}>
-            <SectionHeading title={copy.types} isDarkMode={isDarkMode} />
-            <DistributionList items={data.by_incident_type} total={data.total} colors={TYPE_COLORS} isDarkMode={isDarkMode} language={language} labelKind="incident" />
-          </section>
-          <section className={`${cardClass} p-4 xl:col-span-3`}>
-            <SectionHeading title={copy.weather} hint={copy.weatherHint} icon={<CloudSun size={18} />} isDarkMode={isDarkMode} />
-            <DistributionList items={data.by_weather_condition} total={data.total} colors={['#0ea5e9', '#14b8a6', '#6366f1', '#f59e0b', '#64748b']} isDarkMode={isDarkMode} language={language} labelKind="weather" columns />
-          </section>
-        </div>
       )}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        {data.total > 0 && <>
+        <IncidentTrendPanel daily={data.daily} title={copy.trend} hint={copy.trendHint} isDarkMode={isDarkMode} className="xl:col-span-8" />
+        <DonutPanel title={copy.types} items={data.by_incident_type} label={value => statisticLabel(value, 'incident', language)} center={tr('Reports')} isDarkMode={isDarkMode} className="xl:col-span-4" />
+        </>}
+        <FireDangerPanels isDarkMode={isDarkMode} />
+        <HorizontalBarsPanel title={tr('FireWatch events by canton')} items={firewatchStatistics?.by_canton ?? []} label={value => statisticLabel(value, 'source', language)} isDarkMode={isDarkMode} className="xl:col-span-4" color="#f97316" />
+        <DonutPanel title={tr('FireWatch events by source')} items={firewatchStatistics?.by_source ?? []} label={value => statisticLabel(value, 'source', language)} isDarkMode={isDarkMode} className="xl:col-span-4" />
+        <HorizontalBarsPanel title={copy.weather} hint={copy.weatherHint} items={data.by_weather_condition} label={value => statisticLabel(value, 'weather', language)} isDarkMode={isDarkMode} className="xl:col-span-4" color="#0ea5e9" />
+      </div>
     </div>
   );
 };
