@@ -323,11 +323,14 @@ export function MapboxOperationalLayers(props: Props) {
       try {
         let image;
         if (bosnian) {
-          const points = await fetchBosnianFwiSurface(requestedDate);
+          const [points, mask] = await Promise.all([
+            fetchBosnianFwiSurface(requestedDate),
+            props.bosnianBoundaryLayerId
+              ? fetchDatasetLayerFeatures(props.bosnianBoundaryLayerId, { limit: 500, signal: controller.signal })
+              : undefined,
+          ]);
           if (!alive) return;
           props.onBosnianFwiMean?.(points.reduce((sum, point) => sum + point.fwi, 0) / points.length);
-          const mask = props.bosnianBoundaryLayerId
-            ? await fetchDatasetLayerFeatures(props.bosnianBoundaryLayerId, { limit: 500, signal: controller.signal }) : undefined;
           image = await renderBosnianFwiForMapbox(points, mask);
         } else {
           let id = props.selectedFwiProductId;

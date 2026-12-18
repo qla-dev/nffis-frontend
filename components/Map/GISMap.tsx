@@ -587,6 +587,7 @@ export const GISMap: React.FC<GISMapProps> = ({
   const [activeFireEvents, setActiveFireEvents] = useState<FireEventProperties[]>([]);
   const [isSpreadLegendExpanded, setIsSpreadLegendExpanded] = useState(false);
   const [isLoadingFwi, setIsLoadingFwi] = useState(false);
+  const [bosnianFwiError, setBosnianFwiError] = useState<string>();
   const requestedBosnianDate = useRef<string | undefined>(undefined);
   requestedBosnianDate.current = fwiDate ?? sarajevoDate();
   const finishFwiRender = useCallback(() => {
@@ -1080,6 +1081,7 @@ export const GISMap: React.FC<GISMapProps> = ({
 
   const bosnianVisible = canViewFwi && activeLayers.has(MapLayer.FWI_BOSNIAN);
   useEffect(() => {
+    setBosnianFwiError(undefined);
     if (!bosnianVisible) {
       setIsLoadingFwi(false);
       return;
@@ -1094,7 +1096,7 @@ export const GISMap: React.FC<GISMapProps> = ({
       }
     }).catch(error => {
       if (alive) {
-        console.error('Bosnian FWI inputs unavailable', error);
+        setBosnianFwiError(error instanceof Error ? error.message : 'Unable to load BH FWI.');
         setIsLoadingFwi(false);
       }
     });
@@ -2201,7 +2203,12 @@ export const GISMap: React.FC<GISMapProps> = ({
         </div>
       )}
 
-      {bosnianVisible && isLoadingFwi && <FwiLoadingOverlay label={t.dashboard.calculatingFwi} />}
+      {bosnianVisible && isLoadingFwi && <FwiLoadingOverlay label={t.dashboard.loadingFwi} />}
+      {bosnianVisible && bosnianFwiError && (
+        <p role="alert" className="pointer-events-none absolute bottom-6 left-1/2 z-[1900] -translate-x-1/2 rounded-lg bg-slate-950/90 px-4 py-2 text-center text-sm text-amber-200">
+          {tr(bosnianFwiError)}
+        </p>
+      )}
 
     </div>
   );

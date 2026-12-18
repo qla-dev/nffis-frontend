@@ -1,5 +1,7 @@
 /** Shared controls, maps, administration and reports. */
 const rows = `
+No saved BH FWI for this date.|Nema spremljenog BH FWI za ovaj datum.|この日付の保存済みBH FWIはありません。
+Unable to load BH FWI.|Učitavanje BH FWI nije uspjelo.|BH FWIを読み込めませんでした。
 Access|Pristup|アクセス
 ACQUIRING TELEMETRY...|PREUZIMANJE TELEMETRIJE...|テレメトリーを取得中...
 Active Fire Hotspot|Aktivni požarni hotspot|活動中の火災ホットスポット

@@ -987,7 +987,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
               {indexDefinition ? indexName : 'FWI'} {displayedFwiMean!.toFixed(1)}
             </div>}
           </div>
-          {fwiLayerError && <p role="alert" className="mt-2 text-xs text-amber-300">{fwiLayerError}</p>}
+          {fwiLayerError && <p role="alert" className="mt-2 text-xs text-amber-300">{tr(fwiLayerError)}</p>}
           <div className="mt-3 flex items-center justify-between gap-3">
             <div className="relative min-w-[180px] flex-1 pt-2">
               {displayedFwiMean != null && Number.isFinite(displayedFwiMean) && (
@@ -1108,7 +1108,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
       </button>
 
       {canViewFwi && activeLayers.has(MapLayer.FWI_BOSNIAN) && fwiRasterLoading
-        && <FwiLoadingOverlay label={t.dashboard.calculatingFwi} />}
+        && <FwiLoadingOverlay label={t.dashboard.loadingFwi} />}
     </div>
   );
 };

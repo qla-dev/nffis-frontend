@@ -1,5 +1,5 @@
 import { inspectSupplementaryWeather, type SupplementarySettings } from '../lib/fwi/supplementaryCalculations';
-import { apiRequest } from './api';
+import { ApiError, apiRequest } from './api';
 import { MOCK_FORESTS } from '../constants';
 import { RegionType } from '../types';
 import { calculateCanadianComparison } from '../lib/fwi/compareFwi';
@@ -67,14 +67,18 @@ const bosnianCache = new Map<string, { expires: number; request: Promise<Bosnian
 export function fetchBosnianFwiSurface(date = sarajevoDate()): Promise<BosnianPoint[]> {
   const cached = bosnianCache.get(date);
   if (cached && cached.expires > Date.now()) return cached.request;
-  const query = new URLSearchParams({ date, surface: '1' });
+  const query = new URLSearchParams({ date, surface: '1', saved_only: '1' });
   FWI_SAMPLE_LOCATIONS.forEach(location => {
     query.append('latitude[]', String(location.lat));
     query.append('longitude[]', String(location.lng));
   });
   const request = apiRequest<{ data: Array<NonNullable<ReturnType<typeof calculateBosnianFwi>>> }>(`/weather/fwi?${query}`)
     .then(response => response.data.map((point, index) => ({ id: String(index), ...FWI_SAMPLE_LOCATIONS[index], ...point })))
-    .catch(error => { bosnianCache.delete(date); throw error; });
+    .catch(error => {
+      bosnianCache.delete(date);
+      throw new Error(error instanceof ApiError && error.status === 404
+        ? 'No saved BH FWI for this date.' : 'Unable to load BH FWI.');
+    });
   bosnianCache.set(date, { expires: date === sarajevoDate() ? Date.now() + 15 * 60_000 : Date.now() + 60 * 60_000, request });
   while (bosnianCache.size > 366) bosnianCache.delete(bosnianCache.keys().next().value!);
   return request;
