@@ -802,6 +802,7 @@ const App: React.FC = () => {
         onOpenFwiCalculations={() => {
           handleSetView('map');
           setIsDatasetLayerPanelOpen(false);
+          if (!fwiDetailsOpen) setFwiLocation(null);
           setFwiDetailsOpen(open => !open);
         }}
         user={authUser}

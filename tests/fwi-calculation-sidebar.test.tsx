@@ -111,7 +111,11 @@ describe('superadmin calculation sidebar', () => {
     fetchAvailability.mockResolvedValue({ data: [] });
     fetchWeather.mockImplementation(async (locations, date) => ({ ...weatherResponse(date), data: locations.map(() => weatherResponse(date).data[0]) }));
     render(<FwiCalculationSidebar {...props} location={null} />);
-    fireEvent.click(screen.getByText('National overview'));
+    const national = screen.getByRole('button', { name: 'National overview' });
+    const point = screen.getByRole('button', { name: 'Selected location' });
+    expect(national).toHaveAttribute('aria-pressed', 'true');
+    expect(national.nextElementSibling).toBe(point);
+    expect(screen.getByRole('button', { name: 'Saved Canadian map (optional reference)' })).toBeDisabled();
     await screen.findByLabelText('FWI sample location');
     expect(screen.getByText(/arithmetic mean/)).toBeInTheDocument();
     expect(fetchWeather.mock.calls[0][0].length).toBeGreaterThan(1);
