@@ -86,9 +86,10 @@ describe('History catalogue and availability', () => {
   });
   it('explains unavailable calendar days without silently switching to another day', async () => {
     setup(); await screen.findByTestId('raster');
-    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-08-02' } });
+    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '02.08.2026' } });
     expect(screen.getByRole('alert')).toHaveTextContent('No archive is available for the selected date');
-    expect(screen.getByLabelText('Date')).toHaveValue('2026-08-03');
+    fireEvent.blur(screen.getByLabelText('Date'));
+    expect(screen.getByLabelText('Date')).toHaveValue('03.08.2026');
   });
   it('keeps the acquisition age visible when a refresh fails', async () => {
     setup(Language.EN, 'failed');

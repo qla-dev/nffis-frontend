@@ -1,4 +1,5 @@
 import { PdrLoader } from './PdrLoader';
+import { LocalizedDateInput } from '../LocalizedDateInput';
 import {tr, useTr, localeFor } from '../../lib/i18n/uiText';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, Pause, Play } from 'lucide-react';
@@ -137,8 +138,8 @@ export function HistoryViewer({ language, isDarkMode, onFwiTimelineSelect }: { l
                   {layer.dates.map(({ date }) => <option key={date} value={date}>{formatDate(date)}</option>)}
                 </select>
               ) : (
-                <input type="date" aria-label={t.historyDate} value={entry.date} min={layer.dates[0].date} max={layer.dates[layer.dates.length - 1].date}
-                  onChange={event => selectDate(event.target.value)} className="pdr-input w-auto min-w-0" />
+                <LocalizedDateInput language={language} type="date" aria-label={t.historyDate} value={entry.date} min={layer.dates[0].date} max={layer.dates[layer.dates.length - 1].date}
+                  onValueChange={value => { if (value) selectDate(value); }} className="pdr-input w-36 min-w-0" />
               )}
               <input type="range" aria-label={t.historyTimeline} min={0} max={layer.dates.length - 1} value={index} onChange={event => {
                 setPlaying(false);

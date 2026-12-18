@@ -2,7 +2,7 @@ import { PdrLoader } from './PdrLoader';
 import { LocalizedDateInput } from '../LocalizedDateInput';
 import { formatUiDateTime } from '../../lib/i18n/uiText';
 import {tr, useTr } from '../../lib/i18n/uiText';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, FileUp, Loader2, PenLine, Send, Undo2, XCircle } from 'lucide-react';
 import { Language } from '../../types';
 import {
@@ -52,6 +52,18 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
     setBusy(true); setError('');
     try { await action(); } catch (reason) { setError(errorText(reason)); } finally { setBusy(false); }
   };
+
+  // Step 5 always needs a calculation, so opening it on an uncalculated report runs it
+  // once per perimeter version; the button stays for retries and recalculation.
+  const autoCalculated = useRef<string | null>(null);
+  useEffect(() => {
+    if (!report || !permissions?.update || !permissions.calculate || busy) return;
+    if (report.calculated_at || !report.perimeter_geometry || (step ?? 0) < 5) return;
+    const key = `${report.id}:${report.perimeter_version}`;
+    if (autoCalculated.current === key) return;
+    autoCalculated.current = key;
+    void run(async () => { await calculatePdrReport(report.id); await load(); });
+  }, [report, permissions, step, busy, load]);
 
   if (reportId === 'new') {
     return <Shell t={t} wizard><Stepper t={t} active={1} reachable={1} reportId={null} isDarkMode={isDarkMode} /><IncidentStep language={language} t={t} panel={panel} busy={busy} error={error} onSave={(title, jurisdiction) => run(async () => { const created = await createPdrReport({ title, jurisdiction }); navigatePdr(`/pdr/${created.data.id}/step/2`); })} /></Shell>;
@@ -109,7 +121,7 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 overflow-y-auto">{report.results
             ? <PdrResultsView results={report.results} language={language} isDarkMode={isDarkMode} />
-            : <p className="text-sm text-slate-500">{t.notCalculated}</p>}
+            : busy ? <PdrLoader /> : <p className="text-sm text-slate-500">{t.notCalculated}</p>}
           </div>
           <div className={`flex shrink-0 flex-wrap items-center gap-3 rounded-xl border p-4 ${panel}`}>
             <button type="button" disabled={busy} onClick={() => run(async () => { await calculatePdrReport(report.id); await load(); })} className="inline-flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60">
@@ -138,7 +150,7 @@ export function PdrReportPage({ reportId, step, language, isDarkMode }: Props) {
 
 function Shell({ t, children, wizard = false }: { t: ReturnType<typeof pdrText>; children: React.ReactNode; wizard?: boolean }) {
   return (
-    <div data-testid="pdr-report-page" className="flex min-h-0 flex-1 flex-col">
+    <div data-testid="pdr-report-page" className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col">
       <button type="button" onClick={() => navigatePdr('/pdr')} className="mb-4 inline-flex shrink-0 items-center gap-1 self-start text-sm font-bold text-blue-500 hover:underline"><ArrowLeft size={15} />{t.back}</button>
       <div className={`flex min-h-0 flex-1 flex-col ${wizard ? 'overflow-hidden' : 'overflow-y-auto'}`}>
       {children}

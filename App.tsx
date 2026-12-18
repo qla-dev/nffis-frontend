@@ -843,7 +843,7 @@ const App: React.FC = () => {
           onPickLocation={() => { handleSetView('map'); setIsPickingFwiLocation(true); }} onClose={() => { setFwiDetailsOpen(false); setIsPickingFwiLocation(false); }} />}
         {authUser && isSuperAdmin && state.view === 'map' && isPickingFwiLocation && <div className="absolute left-20 top-24 z-[2600] rounded-xl bg-purple-700 px-4 py-3 text-sm text-white">{tr("Select an FWI location on the map.")}<button onClick={() => setIsPickingFwiLocation(false)} className="ml-4 rounded border border-white/40 px-2 py-1">{tr("Cancel")}</button></div>}
         {state.view !== 'map' && (
-          <div className={`h-full w-full p-4 sm:p-8 ${state.view === 'pdr' ? 'overflow-hidden' : 'overflow-y-auto'} ${state.isDarkMode ? "bg-slate-950" : "bg-slate-50"}`}>
+          <div className={`h-full w-full p-4 sm:p-8 md:pl-[5.5rem] ${state.view === 'pdr' ? 'overflow-hidden' : 'overflow-y-auto'} ${state.isDarkMode ? "bg-slate-950" : "bg-slate-50"}`}>
             <div className={state.view === 'pdr' ? 'flex h-full min-h-0 flex-col' : 'max-w-6xl mx-auto'}>
               <header className={`mb-10 flex shrink-0 items-center justify-between border-b pb-6 ${state.isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
                 <div>
@@ -862,7 +862,11 @@ const App: React.FC = () => {
                 <AwsUploadScreen isDarkMode={state.isDarkMode} />
               </Suspense>}
               {state.view === 'stats' && <>
-                {canViewPdr && <button type="button" aria-pressed={statisticsHistoryOpen} onClick={() => setStatisticsHistoryOpen(open => !open)} className={`mb-4 rounded-lg border px-4 py-2 text-sm font-bold ${statisticsHistoryOpen ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-500/30'}`}>{tr('FWI history')}</button>}
+                {canViewPdr && <div role="tablist" className="mb-4 flex flex-wrap gap-2">
+                  {([[false, 'Statistics'], [true, 'FWI history']] as const).map(([history, label]) => (
+                    <button key={label} type="button" role="tab" aria-selected={statisticsHistoryOpen === history} aria-pressed={statisticsHistoryOpen === history} onClick={() => setStatisticsHistoryOpen(history)} className="rounded-lg border border-slate-500/40 px-4 py-2 text-sm font-bold aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white">{tr(label)}</button>
+                  ))}
+                </div>}
                 <Suspense fallback={<ScreenLoader label={tr("Loading statistics")} />}>
                   {canViewPdr && statisticsHistoryOpen
                     ? <FwiHistoryViewer language={state.language} isDarkMode={state.isDarkMode} onFwiTimelineSelect={isSuperAdmin ? date => changeFwiDate(date, true) : undefined} />
