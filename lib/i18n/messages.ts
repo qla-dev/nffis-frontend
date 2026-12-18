@@ -304,6 +304,9 @@ Unable to download the COG. Please try again.|Preuzimanje COG datoteke nije uspj
 No evidence note|Nema napomene o dokazu|証拠メモなし
 Fire incident details|Detalji požara|火災インシデントの詳細
 Close|Zatvori|閉じる
+Map settings|Postavke karte|地図設定
+Map renderer|Prikaz karte|地図描画エンジン
+Mapbox requires a configured public access token.|Mapbox zahtijeva konfigurisan javni pristupni token.|Mapboxを使用するには公開アクセストークンの設定が必要です。
 Loading event...|Učitavanje događaja...|事象を読み込み中...
 Loading...|Učitavanje...|読み込み中...
 Status|Status|状態

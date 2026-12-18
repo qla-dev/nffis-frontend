@@ -1,0 +1,1 @@
+import{a1 as t}from"./index-BABrM6X0.js";const e="nffis:aws-dataset-updated";async function n(){const a=await fetch(`${t}/aws`,{credentials:"include",headers:{Accept:"application/json"}});if(a.status===404)return null;if(!a.ok)throw new Error(`AWS dataset unavailable (${a.status}).`);return await a.json()}export{e as A,n as f};

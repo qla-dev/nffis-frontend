@@ -41,6 +41,14 @@ describe('map renderer proof-of-concept helpers', () => {
     expect(hasUsableMapboxToken('')).toBe(false);
   });
 
+  it('uses the saved map renderer before the configured default and honors an explicit URL', () => {
+    const options = { enabled: true, mapboxEnabled: true, mapboxAccessToken: 'pk.test-token', defaultRenderer: 'mapbox', savedRenderer: 'leaflet' };
+    expect(selectMapRenderer('', options)).toBe('leaflet');
+    expect(selectMapRenderer('?mapRenderer=mapbox', options)).toBe('mapbox');
+    expect(selectMapRenderer('', { ...options, savedRenderer: 'mapbox', defaultRenderer: 'leaflet' })).toBe('mapbox');
+    expect(selectMapRenderer('', { ...options, savedRenderer: 'mapbox', mapboxAccessToken: '' })).toBe('leaflet');
+  });
+
   it('translates Leaflet subdomain URLs and preserves dataset filters', () => {
     expect(mapLibreTileUrl('https://{s}.tile.example/{z}/{x}/{y}.png')).toContain('https://a.tile.example');
     const query = new URLSearchParams(datasetTileQuery('42', {

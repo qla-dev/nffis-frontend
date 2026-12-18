@@ -1,6 +1,7 @@
 import type { DatasetLayerFilterState } from '../../services/datasetService';
 
 export type MapRendererName = 'leaflet' | 'maplibre' | 'mapbox';
+export const MAP_RENDERER_STORAGE_KEY = 'nffis.mapRenderer';
 
 export interface MapPerformanceMetrics {
   renderer: MapRendererName;
@@ -35,6 +36,7 @@ export function selectMapRenderer(
     mapboxEnabled?: boolean;
     mapboxAccessToken?: string;
     defaultRenderer?: string;
+    savedRenderer?: string | null;
   },
 ): MapRendererName {
   const requested = new URLSearchParams(search).get('mapRenderer');
@@ -43,6 +45,10 @@ export function selectMapRenderer(
   if (requested === 'leaflet') return 'leaflet';
   if (requested === 'maplibre' && options.enabled) return 'maplibre';
   if (requested === 'mapbox' && mapboxAvailable) return 'mapbox';
+
+  if (options.savedRenderer === 'leaflet') return 'leaflet';
+  if (options.savedRenderer === 'mapbox' && mapboxAvailable) return 'mapbox';
+  if (options.savedRenderer === 'maplibre' && options.enabled) return 'maplibre';
 
   if (options.defaultRenderer === 'maplibre' && options.enabled) return 'maplibre';
   if (options.defaultRenderer === 'mapbox' && mapboxAvailable) return 'mapbox';

@@ -14,6 +14,7 @@ interface NavProps {
   onSetLang: (lang: Language) => void;
   onOpenReport: () => void;
   onOpenLayers: () => void;
+  onOpenMapSettings?: () => void;
   isLayersOpen: boolean;
   onOpenFwiCalculations?: () => void;
   isFwiCalculationsOpen?: boolean;
@@ -33,6 +34,7 @@ export const Navigation: React.FC<NavProps> = ({
   onSetLang,
   onOpenReport,
   onOpenLayers,
+  onOpenMapSettings,
   isLayersOpen,
   onOpenFwiCalculations,
   isFwiCalculationsOpen = false,
@@ -122,7 +124,8 @@ export const Navigation: React.FC<NavProps> = ({
                label={`${t.activeLanguage}: ${state.language.toUpperCase()}`}
                onClick={() => onSetLang(nextLanguage)}
              />
-             <NavItem icon={Settings} label={t.system} id="admin" onClick={canViewUsers ? undefined : () => {}} />
+             {onOpenMapSettings && <NavItem icon={Settings} label={tr('Map settings')} onClick={onOpenMapSettings} />}
+             <NavItem icon={ShieldCheck} label={t.system} id="admin" onClick={canViewUsers ? undefined : () => {}} />
              <NavItem icon={HelpCircle} label={t.support} onClick={() => {}} />
              <NavItem icon={UserRound} label={`${user.username} · ${user.role?.name || "No role"}${isSuperAdmin ? " · " + tr("API usage") : ''}`} onClick={() => isSuperAdmin && setShowApiUsage(true)} />
              <NavItem icon={LogOut} label={"Sign out"} onClick={onLogout} color="text-red-400" />
@@ -193,6 +196,11 @@ export const Navigation: React.FC<NavProps> = ({
       >
         <LogOut size={14} className="text-red-400" />
       </button>
+      {onOpenMapSettings && <button type="button" onClick={onOpenMapSettings}
+        className="fixed left-3 top-[calc(env(safe-area-inset-top)+3.25rem)] z-[5000] flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-900/95 text-slate-300 shadow-xl md:hidden"
+        aria-label={tr('Map settings')} title={tr('Map settings')}>
+        <Settings size={16} />
+      </button>}
       {showApiUsage && isSuperAdmin && <ApiUsageDashboard onClose={() => setShowApiUsage(false)} />}
     </>
   );

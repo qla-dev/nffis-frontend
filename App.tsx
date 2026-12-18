@@ -22,7 +22,8 @@ import {
   type AuthUser,
 } from './lib/auth/session';
 import { changedFeatures, cloneFeatures, closeRing, type GeoEditorMode, type Position } from './lib/gis/geoEditor';
-import { resolveMapboxAccessToken, selectMapRenderer } from './lib/gis/mapRendererPoc';
+import { hasUsableMapboxToken, MAP_RENDERER_STORAGE_KEY, resolveMapboxAccessToken, selectMapRenderer, type MapRendererName } from './lib/gis/mapRendererPoc';
+import { MapSettings } from './components/Map/MapSettings';
 import {
   MAX_CONCURRENT_GEOJSON_LAYERS,
   MAX_CONCURRENT_VECTOR_TILE_LAYERS,
@@ -36,23 +37,19 @@ import { savedLanguage, setUiLanguage, tr, translate } from './lib/i18n/uiText';
 
 const mapEnvironment = (import.meta as ImportMeta & { env: Record<string, string | boolean | undefined> }).env;
 const mapboxAccessToken = resolveMapboxAccessToken(String(mapEnvironment.VITE_MAPBOX_ACCESS_TOKEN || ''));
-const selectedMapRenderer = selectMapRenderer(window.location.search, {
+const mapRendererOptions = {
   enabled: mapEnvironment.DEV === true || mapEnvironment.VITE_ENABLE_MAPLIBRE_POC === 'true',
   mapboxEnabled: mapEnvironment.DEV === true
     || mapEnvironment.VITE_ENABLE_MAPBOX === 'true'
     || mapEnvironment.VITE_ENABLE_MAPBOX_POC === 'true',
   mapboxAccessToken,
   defaultRenderer: String(mapEnvironment.VITE_MAP_RENDERER_DEFAULT || 'leaflet'),
-});
-const GISMap = lazy(() => {
-  if (selectedMapRenderer === 'maplibre') {
-    return import('./components/Map/MapLibreGISMap').then(module => ({ default: module.MapLibreGISMap }));
-  }
-  if (selectedMapRenderer === 'mapbox') {
-    return import('./components/Map/MapboxGISMap').then(module => ({ default: module.MapboxGISMap }));
-  }
-  return import('./components/Map/GISMap').then(module => ({ default: module.GISMap }));
-});
+};
+const mapRenderers = {
+  leaflet: lazy(() => import('./components/Map/GISMap').then(module => ({ default: module.GISMap }))),
+  mapbox: lazy(() => import('./components/Map/MapboxGISMap').then(module => ({ default: module.MapboxGISMap }))),
+  maplibre: lazy(() => import('./components/Map/MapLibreGISMap').then(module => ({ default: module.MapLibreGISMap }))),
+};
 const DatasetLayerOverlay = lazy(() => import('./components/Layers/DatasetLayerOverlay').then(module => ({ default: module.DatasetLayerOverlay })));
 const StatisticsDashboard = lazy(() => import('./components/Statistics/StatisticsDashboard'));
 const FwiHistoryViewer = lazy(() => import('./components/Pdr/HistoryViewer').then(({ HistoryViewer }) => ({ default: HistoryViewer })));
@@ -92,6 +89,21 @@ interface BulkDatasetLayerActivation {
 }
 
 const App: React.FC = () => {
+  const [mapRenderer, setMapRenderer] = useState(() => selectMapRenderer(window.location.search, {
+    ...mapRendererOptions,
+    savedRenderer: localStorage.getItem(MAP_RENDERER_STORAGE_KEY),
+  }));
+  const [mapSettingsOpen, setMapSettingsOpen] = useState(false);
+  const GISMap = mapRenderers[mapRenderer];
+  const mapboxAvailable = mapRendererOptions.mapboxEnabled && hasUsableMapboxToken(mapboxAccessToken);
+  function changeMapRenderer(renderer: MapRendererName) {
+    if (renderer === 'mapbox' && !mapboxAvailable) return;
+    localStorage.setItem(MAP_RENDERER_STORAGE_KEY, renderer);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('mapRenderer');
+    window.history.replaceState(window.history.state, '', url);
+    setMapRenderer(renderer);
+  }
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   useEffect(() => authUser ? installExternalApiUsageTracker() : undefined, [authUser?.id]);
@@ -756,6 +768,7 @@ const App: React.FC = () => {
         onSetLang={handleSetLang}
         onOpenReport={startReporting}
         onOpenLayers={toggleDatasetLayersPanel}
+        onOpenMapSettings={() => setMapSettingsOpen(true)}
         isLayersOpen={isDatasetLayerPanelOpen}
         isFwiCalculationsOpen={state.view === 'map' && fwiDetailsOpen}
         onOpenFwiCalculations={() => {
@@ -772,6 +785,8 @@ const App: React.FC = () => {
         canViewUsers={canViewUsers}
         onLogout={handleLogout}
       />}
+      {authUser && mapSettingsOpen && <MapSettings renderer={mapRenderer} mapboxAvailable={mapboxAvailable}
+        isDarkMode={state.isDarkMode} onChange={changeMapRenderer} onClose={() => setMapSettingsOpen(false)} />}
       
       <main className="flex-1 relative md:ml-auto h-full min-h-0 min-w-0 overflow-hidden transition-all duration-300">
         {authUser && state.view === 'map' && (
