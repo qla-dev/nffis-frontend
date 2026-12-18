@@ -388,6 +388,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
   const terrainEnabled = activeLayers.has(MapLayer.TERRAIN);
   const dailyIndexType = activeLayers.has(MapLayer.FWI_BOSNIAN) ? null : timelineIndexType(activeLayers);
   const fwiVisible = canViewFwi && (Boolean(dailyIndexType) || activeLayers.has(MapLayer.FWI_BOSNIAN));
+  const fwiMapLoading = fwiVisible && (fwiRasterLoading || Boolean(dailyIndexType && fwiLoading));
   const indexDefinition = dailyIndexType && dailyIndexType !== 'FWI' ? SUPPLEMENTARY_INDICES[dailyIndexType] : null;
   const indexName = indexDefinition ? tr(indexDefinition.label.en) : 'FWI';
   const indexMax = indexDefinition?.displayMax ?? EFFIS_FWI_DISPLAY_MAX;
@@ -951,7 +952,8 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
         onToggleLegend={() => setShowLegend(value => !value)}
         language={language}
         onStartPickingLocation={() => setIsPickingWeather(true)}
-        onFitBosnia={() => mapRef.current?.fitBounds([[15.7, 42.5], [19.7, 45.4]], { padding: 36, duration: 700 })}
+        onFitBosnia={() => { if (!fwiMapLoading) mapRef.current?.fitBounds([[15.7, 42.5], [19.7, 45.4]], { padding: 36, duration: 700 }); }}
+        fwiLoading={fwiMapLoading}
         canViewMapLayers={canViewMapLayers}
         canViewFwi={canViewFwi}
         canViewFireMonitoring={canViewFireMonitoring}
@@ -1096,6 +1098,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
 
       <button
         type="button"
+        disabled={fwiMapLoading}
         title={tr("My location")}
         onClick={() => navigator.geolocation?.getCurrentPosition(position => {
           const location: [number, number] = [position.coords.longitude, position.coords.latitude];
@@ -1107,8 +1110,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
         ◎
       </button>
 
-      {fwiVisible && (fwiRasterLoading || (dailyIndexType && fwiLoading))
-        && <FwiLoadingOverlay label={dailyIndexType ? t.dashboard.loadingFwiRaster : t.dashboard.loadingFwi} />}
+      {fwiMapLoading && <FwiLoadingOverlay map={mapReady ? mapRef.current : null} label={dailyIndexType ? t.dashboard.loadingFwiRaster : t.dashboard.loadingFwi} />}
     </div>
   );
 };

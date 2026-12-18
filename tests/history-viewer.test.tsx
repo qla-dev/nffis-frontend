@@ -71,7 +71,7 @@ describe('History catalogue and availability', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No usable station archive');
     expect(screen.queryByTestId('raster')).toBeNull();
     expect(screen.queryByTestId('history-map-legend')).toBeNull();
-    expect(screen.getByText(/Development data/)).toBeVisible();
+    expect(screen.queryByText(/Development data/)).not.toBeInTheDocument();
   });
   it('shows the real satellite acquisition interval and handles raster failures visibly', async () => {
     setup();

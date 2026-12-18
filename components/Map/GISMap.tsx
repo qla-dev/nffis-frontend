@@ -651,6 +651,8 @@ export const GISMap: React.FC<GISMapProps> = ({
     return { FWI: track('FWI'), ANGSTROM: track('ANGSTROM'), GFDI: track('GFDI'), KBDI: track('KBDI') };
   }, []);
   const requestedFwi = canViewFwi ? (activeLayers.has(MapLayer.FWI_BOSNIAN) ? 'bosnian' : dailyIndexType) : null;
+  const fwiMapLoading = requestedFwi === 'bosnian' ? isLoadingFwi
+    : Boolean(requestedFwi && (isLoadingFwiArchive || loadingFwiRasters[requestedFwi]));
   const [displayedFrame, setDisplayedFrame] = useState<{ method: FwiMethod; productId?: number } | null>(null);
   useEffect(() => {
     if (!requestedFwi) setDisplayedFrame(null);
@@ -1989,7 +1991,8 @@ export const GISMap: React.FC<GISMapProps> = ({
         language={language}
         isSuperAdmin={isSuperAdmin}
         onStartPickingLocation={() => setIsPickingLocation(true)}
-        onFitBosnia={fitBosnia}
+        onFitBosnia={() => { if (!fwiMapLoading) fitBosnia(); }}
+        fwiLoading={fwiMapLoading}
         canViewMapLayers={canViewMapLayers}
         canViewFwi={canViewFwi}
         canViewFireMonitoring={canViewFireMonitoring}
@@ -2182,6 +2185,7 @@ export const GISMap: React.FC<GISMapProps> = ({
       <div ref={gpsFabRef} className="absolute bottom-8 right-6 z-[2000]">
         <button 
           onClick={handleLocateMe}
+          disabled={fwiMapLoading}
           title={tr("My Location")}
           className="w-12 h-12 bg-white text-slate-950 rounded-full shadow-2xl flex items-center justify-center hover:bg-blue-50 active:scale-95 transition-all"
         >
@@ -2214,9 +2218,7 @@ export const GISMap: React.FC<GISMapProps> = ({
         </div>
       )}
 
-      {requestedFwi === 'bosnian' && isLoadingFwi && <FwiLoadingOverlay label={t.dashboard.loadingFwi} />}
-      {requestedFwi && requestedFwi !== 'bosnian' && (isLoadingFwiArchive || loadingFwiRasters[requestedFwi])
-        && <FwiLoadingOverlay label={t.dashboard.loadingFwiRaster} />}
+      {fwiMapLoading && <FwiLoadingOverlay map={map} label={requestedFwi === 'bosnian' ? t.dashboard.loadingFwi : t.dashboard.loadingFwiRaster} />}
       {bosnianVisible && bosnianFwiError && (
         <p role="alert" className="pointer-events-none absolute bottom-6 left-1/2 z-[1900] -translate-x-1/2 rounded-lg bg-slate-950/90 px-4 py-2 text-center text-sm text-amber-200">
           {tr(bosnianFwiError)}

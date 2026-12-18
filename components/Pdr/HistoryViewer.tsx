@@ -2,7 +2,9 @@ import { PdrLoader } from './PdrLoader';
 import { LocalizedDateInput } from '../LocalizedDateInput';
 import {tr, useTr, localeFor } from '../../lib/i18n/uiText';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Loader2, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import type { Map as LeafletMap } from 'leaflet';
+import { FwiLoadingOverlay } from '../Map/FwiLoadingOverlay';
 import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
 import { Language } from '../../types';
 import { fetchHotspotsForDate, fetchTimeSeriesCatalogue, timeSeriesRasterUrl, type TimeSeriesLayer, type VegetationRefresh } from '../../services/timeSeriesService';
@@ -28,7 +30,7 @@ export function HistoryViewer({ language, isDarkMode, onFwiTimelineSelect }: { l
   const tr = useTr();
   const t = pdrText(language);
   const text = historyText(language);
-  const [environment, setEnvironment] = useState('');
+  const [map, setMap] = useState<LeafletMap | null>(null);
   const [vegetationRefresh, setVegetationRefresh] = useState<VegetationRefresh | null>(null);
   const [layers, setLayers] = useState<TimeSeriesLayer[] | null>(null);
   const [layerKey, setLayerKey] = useState('');
@@ -44,7 +46,6 @@ export function HistoryViewer({ language, isDarkMode, onFwiTimelineSelect }: { l
     const controller = new AbortController();
     fetchTimeSeriesCatalogue(1095, controller.signal).then(response => {
       setLayers(response.data);
-      setEnvironment(response.meta.environment || '');
       setVegetationRefresh(response.meta.vegetation_refresh || null);
       const first = response.data.find(layer => layer.dates.length > 0) || response.data[0];
       if (first) { setLayerKey(first.key); setIndex(Math.max(0, first.dates.length - 1)); }
@@ -100,8 +101,6 @@ export function HistoryViewer({ language, isDarkMode, onFwiTimelineSelect }: { l
   return (
     <div className="space-y-4" data-testid="pdr-history">
       <p className="text-sm text-slate-500">{t.historyHelp}</p>
-      {environment && <p className="text-xs text-slate-500">{text.environment}: <strong>{environment}</strong>{environment === 'pdrdev' && <> · {text.development}</>}</p>}
-      <p className="text-xs text-slate-500">{text.demo}</p>
       {error && <ErrorBox message={error} />}
       {rasterError && <ErrorBox message={rasterError === 'auth_required' ? text.auth : rasterError === 'forbidden' ? text.forbidden : rasterError === 'missing_raster' ? text.notFound : text.failed} />}
       <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
@@ -164,7 +163,7 @@ export function HistoryViewer({ language, isDarkMode, onFwiTimelineSelect }: { l
             </p>
           )}
           <div aria-busy={rasterLoading} className="relative overflow-hidden rounded-xl border border-slate-500/30" style={{ height: 'min(520px, 65vh)', minHeight: 280 }}>
-            <MapContainer bounds={BIH_BOUNDS} className="h-full w-full" scrollWheelZoom>
+            <MapContainer ref={setMap} bounds={BIH_BOUNDS} className="h-full w-full" scrollWheelZoom>
               <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" maxZoom={19} />
               {layer?.type === 'raster' && rasterUrl && <CogRasterLayer key={layer.key} url={rasterUrl} pane="overlayPane" style={rasterStyle(layer)} onError={setRasterError} onLoadingChange={setRasterLoading} />}
               {layer?.type === 'points' && hotspots?.features.map(feature => {
@@ -177,7 +176,7 @@ export function HistoryViewer({ language, isDarkMode, onFwiTimelineSelect }: { l
                 );
               })}
             </MapContainer>
-            {rasterLoading && <div role="status" className="pointer-events-none absolute left-1/2 top-3 z-[1000] flex -translate-x-1/2 items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm text-white shadow"><Loader2 size={16} aria-hidden="true" className="animate-spin" />{text.loading}</div>}
+            {rasterLoading && <FwiLoadingOverlay label={text.loading} map={map} />}
             {layer && entry && !rasterError && <HistoryMapLegend layer={layer} language={language} />}
           </div>
           {layer?.group === 'vegetation' && <div className="space-y-2 text-xs text-slate-500">

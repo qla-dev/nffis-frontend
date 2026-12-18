@@ -1,7 +1,7 @@
 import {tr, useTr } from '../../lib/i18n/uiText';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Sun, Moon, Wind, Thermometer, Trees, Settings2, Info, Satellite, X, Map as MapIcon, Globe2, ShieldCheck, Trash2, Flame, Waves, Eye, Cloud, Radar, Mountain, ThermometerSun, MapPin, Maximize } from 'lucide-react';
+import { Sun, Moon, Wind, Thermometer, Trees, Settings2, Info, Satellite, X, Map as MapIcon, Globe2, ShieldCheck, Trash2, Flame, Waves, Eye, Cloud, Radar, Mountain, ThermometerSun, MapPin, Maximize, Loader2 } from 'lucide-react';
 import { MapLayer, Language, RegionType } from '../../types';
 import { TRANSLATIONS } from '../../constants';
 import { FOREST_RASTER_LAYERS, FOREST_WMS_URL } from '../../lib/gis/forestRasterLayers';
@@ -25,6 +25,7 @@ interface MapControlsProps {
   containerRef?: React.RefObject<HTMLDivElement | null>;
   onStartPickingLocation?: () => void;
   onFitBosnia: () => void;
+  fwiLoading?: boolean;
   canViewMapLayers: boolean;
   canViewFwi: boolean;
   canViewFireMonitoring: boolean;
@@ -44,6 +45,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
   containerRef,
   onStartPickingLocation,
   onFitBosnia,
+  fwiLoading = false,
   canViewMapLayers,
   canViewFwi,
   canViewFireMonitoring,
@@ -362,7 +364,8 @@ export const MapControls: React.FC<MapControlsProps> = ({
                 <X size={14} />
               </button>
             </h4>
-            <div className="space-y-1">
+            {fwiLoading && <div role="status" className="mb-2 flex items-center gap-2 text-xs text-slate-300"><Loader2 size={14} aria-hidden="true" className="motion-safe:animate-spin" />{t.dashboard.loadingFwiRaster}</div>}
+            <div aria-busy={fwiLoading} className="space-y-1">
               {[
                 { id: null, label: 'Off', icon: X, color: 'text-slate-400' },
                 { id: MapLayer.FWI_BOSNIAN, label: 'Bosnian NFFIS FWI (original)', icon: Flame, color: 'text-purple-500' },
@@ -376,6 +379,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
               ].map((layer) => (
                 <button
                   key={layer.id ?? "fwi-off"}
+                  disabled={fwiLoading}
                   onClick={() => {
                     if (layer.id) {
                       onToggleLayer(layer.id);
@@ -383,7 +387,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
                       onToggleLayer(activeFwiLayer);
                     }
                   }}
-                  className={`w-full flex items-center justify-between gap-2 p-2 rounded-lg border transition-all ${(layer.id ? activeLayers.has(layer.id) : !activeFwiLayer)
+                  className={`w-full flex items-center justify-between gap-2 p-2 rounded-lg border transition-all disabled:cursor-wait disabled:opacity-60 ${(layer.id ? activeLayers.has(layer.id) : !activeFwiLayer)
                       ? 'bg-blue-600/10 border-blue-600/50'
                       : 'bg-slate-900/50 border-transparent hover:border-slate-700'}`}
                 >

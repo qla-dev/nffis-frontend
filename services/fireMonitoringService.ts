@@ -178,8 +178,8 @@ export function fetchFwiAvailability(signal?: AbortSignal): Promise<{ data: Fire
 /** Approved daily products of one index (FWI, ANGSTROM, GFDI or KBDI), one per date. */
 export function fetchDailyIndexAvailability(type: 'FWI' | 'ANGSTROM' | 'GFDI' | 'KBDI', signal?: AbortSignal): Promise<{ data: FireWeatherProduct[]; meta: { index_type: string; days: number | null; date_from: string | null; date_to: string } }> { return apiRequest(`/fire-intelligence/availability/${type}?require_raster=1`, { signal, cache: 'no-store' }); }
 export function fetchFireIntelligenceGrid(productId: number, signal?: AbortSignal): Promise<GeoJSON.FeatureCollection<GeoJSON.Point, { value: number; danger_class?: string }>> { return apiRequest(`/fire-intelligence/products/${productId}/artifact/geojson`, { signal }); }
-export async function fetchFireIntelligenceCog(productId: number, signal?: AbortSignal): Promise<ArrayBuffer> {
-  const response = await fetch(`${API_BASE_URL}/fire-intelligence/products/${productId}/artifact/cog`, {
+export async function fetchFireIntelligenceCog(productId: number, signal?: AbortSignal, kind: 'cog' | 'cog-colour' = 'cog'): Promise<ArrayBuffer> {
+  const response = await fetch(`${API_BASE_URL}/fire-intelligence/products/${productId}/artifact/${kind}`, {
     credentials: 'include',
     headers: { Accept: 'image/tiff, application/json', 'X-Requested-With': 'XMLHttpRequest' },
     signal,

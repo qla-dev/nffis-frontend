@@ -256,6 +256,14 @@ const App: React.FC = () => {
     return () => window.removeEventListener('hashchange', openPdrFromHash);
   }, []);
 
+  useEffect(() => {
+    if (state.view === 'map') return;
+    setIsDatasetLayerPanelOpen(false);
+    setIsDatasetFilterPanelOpen(false);
+    setFwiDetailsOpen(false);
+    setIsPickingFwiLocation(false);
+  }, [state.view]);
+
   const handleSetLang = (language: Language) => setState(prev => ({ ...prev, language }));
   const handleToggleTheme = () => setState(prev => ({ ...prev, isDarkMode: !prev.isDarkMode }));
 
