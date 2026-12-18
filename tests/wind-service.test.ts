@@ -36,22 +36,17 @@ describe('live wind service', () => {
     expect(u.data).toHaveLength(Number(u.header.nx) * Number(u.header.ny));
   });
 
-  it('nulls wind cells outside a supplied country mask', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockImplementation(async (input: string | URL | Request) => {
-      const count = new URL(String(input)).searchParams.get('latitude')!.split(',').length;
+  it('keeps all interpolation corners near the BiH border', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async (input: string) => {
+      const count = new URL(input).searchParams.get('latitude')!.split(',').length;
       return new Response(JSON.stringify(Array.from({ length: count }, () => ({
-        current: { time: '2026-08-24T12:00', wind_speed_10m: 8, wind_direction_10m: 180 },
-      }))), { status: 200 });
+        current: { wind_speed_10m: 4, wind_direction_10m: 180 },
+      }))));
     }));
-    const mask: GeoJSON.FeatureCollection = {
-      type: 'FeatureCollection',
-      features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[17, 43], [18, 43], [18, 44], [17, 44], [17, 43]]] } }],
-    };
-
-    const [u, v] = await fetchWindGrid(mask);
-    expect(u.data.some((value) => value === null)).toBe(true);
-    expect(u.data.some((value) => typeof value === 'number')).toBe(true);
-    expect(v.data.map((value) => value === null)).toEqual(u.data.map((value) => value === null));
+    const sample = createWindSampler(await fetchWindGrid());
+    expect(sample(15.8, 44.9)?.[1]).toBeCloseTo(4);
+    expect(sample(16.15, 45.15)?.[1]).toBeCloseTo(4);
+    expect(sample(19.5, 43.4)?.[1]).toBeCloseTo(4);
   });
 
   it('rejects API errors and incomplete point grids', async () => {
@@ -60,5 +55,55 @@ describe('live wind service', () => {
 
     vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response(JSON.stringify([{ current: {} }]), { status: 200 })));
     await expect(fetchWindGrid()).rejects.toThrow(/returned 1 points, expected/);
+  });
+});
+
+
+describe('live wind rendering', () => {
+  it('reprojects existing geographic trails while the camera changes', async () => {
+    const { mountWindParticles } = await import('../components/Map/layers/Wind/windParticles');
+    let nextFrame: FrameRequestCallback = () => {};
+    vi.stubGlobal('requestAnimationFrame', vi.fn((callback: FrameRequestCallback) => { nextFrame = callback; return 1; }));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const line = vi.fn();
+    vi.stubGlobal('Path2D', class { moveTo = vi.fn(); lineTo = line; });
+    const context = { clearRect: vi.fn(), save: vi.fn(), restore: vi.fn(), stroke: vi.fn() };
+    const contextSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as unknown as CanvasRenderingContext2D);
+    const random = vi.spyOn(Math, 'random').mockReturnValue(.5);
+    const fetchMock = vi.fn(async (input: string) => {
+      const count = new URL(input).searchParams.get('latitude')!.split(',').length;
+      return new Response(JSON.stringify(Array.from({ length: count }, () => ({
+        current: { wind_speed_10m: 6, wind_direction_10m: 270 },
+      }))));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const container = document.createElement('div');
+    let offset = 17;
+    let zoom = 100;
+    const cleanup = mountWindParticles({
+      container, size: () => ({ width: 100, height: 100 }),
+      project: ({ lng, lat }) => ({ x: (lng - offset) * zoom, y: (44.5 - lat) * zoom }),
+      unproject: (x, y) => ({ lng: offset + x / zoom, lat: 44.5 - y / zoom }),
+    }, async () => undefined);
+    try {
+      await vi.waitFor(() => {
+        nextFrame(performance.now() + 100);
+        expect(context.clearRect).toHaveBeenCalled();
+      });
+      nextFrame(performance.now() + 200);
+      expect(line).toHaveBeenCalled();
+      line.mockClear();
+      offset += .1;
+      zoom = 125;
+      nextFrame(performance.now() + 300);
+      expect(line).toHaveBeenCalled();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(container.querySelectorAll('canvas')).toHaveLength(1);
+    } finally {
+      cleanup?.();
+      contextSpy.mockRestore();
+      random.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 });

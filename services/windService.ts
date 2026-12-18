@@ -3,9 +3,7 @@
 // sample a regular lat/lon lattice in a single batched request and assemble the grid
 // ourselves in the layout leaflet-velocity expects (row-major, first row = north edge).
 
-import { pointInPreparedMask, prepareMaskPolygons } from '../lib/gis/geoMask';
-
-// Region covers BiH plus a margin; cells outside the supplied BiH mask are null.
+// Keep interpolation inputs on both sides of the national boundary.
 const LON_MIN = 15.4;
 const LON_MAX = 20.2;
 const LAT_MIN = 42.2;
@@ -56,7 +54,7 @@ export function createWindSampler([eastward, northward]: VelocityRecord[]) {
 }
 
 function gridAxis(min: number, max: number): number[] {
-  const count = Math.floor((max - min) / STEP) + 1;
+  const count = Math.round((max - min) / STEP) + 1;
 
   return Array.from({ length: count }, (_, index) => Number((min + index * STEP).toFixed(4)));
 }
@@ -69,7 +67,7 @@ interface OpenMeteoPoint {
   };
 }
 
-export async function fetchWindGrid(mask?: GeoJSON.FeatureCollection, signal?: AbortSignal): Promise<VelocityRecord[]> {
+export async function fetchWindGrid(signal?: AbortSignal): Promise<VelocityRecord[]> {
   const lons = gridAxis(LON_MIN, LON_MAX);
   // North to south: leaflet-velocity walks rows downward from la1.
   const lats = gridAxis(LAT_MIN, LAT_MAX).reverse();
@@ -106,15 +104,7 @@ export async function fetchWindGrid(mask?: GeoJSON.FeatureCollection, signal?: A
 
   const uData: Array<number | null> = [];
   const vData: Array<number | null> = [];
-  const maskPolygons = prepareMaskPolygons(mask);
-
-  for (let index = 0; index < points.length; index += 1) {
-    const point = points[index];
-    if (maskPolygons.length > 0 && !pointInPreparedMask(lonParam[index], latParam[index], maskPolygons)) {
-      uData.push(null);
-      vData.push(null);
-      continue;
-    }
+  for (const point of points) {
     const speed = point.current?.wind_speed_10m;
     const direction = point.current?.wind_direction_10m;
 
