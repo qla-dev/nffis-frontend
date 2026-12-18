@@ -111,6 +111,23 @@ async function renderRaster(tiff: GeoTIFF, options: RasterOverlayOptions): Promi
   return { blob: await canvasBlob(canvas), bounds };
 }
 
+export async function createLeafletSurfaceOverlay(
+  surface: RasterBounds & { data: Float32Array; width: number; height: number },
+  noDataValue: number,
+  options: RasterOverlayOptions,
+): Promise<RasterOverlayResult> {
+  const canvas = document.createElement('canvas');
+  canvas.width = surface.width;
+  canvas.height = surface.height;
+  new plotty.plot({
+    canvas, data: surface.data, width: surface.width, height: surface.height,
+    domain: [options.displayMin, options.displayMax], colorScale: options.colorScale,
+    clampLow: true, clampHigh: true, noDataValue, useWebGL: false,
+  }).render();
+  if (options.boundaryMask) applyBoundaryMask(canvas, surface, options.boundaryMask);
+  return createImageOverlay(await canvasBlob(canvas), surface, options);
+}
+
 /** Render a single-band GeoTIFF as a standard Leaflet image overlay. */
 export async function createLeafletRasterOverlay(
   buffer: ArrayBuffer | GeoTIFF,
@@ -131,6 +148,10 @@ export async function createLeafletRasterOverlay(
     cache.delete(key); cache.set(key, pending);
   }
   const { blob, bounds } = await pending;
+  return createImageOverlay(blob, bounds, options);
+}
+
+function createImageOverlay(blob: Blob, bounds: RasterBounds, options: RasterOverlayOptions): RasterOverlayResult {
   // Cache pixels/PNG, not object URLs. Each overlay owns its own URL lifetime.
   const objectUrl = URL.createObjectURL(blob);
   const layer = L.imageOverlay(objectUrl, [[bounds.south, bounds.west], [bounds.north, bounds.east]], {

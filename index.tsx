@@ -13,7 +13,12 @@ const root = ReactDOM.createRoot(rootElement);
 async function start() {
   if (!hasUsableMapboxToken(resolveMapboxAccessToken(import.meta.env.VITE_MAPBOX_ACCESS_TOKEN))) {
     try {
-      const response = await fetch(`${API_BASE_URL}/map-configuration`, { signal: AbortSignal.timeout(3000) });
+      const direct = `${API_BASE_URL}/map-configuration`;
+      const response = API_BASE_URL.startsWith('https://')
+        ? await fetch('/map-configuration.php', { signal: AbortSignal.timeout(5000) })
+          .then(result => result.ok ? result : fetch(direct, { signal: AbortSignal.timeout(3000) }))
+          .catch(() => fetch(direct, { signal: AbortSignal.timeout(3000) }))
+        : await fetch(direct, { signal: AbortSignal.timeout(3000) });
       if (response.ok) {
         const { mapbox_public_token } = await response.json();
         const meta = document.querySelector<HTMLMetaElement>('meta[name="nffis-mapbox-token"]');

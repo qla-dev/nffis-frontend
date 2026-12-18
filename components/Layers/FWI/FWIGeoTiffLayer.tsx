@@ -1,14 +1,11 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useMap } from 'react-leaflet';
-import { writeArrayBuffer } from 'geotiff';
 import {
   createFwiRasterSurface,
   FWI_NO_DATA_VALUE,
-  FWI_RASTER_HEIGHT,
-  FWI_RASTER_WIDTH,
   type FwiRasterPoint,
 } from '../../../lib/fwi/fwiRasterSurface';
-import { createLeafletRasterOverlay } from '../../../lib/gis/leafletRasterOverlay';
+import { createLeafletSurfaceOverlay } from '../../../lib/gis/leafletRasterOverlay';
 import { validateGeneratedRaster } from '../../../lib/gis/rasterValidation';
 
 export type { FwiRasterPoint } from '../../../lib/fwi/fwiRasterSurface';
@@ -88,7 +85,7 @@ export const FWIGeoTiffLayer = <TPoint extends FwiRasterPoint>({
   useEffect(() => {
     if (!visible || points.length === 0) return;
     let cancelled = false;
-    let pending: Awaited<ReturnType<typeof createLeafletRasterOverlay>> | null = null;
+    let pending: Awaited<ReturnType<typeof createLeafletSurfaceOverlay>> | null = null;
 
     const createRasterLayer = async () => {
       const values = points.map((point) => valueAccessor(point));
@@ -108,8 +105,7 @@ export const FWIGeoTiffLayer = <TPoint extends FwiRasterPoint>({
       const rasterStartedAt = performance.now();
       const raster = createFwiRasterSurface(points, valueAccessor, influenceRadius, rasterBounds, rasterMask, cellValueTransform);
       // The underlying indices may legitimately exceed the legend maximum
-      // (especially in test mode). Persist display-ready pixels in the GeoTIFF
-      // so validation and the renderer agree on the declared colour range.
+      // (especially in test mode). Clamp display pixels for validation.
       for (let index = 0; index < raster.data.length; index += 1) {
         if (raster.data[index] !== FWI_NO_DATA_VALUE) {
           raster.data[index] = Math.min(displayMax, Math.max(displayMin, raster.data[index]));
@@ -147,28 +143,13 @@ export const FWIGeoTiffLayer = <TPoint extends FwiRasterPoint>({
         generationMs: Math.round(performance.now() - rasterStartedAt),
       });
 
-      const pixelWidth = (raster.east - raster.west) / FWI_RASTER_WIDTH;
-      const pixelHeight = (raster.north - raster.south) / FWI_RASTER_HEIGHT;
-      const arrayBuffer = await writeArrayBuffer(raster.data, {
-        GeographicTypeGeoKey: 4326,
-        GDAL_NODATA: String(FWI_NO_DATA_VALUE),
-        height: FWI_RASTER_HEIGHT,
-        width: FWI_RASTER_WIDTH,
-        ModelPixelScale: [pixelWidth, pixelHeight, 0],
-        ModelTiepoint: [0, 0, 0, raster.west, raster.north, 0],
-      });
-
-      if (cancelled || !mountedRef.current) {
-        return;
-      }
-
-      const rendered = await createLeafletRasterOverlay(arrayBuffer, {
+      if (cancelled || !mountedRef.current) return;
+      const rendered = await createLeafletSurfaceOverlay(raster, FWI_NO_DATA_VALUE, {
         colorScale: colorScaleName || 'viridis',
         displayMin,
         displayMax,
         opacity: 0,
         pane,
-        bounds: { west: raster.west, east: raster.east, south: raster.south, north: raster.north },
         boundaryMask: rasterMask,
         smooth: true,
       });
