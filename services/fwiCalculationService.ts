@@ -1,5 +1,5 @@
 import { inspectSupplementaryWeather, type SupplementarySettings } from '../lib/fwi/supplementaryCalculations';
-import { ApiError, apiRequest } from './api';
+import { API_BASE_URL, ApiError, apiRequest } from './api';
 import { MOCK_FORESTS } from '../constants';
 import { RegionType } from '../types';
 import { calculateCanadianComparison } from '../lib/fwi/compareFwi';
@@ -82,4 +82,20 @@ export function fetchBosnianFwiSurface(date = sarajevoDate()): Promise<BosnianPo
   bosnianCache.set(date, { expires: date === sarajevoDate() ? Date.now() + 15 * 60_000 : Date.now() + 60 * 60_000, request });
   while (bosnianCache.size > 366) bosnianCache.delete(bosnianCache.keys().next().value!);
   return request;
+}
+
+export async function fetchBosnianFwiImage(date: string, signal: AbortSignal): Promise<Blob> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/weather/fwi/map/${encodeURIComponent(date)}`, {
+      credentials: 'include',
+      signal,
+      headers: { Accept: 'image/png' },
+    });
+    if (!response.ok) throw new ApiError('', response.status);
+    return await response.blob();
+  } catch (error) {
+    if (signal.aborted) throw error;
+    throw new Error(error instanceof ApiError && error.status === 404
+      ? 'No saved BH FWI for this date.' : 'Unable to load BH FWI.');
+  }
 }

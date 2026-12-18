@@ -1,10 +1,10 @@
 import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MapLayer } from '../types';
-const { surface, originalRaster, cogRaster, products, datasetFeatures } = vi.hoisted(() => ({ surface: vi.fn(), originalRaster: vi.fn(), cogRaster: vi.fn(), products: vi.fn(), datasetFeatures: vi.fn() }));
-vi.mock('../services/fwiCalculationService', () => ({ fetchBosnianFwiSurface: surface, sarajevoDate: () => '2026-10-09' }));
-vi.mock('../lib/gis/mapboxRasterImage', () => ({ renderBosnianFwiForMapbox: originalRaster, renderFwiCogForMapbox: cogRaster }));
+const { surface, savedImage, cogRaster, products, datasetFeatures } = vi.hoisted(() => ({ surface: vi.fn(), savedImage: vi.fn(), cogRaster: vi.fn(), products: vi.fn(), datasetFeatures: vi.fn() }));
+vi.mock('../services/fwiCalculationService', () => ({ fetchBosnianFwiSurface: surface, fetchBosnianFwiImage: savedImage, sarajevoDate: () => '2026-10-09' }));
+vi.mock('../lib/gis/mapboxRasterImage', () => ({ renderFwiCogForMapbox: cogRaster }));
 vi.mock('../services/fireMonitoringService', async original => ({ ...await original<typeof import('../services/fireMonitoringService')>(), fetchFireIntelligenceProducts: products }));
 vi.mock('../services/datasetService', async original => ({ ...await original<typeof import('../services/datasetService')>(), fetchDatasetLayerFeatures: datasetFeatures }));
 import { MapboxOperationalLayers } from '../components/Map/MapboxOperationalLayers';
@@ -16,6 +16,12 @@ function props(layer: MapLayer) {
     createMarker: vi.fn(), createPopup: vi.fn(), onGeoEditorDrawingChange: vi.fn(), onGeoEditorFeaturesChange: vi.fn(),
   } as unknown as React.ComponentProps<typeof MapboxOperationalLayers>;
 }
+beforeEach(() => {
+  vi.stubGlobal('URL', class extends URL {
+    static createObjectURL = vi.fn(() => 'blob:saved-map');
+    static revokeObjectURL = vi.fn();
+  });
+});
 const image = () => ({ url: 'blob:test', coordinates: [[15,45],[20,45],[20,42],[15,42]], release: vi.fn() });
 describe('FWI method separation on native maps', () => {
   it.each([[MapLayer.FWI_ANGSTROM, 'ANGSTROM'], [MapLayer.FWI_GFI, 'GFDI'], [MapLayer.FWI_KBDI, 'KBDI']] as const)('renders the selected %s raster using its own scale', async (layer, type) => {
@@ -28,21 +34,23 @@ describe('FWI method separation on native maps', () => {
     expect(products).not.toHaveBeenCalled();
   });
 
-  it('renders original calculated values and does not load the Canadian COG', async () => {
+  it('displays the saved Bosnian PNG without fetching boundary geometry', async () => {
     const points = [{ id: '1', lat: 44, lng: 18, fwi: 9 }];
-    surface.mockResolvedValue(points); originalRaster.mockResolvedValue(image());
+    surface.mockResolvedValue(points); savedImage.mockResolvedValue(new Blob([], { type: 'image/png' }));
     const p = props(MapLayer.FWI_BOSNIAN);
-    const view = render(<MapboxOperationalLayers {...p} fwiDate="2026-09-20" />);
+    const view = render(<MapboxOperationalLayers {...p} fwiDate="2026-09-20" bosnianBoundaryLayerId={7} />);
     await waitFor(() => expect(p.map.addSource).toHaveBeenCalled());
     expect(surface).toHaveBeenCalledWith('2026-09-20');
-    expect(originalRaster).toHaveBeenCalledWith(points, undefined);
+    expect(savedImage).toHaveBeenCalledWith('2026-09-20', expect.any(AbortSignal));
+    expect(datasetFeatures).not.toHaveBeenCalled();
+    expect(p.map.addSource).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ url: 'blob:saved-map' }));
     expect(cogRaster).not.toHaveBeenCalled();
     expect(products).not.toHaveBeenCalled();
     view.unmount();
   });
   it('keeps Bosnian loading active until the new raster source is ready', async () => {
     surface.mockResolvedValue([{ id: '1', lat: 44, lng: 18, fwi: 9 }]);
-    originalRaster.mockResolvedValue(image());
+    savedImage.mockResolvedValue(new Blob([], { type: 'image/png' }));
     const p = props(MapLayer.FWI_BOSNIAN);
     const loading = vi.fn();
     const frameReady = vi.fn();

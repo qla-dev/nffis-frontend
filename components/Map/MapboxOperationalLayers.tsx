@@ -11,12 +11,13 @@ import {
 } from '../../services/fireMonitoringService';
 import { GLWindVectorLayer } from './layers/Wind/GLWindVectorLayer';
 import { timelineIndexType } from '../../lib/fwi/supplementaryIndices';
-import { renderBosnianFwiForMapbox, renderFwiCogForMapbox } from '../../lib/gis/mapboxRasterImage';
+import { renderFwiCogForMapbox, type MapboxRasterImage } from '../../lib/gis/mapboxRasterImage';
+import { BH_FWI_RASTER_BOUNDS } from '../../lib/fwi/bhFwiColorScale';
 import { insertVertex, outerRings, positionKey, removeVertex, updateVertex, vertices, type Position, type VertexRef } from '../../lib/gis/geoEditor';
 import { AWSHoverCard } from './layers/AWS/AWSHoverCard';
 import { awsStationIdentity, fetchAwsStationAdjustments, type AwsStationAdjustment } from '../../services/awsStationService';
 import { AWS_DATASET_UPDATED_EVENT } from '../../services/awsCurrentService';
-import { fetchBosnianFwiSurface, sarajevoDate } from '../../services/fwiCalculationService';
+import { fetchBosnianFwiImage, fetchBosnianFwiSurface, sarajevoDate } from '../../services/fwiCalculationService';
 import { fetchDatasetLayerFeatures } from '../../services/datasetService';
 import { toCyrillicScript } from '../../lib/text/latinScript';
 
@@ -321,17 +322,17 @@ export function MapboxOperationalLayers(props: Props) {
     const controller = new AbortController();
     const load = async () => {
       try {
-        let image;
+        let image: MapboxRasterImage;
         if (bosnian) {
-          const [points, mask] = await Promise.all([
-            fetchBosnianFwiSurface(requestedDate),
-            props.bosnianBoundaryLayerId
-              ? fetchDatasetLayerFeatures(props.bosnianBoundaryLayerId, { limit: 500, signal: controller.signal })
-              : undefined,
-          ]);
+          const blob = await fetchBosnianFwiImage(requestedDate, controller.signal);
           if (!alive) return;
-          props.onBosnianFwiMean?.(points.reduce((sum, point) => sum + point.fwi, 0) / points.length);
-          image = await renderBosnianFwiForMapbox(points, mask);
+          const url = URL.createObjectURL(blob);
+          const { west, east, south, north } = BH_FWI_RASTER_BOUNDS;
+          image = { url, coordinates: [[west, north], [east, north], [east, south], [west, south]],
+            release: () => URL.revokeObjectURL(url) };
+          void fetchBosnianFwiSurface(requestedDate).then(points => {
+            if (alive && points.length) props.onBosnianFwiMean?.(points.reduce((sum, point) => sum + point.fwi, 0) / points.length);
+          }).catch(() => {});
         } else {
           let id = props.selectedFwiProductId;
           if (!id && !props.fwiDate) {

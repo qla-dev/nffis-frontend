@@ -18,7 +18,7 @@ import { FIREFIGHTER_STATION_STYLE } from './firefighterStationUi';
 import { AngstromHeatLayer } from '../Layers/FWI/AngstromHeatLayer';
 import { GFIHeatLayer } from '../Layers/FWI/GFIHeatLayer';
 import { KBDIHeatLayer } from '../Layers/FWI/KBDIHeatLayer';
-import { BosnianFWIHeatLayer } from '../Layers/FWI/BosnianFWIHeatLayer';
+import { BosnianFwiImageLayer } from '../Layers/FWI/BosnianFwiImageLayer';
 import { FireIntelligenceCogLayer } from '../Layers/FWI/FireIntelligenceCogLayer';
 import { AWSFBiHLayer } from './layers/AWS/AWSFBiHLayer';
 import { AWSRsLayer } from './layers/AWS/AWSRsLayer';
@@ -36,7 +36,7 @@ import { indexCssGradient, indexTicks, SUPPLEMENTARY_INDICES, timelineIndexType,
 import { fetchDatasetLayerFeatures, type DatasetLayer, type DatasetLayerFilterState } from '../../services/datasetService';
 import type { GeoEditorMode, Position } from '../../lib/gis/geoEditor';
 import type { MapPerformanceMetrics } from '../../lib/gis/mapRendererPoc';
-import { BH_FWI_CSS_GRADIENT, BH_FWI_RASTER_BOUNDS } from '../../lib/fwi/bhFwiColorScale';
+import { BH_FWI_CSS_GRADIENT } from '../../lib/fwi/bhFwiColorScale';
 import './fwi-location-cursor.css';
 import { LocationFwiReadout } from './LocationFwiReadout';
 import { FwiLoadingOverlay } from './FwiLoadingOverlay';
@@ -44,7 +44,7 @@ import { weatherForecastIcon } from './weatherForecastIcon';
 import { FwiScaleLabels, FWI_LEGEND_SCALE, IndexScaleLabels } from './FwiScaleLabels';
 import { classifyEffisFwi, EFFIS_FWI_DISPLAY_MAX, EFFIS_FWI_TICKS } from '../../lib/fwi/effisFwiScale';
 import { calculateBosnianFwi } from '../../lib/fwi/bosnianFwi';
-import { fetchBosnianFwiSurface, sarajevoDate } from '../../services/fwiCalculationService';
+import { fetchBosnianFwiImage, fetchBosnianFwiSurface, sarajevoDate } from '../../services/fwiCalculationService';
 import { FOREST_RASTER_LAYERS } from '../../lib/gis/forestRasterLayers';
 import { ValidatedForestWmsLayer } from '../Layers/Forest/ValidatedForestWmsLayer';
 import {
@@ -582,7 +582,7 @@ export const GISMap: React.FC<GISMapProps> = ({
   const [weatherError, setWeatherError] = useState<string | null>(null);
   const [forecastMode, setForecastMode] = useState<'hourly' | 'daily'>('hourly');
   const [forestFwiData, setForestFwiData] = useState<ForestFireIndexSnapshot[]>([]);
-  const [bosnianFrameDate, setBosnianFrameDate] = useState<string>();
+  const [bosnianFrame, setBosnianFrame] = useState<{date: string; image: Blob}>();
   const [renderedBosnianDate, setRenderedBosnianDate] = useState<string>();
   const [activeFireEvents, setActiveFireEvents] = useState<FireEventProperties[]>([]);
   const [isSpreadLegendExpanded, setIsSpreadLegendExpanded] = useState(false);
@@ -590,9 +590,6 @@ export const GISMap: React.FC<GISMapProps> = ({
   const [bosnianFwiError, setBosnianFwiError] = useState<string>();
   const requestedBosnianDate = useRef<string | undefined>(undefined);
   requestedBosnianDate.current = fwiDate ?? sarajevoDate();
-  const finishFwiRender = useCallback(() => {
-    if (bosnianFrameDate === requestedBosnianDate.current) setIsLoadingFwi(false);
-  }, [bosnianFrameDate]);
   const [allFwiArchive, setAllFwiArchive] = useState<FireWeatherProduct[]>([]);
   const [fwiRange, setFwiRange] = useState<FwiDateRange>(defaultFwiDateRange);
   const fwiArchive = useMemo(() => filterFwiProducts(allFwiArchive, fwiRange), [allFwiArchive, fwiRange]);
@@ -1086,21 +1083,23 @@ export const GISMap: React.FC<GISMapProps> = ({
       setIsLoadingFwi(false);
       return;
     }
-    let alive = true;
+    const controller = new AbortController();
     setIsLoadingFwi(true);
     const requestedDate = fwiDate ?? sarajevoDate();
-    fetchBosnianFwiSurface(requestedDate).then(points => {
-      if (alive) {
-        setForestFwiData(points.map(point => ({ ...point, fwiBosnian: point.fwi })));
-        setBosnianFrameDate(requestedDate);
-      }
+    fetchBosnianFwiImage(requestedDate, controller.signal).then(image => {
+      if (!controller.signal.aborted) setBosnianFrame({ date: requestedDate, image });
     }).catch(error => {
-      if (alive) {
+      if (!controller.signal.aborted) {
         setBosnianFwiError(error instanceof Error ? error.message : 'Unable to load BH FWI.');
         setIsLoadingFwi(false);
       }
     });
-    return () => { alive = false; };
+    fetchBosnianFwiSurface(requestedDate).then(points => {
+      if (!controller.signal.aborted) setForestFwiData(points.map(point => ({ ...point, fwiBosnian: point.fwi })));
+    }).catch(() => {
+      if (!controller.signal.aborted) setForestFwiData([]);
+    });
+    return () => controller.abort();
   }, [bosnianVisible, fwiDate]);
 
   const getIncidentIntensity = (incident: IncidentReport) => {
@@ -1321,16 +1320,20 @@ export const GISMap: React.FC<GISMapProps> = ({
           pane={FWI_OVERLAY_PANE}
           {...serverFwiFrame('KBDI')}
         />}
-        {canViewFwi && <BosnianFWIHeatLayer
-          points={forestFwiData}
-          rasterBounds={BH_FWI_RASTER_BOUNDS}
-          rasterMask={administrativeBoundaryData ?? undefined}
-          activeFires={activeFireEvents}
-          fireSpreadVisible={false}
+        {canViewFwi && <BosnianFwiImageLayer
+          image={bosnianFrame?.image}
           pane={FWI_OVERLAY_PANE}
           visible={keepFwiFrame('bosnian')}
-          onRenderComplete={finishFwiRender}
-          onFrameReady={() => { setRenderedBosnianDate(bosnianFrameDate); frameReady('bosnian'); }}
+          onReady={() => {
+            setRenderedBosnianDate(bosnianFrame?.date);
+            frameReady('bosnian');
+            if (bosnianFrame?.date === requestedBosnianDate.current) setIsLoadingFwi(false);
+          }}
+          onError={() => {
+            if (bosnianFrame?.date !== requestedBosnianDate.current) return;
+            setBosnianFwiError('Unable to load BH FWI.');
+            setIsLoadingFwi(false);
+          }}
         />}
         <PyretechnicsScenarioLayer visible={isFireSpreadActive} events={activeFireEvents} pane={FWI_OVERLAY_PANE} />
         {canViewFwi && <FireIntelligenceCogLayer
