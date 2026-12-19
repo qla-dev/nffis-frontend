@@ -57,7 +57,24 @@ export function SupplementaryIndexCalculations({ inputs, date }: { inputs: Suppl
   return <section aria-label={tr("Supplementary index formula comparison")} className="mt-5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
     <h3 className="text-sm font-bold text-emerald-200">{tr("Angström, GFDI and KBDI calculations")}</h3>
     <p className="mt-2 text-xs text-slate-400">{date}{tr(" · Europe/Sarajevo · ")}{changed ? tr("Custom scenario") : tr("Loaded daily weather")}{tr(". Angström uses 13:00; GFDI uses noon; KBDI uses the daily maximum and complete noon-to-noon rainfall. These daily inputs differ from the current-hour FWI scenario above.")}</p>
-    <div className="mt-3 grid grid-cols-2 gap-3">{fields.map(([key, label, min, max]) => <label key={key} htmlFor={`${id}-${key}`} className="text-[11px]">{tr(label)}<input id={`${id}-${key}`} aria-label={tr("Supplementary {0}", [label])} type="number" step="any" min={min} max={max} value={values[key]} onChange={event => setValues(current => ({ ...current, [key]: event.target.value }))} className="mt-1 w-full rounded border border-slate-600 bg-slate-900 p-2 text-white" /></label>)}</div>
+    <div className="mt-3 grid grid-cols-2 gap-3">
+      {fields.map(([key, label, min, max]) => (
+        <label key={key} htmlFor={`${id}-${key}`} className="flex min-w-0 flex-col gap-1 text-[11px]">
+          <span>{tr(label)}</span>
+          <input
+            id={`${id}-${key}`}
+            aria-label={tr("Supplementary {0}", [tr(label)])}
+            type="number"
+            step="any"
+            min={min}
+            max={max}
+            value={values[key]}
+            onChange={event => setValues(current => ({ ...current, [key]: event.target.value }))}
+            className="mt-auto w-full min-w-0 rounded border border-slate-600 bg-slate-900 p-2 text-white"
+          />
+        </label>
+      ))}
+    </div>
     <button type="button" onClick={() => setValues(initial)} className="mt-3 rounded border border-slate-600 px-3 py-1.5 text-xs">{tr("Reset supplementary inputs")}</button>
     <p className="mt-3 text-xs text-amber-200">{tr("Grass curing and annual rainfall are configured assumptions. Previous KBDI replays ")}{inputs.replayedDays}{tr(" available days from the configured initial state. This independent point calculation can differ from the saved grid's longer warm-up. Missing inputs remain blank.")}</p>
     <SupplementaryIndexSummary inputs={parsed} />
