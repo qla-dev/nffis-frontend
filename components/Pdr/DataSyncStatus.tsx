@@ -9,6 +9,7 @@ import { formatNumber, pdrText } from '../../lib/pdr/i18n';
 import { ErrorBox, errorText } from './PdrReportPage';
 import { historyText } from '../../lib/pdr/historyText';
 import { localeFor } from '../../lib/i18n/uiText';
+import { syncErrorMessage, syncErrorTechnicalLine, syncSummaryText } from '../../lib/pdr/syncRunDetails';
 
 /** Synchronisation status and history of external datasets (FC_PDR05, acceptance PDR4). */
 export function DataSyncStatus({ language, isDarkMode }: { language: Language; isDarkMode: boolean }) {
@@ -65,7 +66,7 @@ export function DataSyncStatus({ language, isDarkMode }: { language: Language; i
                 <td className="py-2 text-right tabular-nums">{formatNumber(run.records_stored, 0, language)}</td>
                 <td className="max-w-md px-4 py-2 text-xs text-slate-500">{run.source === 'vegetation:bih'
                   ? <span className={run.status === 'failed' ? 'text-red-500' : undefined}>{run.error?.includes('vegetation_coverage_regression') || run.error?.includes('Vegetation coverage fell from') ? text.coverageRejected : run.status === 'failed' ? text.refreshFailed : run.status === 'running' ? text.refreshing : text.refreshSuccess}</span>
-                  : run.error ? <span className="text-red-500">{run.error}</span> : run.summary ? JSON.stringify(run.summary) : ''}</td>
+                  : run.error ? <span className="text-red-500" title={syncErrorTechnicalLine(run.error)}>{syncErrorMessage(run.error)}</span> : syncSummaryText(run.summary)}</td>
               </tr>
             ))}
           </tbody>

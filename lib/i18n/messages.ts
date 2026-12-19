@@ -1,5 +1,24 @@
 /** English source | Bosnian | Japanese. Scientific symbols and acronyms stay unchanged. */
 const rows = `
+Your session has expired. Reload the page and try again.|Vaša sesija je istekla. Osvježite stranicu i pokušajte ponovo.|セッションの有効期限が切れました。ページを再読み込みして、もう一度お試しください。
+Too many requests in a short time. Wait a minute and try again.|Previše zahtjeva u kratkom vremenu. Sačekajte minutu i pokušajte ponovo.|短時間にリクエストが多すぎます。1 分待ってから、もう一度お試しください。
+The NFFIS server is temporarily unavailable (HTTP {0}). Try again in a few minutes.|NFFIS server je privremeno nedostupan (HTTP {0}). Pokušajte ponovo za nekoliko minuta.|NFFIS サーバーは一時的に利用できません (HTTP {0})。数分後にもう一度お試しください。
+The NFFIS server could not complete the request (HTTP {0}). Try again; if it keeps failing, report the time and the action to the administrator.|NFFIS server nije mogao završiti zahtjev (HTTP {0}). Pokušajte ponovo; ako se greška ponavlja, javite administratoru vrijeme i radnju.|NFFIS サーバーはリクエストを完了できませんでした (HTTP {0})。もう一度お試しください。失敗が続く場合は、日時と操作内容を管理者に報告してください。
+The NFFIS server could not be reached. Check the internet connection and try again.|NFFIS server nije dostupan. Provjerite internet vezu i pokušajte ponovo.|NFFIS サーバーに接続できませんでした。インターネット接続を確認して、もう一度お試しください。
+The perimeter is not valid GeoJSON. Check that the pasted text is complete, including every closing bracket.|Perimetar nije ispravan GeoJSON. Provjerite da je zalijepljeni tekst potpun, uključujući sve zatvorene zagrade.|境界線は有効な GeoJSON ではありません。閉じ括弧を含め、貼り付けたテキストが完全か確認してください。
+Paste one perimeter at a time: the FeatureCollection must contain exactly one polygon.|Zalijepite jedan po jedan perimetar: FeatureCollection mora sadržavati tačno jedan poligon.|境界線は 1 つずつ貼り付けてください。FeatureCollection にはポリゴンが 1 つだけ必要です。
+The perimeter must be a GeoJSON Polygon or MultiPolygon.|Perimetar mora biti GeoJSON Polygon ili MultiPolygon.|境界線は GeoJSON の Polygon または MultiPolygon である必要があります。
+The data provider refused access (HTTP {0}). Check the account or API key for this source.|Pružalac podataka je odbio pristup (HTTP {0}). Provjerite račun ili API ključ za ovaj izvor.|データ提供元がアクセスを拒否しました (HTTP {0})。このソースのアカウントまたは API キーを確認してください。
+The data provider was busy or unavailable (HTTP {0}). The existing data was kept and the next scheduled run will try again.|Pružalac podataka je bio zauzet ili nedostupan (HTTP {0}). Postojeći podaci su zadržani, a sljedeće zakazano pokretanje će pokušati ponovo.|データ提供元が混雑しているか利用できませんでした (HTTP {0})。既存のデータは保持され、次回の定期実行で再試行します。
+The data provider did not answer in time. The existing data was kept and the next scheduled run will try again.|Pružalac podataka nije odgovorio na vrijeme. Postojeći podaci su zadržani, a sljedeće zakazano pokretanje će pokušati ponovo.|データ提供元が時間内に応答しませんでした。既存のデータは保持され、次回の定期実行で再試行します。
+The data provider rejected the request (HTTP {0}). The existing data was kept.|Pružalac podataka je odbio zahtjev (HTTP {0}). Postojeći podaci su zadržani.|データ提供元がリクエストを拒否しました (HTTP {0})。既存のデータは保持されました。
+The data provider could not be reached. The existing data was kept and the next scheduled run will try again.|Pružalac podataka nije dostupan. Postojeći podaci su zadržani, a sljedeće zakazano pokretanje će pokušati ponovo.|データ提供元に接続できませんでした。既存のデータは保持され、次回の定期実行で再試行します。
+The processing script failed. The existing data was kept; the server log has the details.|Skripta za obradu nije uspjela. Postojeći podaci su zadržani; detalji su u logu servera.|処理スクリプトが失敗しました。既存のデータは保持されました。詳細はサーバーログにあります。
+The update failed. The existing data was kept.|Ažuriranje nije uspjelo. Postojeći podaci su zadržani.|更新に失敗しました。既存のデータは保持されました。
+Accepted {0}|Prihvaćeno {0}|採用 {0}
+duplicates {0}|duplikata {0}|重複 {0}
+outside BiH {0}|izvan BiH {0}|BiH 外 {0}
+Area {0}–{1}° E, {2}–{3}° N|Područje {0}–{1}° E, {2}–{3}° N|範囲 {0}–{1}° E、{2}–{3}° N
 Building data coverage is not verified for this perimeter. Import the OSM buildings layer for this area before interpreting a zero count.|Pokrivenost podacima o zgradama nije potvrđena za ovaj perimetar. Uvezite OSM sloj zgrada za ovo područje prije tumačenja nultog broja.|この境界では建物データの範囲が確認されていません。件数ゼロを解釈する前に、この地域のOSM建物レイヤーをインポートしてください。
 Road network dataset coverage is not verified for this perimeter. Import the OSM roads layer for this area before interpreting a zero length.|Pokrivenost podacima o cestovnoj mreži nije potvrđena za ovaj perimetar. Uvezite OSM sloj cesta za ovo područje prije tumačenja nulte dužine.|この境界では道路網データの範囲が確認されていません。延長ゼロを解釈する前に、この地域のOSM道路レイヤーをインポートしてください。
 National Park|Nacionalni park|国立公園
