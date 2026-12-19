@@ -22,14 +22,16 @@ export function sarajevoDate() {
 }
 
 const cache = new Map<string, { expires: number; request: Promise<FwiWeatherResponse> }>();
-export function fetchFwiWeather(locations: FwiLocation[], date: string, inspect = false, refresh = false): Promise<FwiWeatherResponse> {
+export function fetchFwiWeather(locations: FwiLocation[], date: string, inspect = false, refresh = false, dateFrom?: string): Promise<FwiWeatherResponse> {
   const query = new URLSearchParams({ date });
+  if (dateFrom) query.set('date_from', dateFrom);
   locations.forEach(location => { query.append('latitude[]', String(location.lat)); query.append('longitude[]', String(location.lng)); });
   const path = `${inspect ? '/admin/fwi/weather' : '/weather/fwi'}?${query}`;
   const cached = cache.get(path);
   if (!refresh && cached && cached.expires > Date.now()) return cached.request;
   const request = apiRequest<FwiWeatherResponse>(path).catch(error => { cache.delete(path); throw error; });
   cache.set(path, { expires: Date.now() + 15 * 60_000, request });
+  while (cache.size > 128) cache.delete(cache.keys().next().value!);
   return request;
 }
 

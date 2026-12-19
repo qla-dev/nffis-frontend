@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Language } from '../types';
 import { FWI_SAMPLE_LOCATIONS, fetchFwiWeather } from '../services/fwiCalculationService';
+import { setUiLanguage } from '../lib/i18n/uiText';
 import FwiIndexStatistics from '../components/Statistics/FwiIndexStatistics';
 
 vi.mock('../services/fwiCalculationService', async original => ({
@@ -56,4 +57,53 @@ it('shows the inputs and calculated output for each additional statistics tab', 
   expect(screen.getByRole('columnheader', { name: 'Previous KBDI (mm)' })).toBeVisible();
   expect(screen.getByRole('cell', { name: '900.000' })).toBeVisible();
   expect(fetchFwiWeather).toHaveBeenCalledTimes(1);
+});
+
+it('uses the Flatpickr date range to show one result per day for every index', async () => {
+  const date = mockWeather();
+  const props = { language: Language.EN, isDarkMode: false, initialDate: date, location: null };
+  const view = render(<FwiIndexStatistics {...props} />);
+  await screen.findByRole('table');
+
+  const from = screen.getByRole('textbox', { name: 'Date from' });
+  fireEvent.click(from);
+  const calendar = document.getElementById(from.getAttribute('aria-controls')!)!;
+  expect(calendar).toHaveClass('open');
+  const day = calendar.querySelector<HTMLElement>('[aria-label="8 October 2026"]')!;
+  fireEvent.click(day);
+  fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
+
+  await waitFor(() => expect(fetchFwiWeather).toHaveBeenLastCalledWith(
+    [FWI_SAMPLE_LOCATIONS[0]], date, true, false, '2026-10-08',
+  ));
+  for (const calculation of ['canadian', 'bosnian', 'ANGSTROM', 'GFDI', 'KBDI'] as const) {
+    view.rerender(<FwiIndexStatistics {...props} calculation={calculation} />);
+    await screen.findByText(/^2026-10-08/);
+    expect(screen.getByText(/^2026-10-09/)).toBeVisible();
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+  }
+});
+
+it('updates the date filter labels and calendar locale when the language changes', async () => {
+  const props = { isDarkMode: false, initialDate: mockWeather(), location: null };
+  const view = render(<FwiIndexStatistics {...props} language={Language.EN} />);
+  await screen.findByRole('table');
+
+  try {
+    for (const [language, from, to, month] of [
+      [Language.BS, 'Datum od', 'Datum do', 'Oktobar'],
+      [Language.JA, '開始日', '終了日', '10月'],
+      [Language.EN, 'Date from', 'Date to', 'October'],
+    ] as const) {
+      act(() => setUiLanguage(language));
+      view.rerender(<FwiIndexStatistics {...props} language={language} />);
+      const input = screen.getByRole('textbox', { name: from });
+      expect(screen.getByRole('textbox', { name: to })).toBeVisible();
+      fireEvent.click(input);
+      const calendar = document.getElementById(input.getAttribute('aria-controls')!)!;
+      expect(calendar.querySelector('select option:checked')).toHaveTextContent(month);
+    }
+  } finally {
+    act(() => setUiLanguage(Language.EN));
+  }
 });

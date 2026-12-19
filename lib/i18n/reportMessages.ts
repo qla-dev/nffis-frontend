@@ -1,5 +1,13 @@
 /** Shared with backend PDF/JSON exports by scripts/export-pdr-translations.mjs. */
 const rows = `
+Date from|Datum od|開始日
+Date to|Datum do|終了日
+Select a range of up to 366 days.|Odaberi raspon do 366 dana.|366日以内の期間を選択してください。
+Latest available value|Posljednja dostupna vrijednost|最新の利用可能な値
+Some days in the selected range have no results.|Za neke dane u odabranom rasponu nema rezultata.|選択した期間には結果がない日があります。
+Point calculation from weather inputs for the selected date range and location. Results may differ from the saved raster.|Proračun za tačku koristi meteorološke podatke za odabrani raspon datuma i lokaciju. Rezultat se može razlikovati od sačuvanog rastera.|選択した期間と地点の気象データから計算します。結果は保存済みラスターと異なる場合があります。
+No daily Canadian FWI observations are available for the selected location and date range.|Za odabranu lokaciju i raspon datuma nema dnevnih opažanja za kanadski FWI.|選択した地点と期間にはカナダ式FWIの日別観測データがありません。
+No index results are available for the selected location and date range.|Za odabranu lokaciju i raspon datuma nema rezultata indeksa.|選択した地点と期間には指数の結果がありません。
 Point calculation from weather inputs for the selected date and location. Results may differ from the saved raster.|Proračun za tačku koristi meteorološke podatke za odabrani datum i lokaciju. Rezultat se može razlikovati od sačuvanog rastera.|選択した日付と地点の気象データから計算します。結果は保存済みラスターと異なる場合があります。
 Unable to load index calculations.|Učitavanje proračuna indeksa nije uspjelo.|指数の計算結果を読み込めませんでした。
 Index inputs and intermediate values|Ulazni podaci i međuvrijednosti indeksa|指数の入力値と中間値

@@ -68,6 +68,52 @@ function pointTable(index: Exclude<FwiStatisticsIndex, 'canadian'>, response: Fw
   };
 }
 
+const earliestDate = '1940-02-01';
+
+function addDays(date: string, days: number) {
+  const value = new Date(date + 'T00:00:00Z');
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
+}
+
+function weatherForDay(response: FwiWeatherResponse, date: string): FwiWeatherResponse {
+  if (!response.historical) return response;
+  const from = addDays(date, -30);
+  return { ...response, date, data: response.data.map(weather => {
+    const { daily, hourly } = weather;
+    const dailyStart = daily.time.findIndex(time => time >= from);
+    const dailyEnd = daily.time.findIndex(time => time > date);
+    const hourlyStart = hourly?.time?.findIndex(time => time >= from);
+    const hourlyEnd = hourly?.time?.findIndex(time => time >= addDays(date, 1));
+    const sliceHours = <T,>(items?: T[]) => items?.slice(hourlyStart, hourlyEnd === -1 ? undefined : hourlyEnd);
+    return {
+      daily: {
+        time: daily.time.slice(dailyStart, dailyEnd === -1 ? undefined : dailyEnd),
+        precipitation_sum: daily.precipitation_sum.slice(dailyStart, dailyEnd === -1 ? undefined : dailyEnd),
+      },
+      hourly: {
+        time: sliceHours(hourly?.time),
+        temperature_2m: sliceHours(hourly?.temperature_2m),
+        relative_humidity_2m: sliceHours(hourly?.relative_humidity_2m),
+        wind_speed_10m: sliceHours(hourly?.wind_speed_10m),
+        precipitation: sliceHours(hourly?.precipitation),
+      },
+    };
+  }) };
+}
+
+function calculateTable(calculation: FwiStatisticsIndex, response: FwiWeatherResponse) {
+  try {
+    if (calculation !== 'canadian') return pointTable(calculation, response);
+    const weather = response.data[0];
+    const time = response.historical ? `${response.date}T12:00` : weather?.current?.time;
+    const computed = weather && time ? calculateCanadianFwi(weather, time) : null;
+    return computed?.observationTime.slice(0, 10) === response.date ? canadianTable(computed) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function FwiIndexStatistics({ calculation = 'canadian', language, isDarkMode, initialDate, location }: {
   calculation?: FwiStatisticsIndex;
   language: Language;
@@ -79,8 +125,13 @@ export default function FwiIndexStatistics({ calculation = 'canadian', language,
   const locations = useMemo(() => location && !FWI_SAMPLE_LOCATIONS.some(item => item.lat === location.lat && item.lng === location.lng)
     ? [location, ...FWI_SAMPLE_LOCATIONS] : FWI_SAMPLE_LOCATIONS, [location]);
   const [index, setIndex] = useState(0);
-  const [date, setDate] = useState(initialDate || sarajevoDate());
-  const [response, setResponse] = useState<FwiWeatherResponse | null>(null);
+  const today = sarajevoDate();
+  const [from, setFrom] = useState(initialDate || today);
+  const [to, setTo] = useState(initialDate || today);
+  const [range, setRange] = useState({ from, to });
+  const [days, setDays] = useState<FwiWeatherResponse[]>([]);
+  const [unavailable, setUnavailable] = useState(0);
+  const rangeTooLong = !!from && !!to && to >= addDays(from, 366);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const selected = locations[index] ?? locations[0];
@@ -91,47 +142,89 @@ export default function FwiIndexStatistics({ calculation = 'canadian', language,
     let alive = true;
     setLoading(true);
     setFailed(false);
-    setResponse(null);
-    fetchFwiWeather([selected], date, true).then(data => { if (alive) setResponse(data); })
-      .catch(() => { if (alive) setFailed(true); })
-      .finally(() => { if (alive) setLoading(false); });
+    setDays([]);
+    setUnavailable(0);
+
+    async function loadRange() {
+      const weather: FwiWeatherResponse[] = [];
+      let missing = 0;
+      for (let start = range.from; alive && start <= range.to;) {
+        const historicalEnd = addDays(today, -1);
+        const chunkEnd = addDays(start, 89);
+        const end = start === today ? today : [range.to, historicalEnd, chunkEnd].sort()[0];
+        try {
+          const response = start === end
+            ? await fetchFwiWeather([selected], end, true)
+            : await fetchFwiWeather([selected], end, true, false, start);
+          for (let day = start; day <= end; day = addDays(day, 1)) {
+            weather.push(start === end ? response : weatherForDay(response, day));
+          }
+        } catch {
+          for (let day = start; day <= end; day = addDays(day, 1)) missing++;
+        }
+        start = addDays(end, 1);
+      }
+      if (alive) {
+        setDays(weather);
+        setUnavailable(missing);
+        setFailed(weather.length === 0 && missing > 0);
+        setLoading(false);
+      }
+    }
+
+    void loadRange();
     return () => { alive = false; };
-  }, [selected, date]);
+  }, [selected, range, today]);
 
   const canadian = calculation === 'canadian';
-  const result = useMemo(() => {
-    if (!response) return null;
-    if (calculation !== 'canadian') {
-      try { return pointTable(calculation, response); } catch { return null; }
-    }
-    const weather = response.data[0];
-    const time = response.historical ? `${response.date}T12:00` : weather?.current?.time;
-    const computed = weather && time ? calculateCanadianFwi(weather, time) : null;
-    return computed ? canadianTable(computed) : null;
-  }, [calculation, response]);
+  const singleDay = range.from === range.to;
+  const { result, missingDays } = useMemo(() => {
+    const tables = days.map(day => calculateTable(calculation, day));
+    const available = tables.filter((table): table is CalculationTable => table !== null);
+    const latest = available.at(-1);
+    const result = !latest || singleDay ? latest : {
+      ...latest,
+      observationCount: undefined,
+      rows: available.flatMap(table => table.rows.slice(-1)),
+    };
+    return { result, missingDays: unavailable + tables.length - available.length };
+  }, [calculation, days, singleDay, unavailable]);
   const resultLabel = calculation === 'ANGSTROM' ? tr('Angström index') : calculation === 'GFDI' ? 'GFDI' : calculation === 'KBDI' ? tr('KBDI (mm)') : 'FWI';
 
   return <section className={`space-y-4 rounded-xl border p-4 ${panel}`}>
-    <div className="flex flex-wrap items-end gap-3">
+    <form className="flex flex-wrap items-end gap-3" onSubmit={event => {
+      event.preventDefault();
+      if (from && to && from <= to && !rangeTooLong) setRange({ from, to });
+    }}>
       <label className="flex min-w-52 flex-col gap-1 text-xs font-semibold">{tr('Location')}
         <select value={index} onChange={event => setIndex(Number(event.target.value))} className={`rounded-lg border px-3 py-2 text-sm ${input}`}>
           {locations.map((item, i) => <option key={`${item.lat},${item.lng}`} value={i}>{item.name}</option>)}
         </select>
       </label>
-      <label className="flex flex-col gap-1 text-xs font-semibold">{tr('Calculation date')}
-        <LocalizedDateInput language={language} calendarTheme={isDarkMode ? 'dark' : 'light'} value={date} min="1940-02-01" max={sarajevoDate()}
-          onValueChange={value => { if (value) setDate(value); }} className={`w-36 rounded-lg border px-3 py-2 text-sm ${input}`} />
+      <label className="flex flex-col gap-1 text-xs font-semibold">{tr('Date from')}
+        <LocalizedDateInput language={language} calendarTheme={isDarkMode ? 'dark' : 'light'} value={from} min={earliestDate} max={to || today}
+          onValueChange={setFrom} className={`w-36 rounded-lg border px-3 py-2 text-sm ${input}`} />
       </label>
-    </div>
+      <label className="flex flex-col gap-1 text-xs font-semibold">{tr('Date to')}
+        <LocalizedDateInput language={language} calendarTheme={isDarkMode ? 'dark' : 'light'} value={to} min={from || earliestDate} max={today}
+          onValueChange={setTo} className={`w-36 rounded-lg border px-3 py-2 text-sm ${input}`} />
+      </label>
+      <button type="submit" disabled={!from || !to || from > to || rangeTooLong}
+        className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
+        {tr('Apply filters')}
+      </button>
+    </form>
+    {rangeTooLong && <p role="alert" className="text-sm text-red-500">{tr('Select a range of up to 366 days.')}</p>}
     <p className="text-xs text-slate-500">{canadian
       ? tr("Independent replay of the available local-noon weather observations, initialized with FFMC 85, DMC 6 and DC 15. This is not the saved COG value; its weather window and initial state can differ.")
-      : tr("Point calculation from weather inputs for the selected date and location. Results may differ from the saved raster.")}</p>
+      : tr("Point calculation from weather inputs for the selected date range and location. Results may differ from the saved raster.")}</p>
     {loading ? <p role="status" className="py-6 text-sm">{tr("Loading calculation inputs…")}</p>
       : failed ? <p role="alert" className="py-6 text-sm text-red-500">{canadian ? tr("Unable to load Canadian FWI calculations.") : tr("Unable to load index calculations.")}</p>
       : result ? <>
-        <div className="flex flex-wrap items-baseline gap-3"><strong className="text-xl">{resultLabel} {formatUiNumber(result.value)}</strong>
+        <div className="flex flex-wrap items-baseline gap-3"><strong className="text-xl">{!singleDay && tr("Latest available value") + " ? "}{resultLabel} {formatUiNumber(result.value)}</strong>
           {result.observationCount != null && <span className="text-xs text-slate-500">{result.observationCount} {tr("daily updates. FFMC → DMC → DC → ISI → BUI → FWI.")}</span>}
         </div>
+        {missingDays > 0 && <p role="status" className="text-sm">{tr('Some days in the selected range have no results.')}</p>}
         <div className="overflow-x-auto rounded-lg border border-slate-500/30">
           <table aria-label={canadian ? tr("Canadian inputs and intermediate values") : tr("Index inputs and intermediate values")} className="w-full whitespace-nowrap text-xs">
             <thead className={isDarkMode ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-700'}>
@@ -143,7 +236,7 @@ export default function FwiIndexStatistics({ calculation = 'canadian', language,
           </table>
         </div>
       </> : <p role="status" className="py-6 text-sm">{canadian
-        ? tr("No daily Canadian FWI observations are available for the selected location and date.")
-        : tr("The selected location and date have incomplete inputs for this index.")}</p>}
+        ? tr("No daily Canadian FWI observations are available for the selected location and date range.")
+        : tr("No index results are available for the selected location and date range.")}</p>}
   </section>;
 }
