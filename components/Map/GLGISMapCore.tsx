@@ -318,6 +318,12 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
   const [fwiPlaying, setFwiPlaying] = useState(false);
   const [isPickingWeather, setIsPickingWeather] = useState(false);
   const [weatherLocation, setWeatherLocation] = useState<{ name: string; lat: number; lng: number } | null>(null);
+  useEffect(() => {
+    if (!weatherLocation) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setWeatherLocation(null); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [weatherLocation]);
   const [weather, setWeather] = useState<OpenMeteoResponse | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState<string | null>(null);
@@ -1052,8 +1058,9 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
       )}
 
       {weatherLocation && (
-        <div className="fixed inset-0 z-[4000] overflow-y-auto bg-slate-950/95 p-6 text-white backdrop-blur-sm md:pl-24">
-          <button onClick={() => setWeatherLocation(null)} className="fixed right-6 top-6 rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-xl">×</button>
+        // No backdrop filter here: it would make the fixed close button scroll away with the content.
+        <div role="dialog" aria-modal="true" aria-label={weatherLocation.name} className="fixed inset-0 z-[4000] overflow-y-auto bg-slate-950/95 p-6 text-white md:pl-24">
+          <button type="button" onClick={() => setWeatherLocation(null)} aria-label={tr('Close')} title={tr('Close')} className="fixed right-6 top-6 z-10 rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-xl">×</button>
           <div className="mx-auto max-w-5xl pt-12">
             <div className="text-xs font-black uppercase tracking-[.2em] text-cyan-400">{tr("Fire weather location")}</div>
             <h2 className="mt-2 text-4xl font-black">{weatherLocation.name}</h2>

@@ -6,7 +6,8 @@ import { MapContainer, Marker, LayerGroup, GeoJSON, Popup, useMap, useMapEvents 
 import L from 'leaflet';
 import 'leaflet.heat';
 import { Layers, Waves, Flame, Globe2, Sun, Moon, Wind, Thermometer, Loader2, Navigation as NavIcon, Settings2, Info, ChevronRight, Check, Settings, Map as MapIcon, Satellite, Mountain, Leaf, X, Trash2, Trees, ShieldCheck, LandPlot, ThermometerSun, CloudRain, Droplets, Zap, Umbrella, Cloud, Eye, ArrowUp, Calendar, Clock, AlertTriangle, Sunrise, Sunset, Gauge, Navigation, Fan, Layers as LayersIcon, Sprout, SunDim, MoveUp, Radar, MapPin } from 'lucide-react';
-import { BIH_CENTER, MOCK_FORESTS, TRANSLATIONS, REGION_STYLES, PROTECTED_AREAS_DATA } from '../../constants';
+import { BIH_CENTER, MOCK_FORESTS, TRANSLATIONS, REGION_STYLES } from '../../constants';
+import { PROTECTED_AREA_COLOR, protectedAreaCollection, protectedAreaLabel } from '../../lib/gis/protectedAreas';
 import { IncidentReport, IncidentType, MapLayer, Language, RegionType, OpenMeteoResponse, ForestRegion } from '../../types';
 import type { FirefighterStationType } from '../../firefighterData';
 import { MapControls } from './MapControls';
@@ -579,6 +580,12 @@ export const GISMap: React.FC<GISMapProps> = ({
 
   // -- NEW DASHBOARD STATE --
   const [selectedForest, setSelectedForest] = useState<ForestRegion | null>(null);
+  useEffect(() => {
+    if (!selectedForest) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setSelectedForest(null); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [selectedForest]);
   const [forestWeather, setForestWeather] = useState<OpenMeteoResponse | null>(null);
   const [loadingWeather, setLoadingWeather] = useState(false);
   const [weatherError, setWeatherError] = useState<string | null>(null);
@@ -1417,6 +1424,15 @@ export const GISMap: React.FC<GISMapProps> = ({
           onError={onDatasetEditorLoadError}
         />
         <CountryBorderReference visible={hasPlainBaseLayer} />
+
+        {activeLayers.has(MapLayer.PROTECTED_AREAS) && (
+          <GeoJSON
+            key={`protected-areas-${language}`}
+            data={protectedAreaCollection()}
+            style={{ color: PROTECTED_AREA_COLOR, weight: 2, fillColor: PROTECTED_AREA_COLOR, fillOpacity: 0.22 }}
+            onEachFeature={(feature, layer) => layer.bindTooltip(protectedAreaLabel(feature.properties), { sticky: true })}
+          />
+        )}
 
         {/* Forest markers open a detail card on click. */}
         <LayerGroup>

@@ -20,3 +20,11 @@ RewriteRule ^$ dist/index.html [L]
 
 # SPA fallback for client-side routes.
 RewriteRule ^ dist/index.html [L]
+
+# The entry page names the current build's chunk files. Browsers must check
+# it again on every visit, or a tab keeps loading chunks a deploy removed.
+<IfModule mod_headers.c>
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>

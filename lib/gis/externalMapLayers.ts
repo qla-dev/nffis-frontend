@@ -1,4 +1,5 @@
 import { MapLayer } from '../../types';
+import { API_BASE_URL } from '../../services/api';
 
 export interface ExternalBaseLayerConfig {
   url: string;
@@ -40,7 +41,9 @@ export const EXTERNAL_BASE_LAYERS: Partial<Record<MapLayer, ExternalBaseLayerCon
     attribution: 'OpenTopoMap',
   },
   [MapLayer.SENTINEL]: {
-    url: '/api/copernicus-tiles/{z}/{x}/{y}.jpg',
+    // The tiles come from the backend cache. On nffis.com the API lives on its
+    // own host, so a site-relative /api URL would return the SPA page instead.
+    url: `${API_BASE_URL}/copernicus-tiles/{z}/{x}/{y}.jpg`,
     attribution: 'Sentinel-2 cloudless 2025 &copy; EOX; modified Copernicus Sentinel data 2025',
     maxNativeZoom: 14,
     maxZoom: 18,

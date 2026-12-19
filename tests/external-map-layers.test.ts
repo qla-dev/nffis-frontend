@@ -31,7 +31,7 @@ describe('external map layers', () => {
     expect(sentinel?.maxNativeZoom).toBe(14);
   });
 
-  it('loads Sentinel tiles through the same-origin backend cache', () => {
+  it('loads Sentinel tiles through the backend tile cache', () => {
     const sentinel = EXTERNAL_BASE_LAYERS[MapLayer.SENTINEL];
 
     expect(sentinel?.url).toBe('/api/copernicus-tiles/{z}/{x}/{y}.jpg');

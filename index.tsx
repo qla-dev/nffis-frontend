@@ -3,6 +3,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { API_BASE_URL } from './services/api';
 import { hasUsableMapboxToken, resolveMapboxAccessToken } from './lib/gis/mapRendererPoc';
+import { installStaleBuildReload } from './lib/staleBuildReload';
+
+installStaleBuildReload();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

@@ -99,7 +99,19 @@ export function LocalizedDateInput({ value, type = 'date', language, calendarThe
     picker.setDate(value, false);
   }, [value, min, max, activeLanguage, withTime]);
 
-  const openCalendar = () => { if (!disabled && !readOnly) calendar.current?.open(); };
+  const openCalendar = () => {
+    const picker = calendar.current;
+    if (disabled || readOnly || !picker) return;
+    picker.open();
+    // An empty field opens on today. When the allowed range lies elsewhere,
+    // open on its nearest month so there is a day to pick.
+    if (!value) {
+      const { minDate, maxDate } = picker.config;
+      const today = new Date();
+      const target = maxDate && today > maxDate ? maxDate : minDate && today < minDate ? minDate : null;
+      if (target) picker.jumpToDate(target);
+    }
+  };
   return <>
     <input {...props} ref={visibleInput} type="text" value={draft} disabled={disabled} readOnly={readOnly}
       aria-haspopup="dialog" aria-expanded={open} aria-controls={calendarId}

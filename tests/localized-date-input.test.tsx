@@ -23,4 +23,14 @@ describe('LocalizedDateInput', () => {
     fireEvent.change(input, { target: { value: '20.03.2026' } });
     expect(onValueChange).toHaveBeenCalledWith('2026-03-20');
   });
+
+  it('opens an empty field on the last allowed month when today is past the range', () => {
+    render(<LocalizedDateInput aria-label="Fire started" type="datetime-local" language={Language.EN}
+      value="" max="2020-09-08T14:30" onValueChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole('textbox', { name: 'Fire started' }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.querySelector('.flatpickr-monthDropdown-months option:checked')).toHaveTextContent('September');
+    expect(dialog.querySelector<HTMLInputElement>('.cur-year')!.value).toBe('2020');
+    expect(dialog.querySelectorAll('.flatpickr-day:not(.flatpickr-disabled)').length).toBeGreaterThan(0);
+  });
 });

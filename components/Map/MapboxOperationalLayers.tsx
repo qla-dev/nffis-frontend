@@ -20,6 +20,7 @@ import { AWS_DATASET_UPDATED_EVENT } from '../../services/awsCurrentService';
 import { fetchBosnianFwiImage, fetchBosnianFwiSurface, sarajevoDate } from '../../services/fwiCalculationService';
 import { fetchDatasetLayerFeatures } from '../../services/datasetService';
 import { toCyrillicScript } from '../../lib/text/latinScript';
+import { PROTECTED_AREA_COLOR, protectedAreaCollection, protectedAreaLabel } from '../../lib/gis/protectedAreas';
 
 type PopupLike = { setLngLat: (point: [number, number]) => PopupLike; setHTML: (html: string) => PopupLike; setDOMContent: (element: HTMLElement) => PopupLike; addTo: (map: GLMap) => PopupLike; on: (event: string, handler: () => void) => PopupLike; remove: () => void };
 type MarkerLike = { setLngLat: (point: [number, number]) => MarkerLike; addTo: (map: GLMap) => MarkerLike; remove: () => void };
@@ -56,6 +57,9 @@ interface Props {
   onGeoEditorFeaturesChange: (features: GeoJSON.Feature[]) => void;
 }
 
+const PROTECTED_SOURCE = 'nffis-native-protected-areas';
+const PROTECTED_FILL = 'nffis-native-protected-areas-fill';
+const PROTECTED_LINE = 'nffis-native-protected-areas-line';
 const FIRE_SOURCE = 'nffis-native-fires';
 const FIRE_LAYER = 'nffis-native-fires-points';
 const SPREAD_SOURCE = 'nffis-native-fire-spread';
@@ -217,6 +221,34 @@ export function MapboxOperationalLayers(props: Props) {
       });
     return () => markers.forEach(marker => marker.remove());
   }, [assetSignature, map, props.canViewMapLayers, props.createMarker, props.createPopup, props.onLocationSelect]);
+
+  const protectedVisible = props.canViewMapLayers && activeLayers.has(MapLayer.PROTECTED_AREAS);
+  useEffect(() => {
+    if (!protectedVisible) { remove(map, [PROTECTED_LINE, PROTECTED_FILL], [PROTECTED_SOURCE]); return; }
+    const add = () => {
+      if (!map.isStyleLoaded() || map.getSource(PROTECTED_SOURCE)) return;
+      map.addSource(PROTECTED_SOURCE, { type: 'geojson', data: protectedAreaCollection() });
+      map.addLayer({ id: PROTECTED_FILL, type: 'fill', source: PROTECTED_SOURCE, paint: { 'fill-color': PROTECTED_AREA_COLOR, 'fill-opacity': 0.22 } });
+      map.addLayer({ id: PROTECTED_LINE, type: 'line', source: PROTECTED_SOURCE, paint: { 'line-color': PROTECTED_AREA_COLOR, 'line-width': 2 } });
+    };
+    const onClick = (event: MapMouseEvent & { features?: Array<{ properties?: Record<string, unknown> | null }> }) => {
+      const area = event.features?.[0]?.properties;
+      if (!area) return;
+      popupRef.current?.remove();
+      popupRef.current = props.createPopup().setLngLat([event.lngLat.lng, event.lngLat.lat])
+        .setHTML(`<div style="font-weight:700">${esc(protectedAreaLabel({ name: String(area.name), type: String(area.type), areaSqKm: Number(area.areaSqKm) }))}</div>`)
+        .addTo(map);
+    };
+    add();
+    // A basemap change replaces the style and drops custom sources.
+    map.on('styledata', add);
+    map.on('click', PROTECTED_FILL, onClick);
+    return () => {
+      map.off('styledata', add);
+      map.off('click', PROTECTED_FILL, onClick);
+      remove(map, [PROTECTED_LINE, PROTECTED_FILL], [PROTECTED_SOURCE]);
+    };
+  }, [map, protectedVisible, props.createPopup]);
 
   useEffect(() => {
     if (!props.canViewFireMonitoring || !activeLayers.has(MapLayer.ACTIVE_FIRES)) { remove(map,[FIRE_LAYER,SPREAD_FILL,SPREAD_LINE],[FIRE_SOURCE,SPREAD_SOURCE]); return; }

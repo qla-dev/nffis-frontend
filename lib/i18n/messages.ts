@@ -1,5 +1,13 @@
 /** English source | Bosnian | Japanese. Scientific symbols and acronyms stay unchanged. */
 const rows = `
+Building data coverage is not verified for this perimeter. Import the OSM buildings layer for this area before interpreting a zero count.|Pokrivenost podacima o zgradama nije potvrđena za ovaj perimetar. Uvezite OSM sloj zgrada za ovo područje prije tumačenja nultog broja.|この境界では建物データの範囲が確認されていません。件数ゼロを解釈する前に、この地域のOSM建物レイヤーをインポートしてください。
+Road network dataset coverage is not verified for this perimeter. Import the OSM roads layer for this area before interpreting a zero length.|Pokrivenost podacima o cestovnoj mreži nije potvrđena za ovaj perimetar. Uvezite OSM sloj cesta za ovo područje prije tumačenja nulte dužine.|この境界では道路網データの範囲が確認されていません。延長ゼロを解釈する前に、この地域のOSM道路レイヤーをインポートしてください。
+National Park|Nacionalni park|国立公園
+Nature Park|Park prirode|自然公園
+Nature Monument|Spomenik prirode|天然記念物
+Protected Landscape|Zaštićeni pejzaž|保護景観
+Ramsar Site|Ramsarsko područje|ラムサール条約登録湿地
+CLC is still not available for this perimeter; the local land-cover estimate was kept.|CLC još uvijek nije dostupan za ovaj perimetar; zadržana je lokalna procjena pokrivača zemljišta.|この境界ではCLCはまだ利用できないため、ローカルの土地被覆推定を維持しました。
 Bosnian NFFIS FWI uses the original ISI and BUI estimates from temperature, humidity, wind and dry days. Canadian FWI is a separate COG layer.|Bosanski NFFIS FWI koristi originalne procjene ISI i BUI iz temperature, vlažnosti, vjetra i suhih dana. Kanadski FWI je zaseban COG sloj.|ボスニア方式NFFIS FWIは気温・湿度・風速・乾燥日数から元のISIとBUI推定値を使用します。カナダ方式FWIは別のCOGレイヤーです。
 No saved daily products yet ({0}).|Još nema sačuvanih dnevnih proizvoda ({0}).|保存済みの日次プロダクトはまだありません（{0}）。
 Forest type: 100 m overview when zoomed out; 20 m detail when zoomed in. Green = broad-leaved, blue = coniferous; the 100 m layer also includes mixed forest.|Tip šume: pregled na 100 m pri udaljavanju, detalj na 20 m pri približavanju. Zeleno = listopadna, plavo = četinarska; sloj od 100 m uključuje i mješovitu šumu.|森林種別：縮小時は100 mの概要、拡大時は20 mの詳細です。緑＝広葉樹林、青＝針葉樹林。100 mレイヤーには混交林も含まれます。
