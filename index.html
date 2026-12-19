@@ -124,6 +124,13 @@
             font-size: 20px;
         }
         .leaflet-popup-pane, .nffis-operational-popup { z-index: 2600; }
+        .mapboxgl-popup.nffis-popup-controlled,
+        .maplibregl-popup.nffis-popup-controlled {
+            left: 0;
+            top: 0;
+            transform: translate(var(--nffis-popup-x, 0px), var(--nffis-popup-y, 0px)) !important;
+            translate: none;
+        }
         .leaflet-popup.nffis-popup-repositioned .leaflet-popup-tip-container,
         .nffis-popup-repositioned .mapboxgl-popup-tip,
         .nffis-popup-repositioned .maplibregl-popup-tip {

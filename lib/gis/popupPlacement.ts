@@ -24,7 +24,7 @@ export function popupPosition(frame: Frame, popup: Size, anchor: Point): Point {
   return { x: clamp(centerX, minX, maxX), y: clamp(centerY, minY, maxY) };
 }
 
-export function unobstructedPopupFrame(frame: Frame, obstacles: Frame[]): Frame {
+export function unobstructedPopupFrame(frame: Frame, obstacles: Frame[], anchor?: Point, popup?: Size): Frame {
   let area = frame;
   for (const obstacle of obstacles) {
     if (obstacle.left >= area.right || obstacle.right <= area.left || obstacle.top >= area.bottom || obstacle.bottom <= area.top) continue;
@@ -35,13 +35,23 @@ export function unobstructedPopupFrame(frame: Frame, obstacles: Frame[]): Frame 
       { ...area, top: Math.max(area.top, obstacle.bottom) },
     ].filter(rect => rect.right - rect.left >= 280 && rect.bottom - rect.top >= 160);
     const size = (rect: Frame) => (rect.right - rect.left) * (rect.bottom - rect.top);
-    if (candidates.length) area = candidates.reduce((best, rect) => size(rect) > size(best) ? rect : best);
+    const fitting = popup ? candidates.filter(rect => rect.right - rect.left >= popup.width + 20 && rect.bottom - rect.top >= popup.height + 20) : [];
+    const choices = fitting.length ? fitting : candidates;
+    const distance = (rect: Frame) => {
+      if (!anchor) return 0;
+      return Math.hypot(Math.max(rect.left - anchor.x, 0, anchor.x - rect.right), Math.max(rect.top - anchor.y, 0, anchor.y - rect.bottom));
+    };
+    if (choices.length) area = choices.reduce((best, rect) =>
+      distance(rect) < distance(best) || (distance(rect) === distance(best) && size(rect) > size(best)) ? rect : best);
+
   }
   return area;
 }
 
 /** Keep popups inside the map's visible application area as their content changes. */
 export function observeMapPopup(container: HTMLElement, element: HTMLElement, getAnchor: () => Point | undefined, subscribe: (place: () => void) => () => void) {
+  const usesGlPosition = element.classList.contains('mapboxgl-popup') || element.classList.contains('maplibregl-popup');
+  if (usesGlPosition) element.classList.add('nffis-popup-controlled');
   const place = () => {
     if (!element.isConnected || !container.isConnected) return;
     const anchor = getAnchor();
@@ -64,16 +74,27 @@ export function observeMapPopup(container: HTMLElement, element: HTMLElement, ge
     }
     const obstacles = Array.from(document.querySelectorAll('[data-map-popup-obstacle]'), node => node.getBoundingClientRect())
       .filter(rect => rect.width > 0 && rect.height > 0);
-    const available = unobstructedPopupFrame(frame, obstacles);
+    const screenAnchor = { x: bounds.left + anchor.x, y: bounds.top + anchor.y };
+    const naturalSize = { width: element.offsetWidth, height: element.offsetHeight };
+    const available = unobstructedPopupFrame(frame, obstacles, screenAnchor, naturalSize);
     element.style.setProperty('--nffis-popup-max-height', `${Math.max(48, available.bottom - available.top - 36)}px`);
     element.style.setProperty('--nffis-popup-max-width', `${Math.max(80, available.right - available.left - 24)}px`);
-    element.style.translate = '';
-    const natural = element.getBoundingClientRect();
-    const position = popupPosition(available, natural, { x: bounds.left + anchor.x, y: bounds.top + anchor.y });
-    const x = position.x - natural.left;
-    const y = position.y - natural.top;
-    element.style.translate = `${x}px ${y}px`;
-    element.classList.toggle('nffis-popup-repositioned', Math.abs(x) > 8 || Math.abs(y) > 30);
+    if (usesGlPosition) {
+      // GL recomputes its inline transform after content and camera updates.
+      // Own the final transform so a delayed native update cannot add a second offset.
+      const position = popupPosition(available, { width: element.offsetWidth, height: element.offsetHeight }, screenAnchor);
+      element.style.setProperty('--nffis-popup-x', `${position.x - bounds.left}px`);
+      element.style.setProperty('--nffis-popup-y', `${position.y - bounds.top}px`);
+      element.classList.add('nffis-popup-repositioned');
+    } else {
+      element.style.translate = '';
+      const natural = element.getBoundingClientRect();
+      const position = popupPosition(available, natural, screenAnchor);
+      const x = position.x - natural.left;
+      const y = position.y - natural.top;
+      element.style.translate = `${x}px ${y}px`;
+      element.classList.toggle('nffis-popup-repositioned', Math.abs(x) > 8 || Math.abs(y) > 30);
+    }
   };
   const observer = new ResizeObserver(place);
   observer.observe(container);
@@ -93,6 +114,8 @@ export function observeMapPopup(container: HTMLElement, element: HTMLElement, ge
     element.style.translate = '';
     element.style.removeProperty('--nffis-popup-max-height');
     element.style.removeProperty('--nffis-popup-max-width');
-    element.classList.remove('nffis-popup-repositioned');
+    element.style.removeProperty('--nffis-popup-x');
+    element.style.removeProperty('--nffis-popup-y');
+    element.classList.remove('nffis-popup-repositioned', 'nffis-popup-controlled');
   };
 }

@@ -19,6 +19,13 @@ describe('map popup placement', () => {
     expect(position.x + popup.width).toBeLessThanOrEqual(440);
   });
 
+  it('prefers free space near the marker instead of a larger distant region', () => {
+    const available = unobstructedPopupFrame({ left: 0, top: 64, right: 1000, bottom: 900 }, [
+      { left: 400, top: 300, right: 1000, bottom: 600 },
+    ], { x: 700, y: 100 }, { width: 260, height: 180 });
+    expect(available).toEqual({ left: 0, top: 64, right: 1000, bottom: 300 });
+  });
+
   it('keeps the full card inside the visible map near an edge', () => {
     expect(popupPosition(frame, popup, { x: 720, y: 46 })).toEqual({ x: 466, y: 64 });
   });
