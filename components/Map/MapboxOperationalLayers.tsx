@@ -20,9 +20,20 @@ import { AWS_DATASET_UPDATED_EVENT } from '../../services/awsCurrentService';
 import { fetchBosnianFwiImage, fetchBosnianFwiSurface, sarajevoDate } from '../../services/fwiCalculationService';
 import { fetchDatasetLayerFeatures } from '../../services/datasetService';
 import { toCyrillicScript } from '../../lib/text/latinScript';
+import { observeMapPopup } from '../../lib/gis/popupPlacement';
 import { PROTECTED_AREA_COLOR, protectedAreaCollection, protectedAreaLabel } from '../../lib/gis/protectedAreas';
 
-type PopupLike = { setLngLat: (point: [number, number]) => PopupLike; setHTML: (html: string) => PopupLike; setDOMContent: (element: HTMLElement) => PopupLike; addTo: (map: GLMap) => PopupLike; on: (event: string, handler: () => void) => PopupLike; remove: () => void };
+type PopupLike = { getElement: () => HTMLElement; getLngLat: () => { lng: number; lat: number }; setLngLat: (point: [number, number]) => PopupLike; setHTML: (html: string) => PopupLike; setDOMContent: (element: HTMLElement) => PopupLike; addTo: (map: GLMap) => PopupLike; on: (event: string, handler: () => void) => PopupLike; remove: () => void };
+function addPositionedPopup(popup: PopupLike, map: GLMap): PopupLike {
+  popup.addTo(map);
+  const cleanup = observeMapPopup(map.getContainer(), popup.getElement(), () => map.project(popup.getLngLat()), place => {
+    map.on('move', place);
+    return () => { map.off('move', place); };
+  });
+  popup.on('close', cleanup);
+  return popup;
+}
+
 type MarkerLike = { setLngLat: (point: [number, number]) => MarkerLike; addTo: (map: GLMap) => MarkerLike; remove: () => void };
 type FeatureMouseEvent = MapMouseEvent & { features?: Array<GeoJSON.Feature & { layer: { id: string } }> };
 
@@ -212,9 +223,9 @@ export function MapboxOperationalLayers(props: Props) {
         element.addEventListener('click', (event) => {
           event.stopPropagation();
           popupRef.current?.remove();
-          popupRef.current = props.createPopup().setLngLat(coordinates).setHTML(popupHtml(item.name, [
+          popupRef.current = addPositionedPopup(props.createPopup().setLngLat(coordinates).setHTML(popupHtml(item.name, [
             ['Type', item.type], ['Area', `${item.area} ha`], ['Risk', `${Math.round(item.riskScore * 100)}%`],
-          ])).addTo(map);
+          ])), map);
           props.onLocationSelect?.({ name: item.name, lat: item.coordinates[0], lng: item.coordinates[1] });
         });
         return props.createMarker(element).setLngLat(coordinates).addTo(map);
@@ -235,9 +246,8 @@ export function MapboxOperationalLayers(props: Props) {
       const area = event.features?.[0]?.properties;
       if (!area) return;
       popupRef.current?.remove();
-      popupRef.current = props.createPopup().setLngLat([event.lngLat.lng, event.lngLat.lat])
-        .setHTML(`<div style="font-weight:700">${esc(protectedAreaLabel({ name: String(area.name), type: String(area.type), areaSqKm: Number(area.areaSqKm) }))}</div>`)
-        .addTo(map);
+      popupRef.current = addPositionedPopup(props.createPopup().setLngLat([event.lngLat.lng, event.lngLat.lat])
+        .setHTML(`<div style="font-weight:700">${esc(protectedAreaLabel({ name: String(area.name), type: String(area.type), areaSqKm: Number(area.areaSqKm) }))}</div>`), map);
     };
     add();
     // A basemap change replaces the style and drops custom sources.
@@ -269,7 +279,7 @@ export function MapboxOperationalLayers(props: Props) {
       } catch(error){if(alive && controller && !controller.signal.aborted && (error as Error).name!=='AbortError') console.warn('Native fire layer unavailable',error);}
     };
     void load(); const timer=window.setInterval(load,FIRE_REFRESH_MS);
-    const click=(event:FeatureMouseEvent)=>{const feature=event.features?.[0];if(!feature)return;const p=feature.properties||{};popupRef.current?.remove();popupRef.current=props.createPopup().setLngLat((feature.geometry as GeoJSON.Point).coordinates as [number,number]).setHTML(popupHtml('Active fire',[['Status',p.status],['Peak FRP',`${p.peak_frp ?? '—'} MW`],['Detections',p.detection_count],['Municipality',p.municipality]])).addTo(map);};
+    const click=(event:FeatureMouseEvent)=>{const feature=event.features?.[0];if(!feature)return;const p=feature.properties||{};popupRef.current?.remove();popupRef.current=addPositionedPopup(props.createPopup().setLngLat((feature.geometry as GeoJSON.Point).coordinates as [number,number]).setHTML(popupHtml('Active fire',[['Status',p.status],['Peak FRP',`${p.peak_frp ?? '—'} MW`],['Detections',p.detection_count],['Municipality',p.municipality]])),map);};
     map.on('click',FIRE_LAYER,click);
     const enter=()=>{map.getCanvas().style.cursor='pointer';};
     const leave=()=>{map.getCanvas().style.cursor='';};
@@ -297,7 +307,7 @@ export function MapboxOperationalLayers(props: Props) {
         if(popupRootRef.current){popupRootRef.current.unmount();popupRootRef.current=null;}
         const container=document.createElement('div');const root=createRoot(container);popupRootRef.current=root;
         root.render(<AWSHoverCard station={station} source={source} canAdjust={props.canAdjustAws} useCyrillicStationNames={props.useCyrillicStationNames} adjustment={adjustment} onAdjusted={value=>setAwsAdjustments(current=>[...current.filter(item=>item.id!==value.id),value])}/>);
-        const popup=props.createPopup().setLngLat(coordinates).setDOMContent(container).addTo(map).on('close',()=>{if(popupRootRef.current===root){root.unmount();popupRootRef.current=null;}});popupRef.current=popup;stationPopup=popup;
+        const popup=addPositionedPopup(props.createPopup().setLngLat(coordinates).setDOMContent(container),map).on('close',()=>{if(popupRootRef.current===root){root.unmount();popupRootRef.current=null;}});popupRef.current=popup;stationPopup=popup;
       };
       element.addEventListener('click',(event)=>{event.stopPropagation();openStationPopup();});
       awsMarkersRef.current.set(key, {

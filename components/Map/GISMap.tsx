@@ -1967,7 +1967,7 @@ export const GISMap: React.FC<GISMapProps> = ({
             onLocate={handleLocateMe} onZoomIn={() => map?.zoomIn()} onZoomOut={() => map?.zoomOut()} />
         </div>
       {activeFwiLayerInfo && (
-        <div className="pointer-events-auto hidden md:flex flex-col bg-slate-950/90 backdrop-blur-md border border-slate-800 p-4 rounded-xl shadow-2xl w-[min(560px,calc(100vw_-_8rem))] animate-in slide-in-from-right-2 duration-300">
+        <div data-map-popup-obstacle className="pointer-events-auto hidden md:flex flex-col bg-slate-950/90 backdrop-blur-md border border-slate-800 p-4 rounded-xl shadow-2xl w-[min(560px,calc(100vw_-_8rem))] animate-in slide-in-from-right-2 duration-300">
           <div className="mb-2 flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <div className="w-2.5 h-2.5 rounded-full shadow-[0_0_8px_rgba(249,115,22,0.55)]" style={{ background: activeFwiLayerInfo.iconGradient }} />

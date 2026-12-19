@@ -458,7 +458,7 @@ export const DatasetLayerOverlay: React.FC<DatasetLayerOverlayProps> = ({
   return (
     <div className="fixed inset-y-0 left-0 right-0 z-[3600] pointer-events-none md:left-14">
       <div className="absolute inset-y-0 left-0 right-0 flex pointer-events-none">
-        <div
+        <div data-map-popup-obstacle
           className={`h-full border-r border-slate-800 bg-slate-900 text-slate-100 shadow-2xl shadow-black/50 transition-all duration-200 pointer-events-auto ${showCatalog ? "w-full max-w-[440px]" : 'w-12'}`}
         >
           {showCatalog ? (

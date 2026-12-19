@@ -1001,7 +1001,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
           })}
           onZoomIn={() => mapRef.current?.zoomIn()} onZoomOut={() => mapRef.current?.zoomOut()} />
       {fwiVisible && (
-        <div className="pointer-events-auto hidden w-[min(560px,calc(100vw_-_8rem))] rounded-xl border border-slate-800 bg-slate-950/90 p-4 text-white shadow-2xl backdrop-blur-md md:block">
+        <div data-map-popup-obstacle className="pointer-events-auto hidden w-[min(560px,calc(100vw_-_8rem))] rounded-xl border border-slate-800 bg-slate-950/90 p-4 text-white shadow-2xl backdrop-blur-md md:block">
           <div className="flex items-center justify-between gap-3">
             <div className="text-[11px] font-black">{activeLayers.has(MapLayer.FWI_BOSNIAN) ? tr("Bosnian NFFIS FWI · original formula") : indexDefinition ? indexName : tr("Canadian FWI COG · EFFIS scale")}</div>
             {displayedFwiMean != null && Number.isFinite(displayedFwiMean) && <div className="shrink-0 text-sm font-black text-orange-300" aria-live="polite">

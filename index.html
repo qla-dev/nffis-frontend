@@ -123,19 +123,28 @@
             color: #cbd5e1;
             font-size: 20px;
         }
-        .leaflet-popup.nffis-popup-repositioned .leaflet-popup-tip-container {
+        .leaflet-popup-pane, .nffis-operational-popup { z-index: 2600; }
+        .leaflet-popup.nffis-popup-repositioned .leaflet-popup-tip-container,
+        .nffis-popup-repositioned .mapboxgl-popup-tip,
+        .nffis-popup-repositioned .maplibregl-popup-tip {
           visibility: hidden;
         }
         .leaflet-popup-content {
-          max-height: min(60dvh, 32rem);
-          max-width: calc(100vw - 4rem);
+          max-height: min(60dvh, 32rem, var(--nffis-popup-max-height, 100dvh));
+          max-width: min(calc(100vw - 4rem), var(--nffis-popup-max-width, 100vw));
           overflow: auto;
         }
         .nffis-operational-popup .mapboxgl-popup-content,
         .nffis-operational-popup .maplibregl-popup-content {
-          max-height: min(60dvh, 32rem);
-          max-width: calc(100vw - 4rem);
+          max-height: min(60dvh, 32rem, var(--nffis-popup-max-height, 100dvh));
+          max-width: min(calc(100vw - 4rem), var(--nffis-popup-max-width, 100vw));
           overflow: auto;
+        }
+        .nffis-operational-popup .mapboxgl-popup-content,
+        .nffis-operational-popup .maplibregl-popup-content {
+            --scrollbar-thumb: #94a3b8;
+            --scrollbar-track: #1e293b;
+            scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
         }
         .leaflet-popup-content-wrapper, .leaflet-popup-tip {
             background: #0f172a !important;

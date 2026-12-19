@@ -88,7 +88,7 @@ export const AWSHoverCard: React.FC<AWSHoverCardProps> = ({ station, source, can
   };
 
   if (station.type === 'unclassified') {
-    return <div className="min-w-[260px] max-w-[340px] rounded-xl border border-amber-500 bg-slate-950/95 p-4 font-sans text-white shadow-2xl">
+    return <div className="min-w-[min(260px,var(--nffis-popup-max-width,calc(100vw_-_4rem)))] max-w-[340px] rounded-xl border border-amber-500 bg-slate-950/95 p-4 font-sans text-white shadow-2xl">
       <h3 className="text-sm font-black">{displayName}</h3>
       <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-amber-400">{tr("Unclassified AWS sensor readings")}</p>
       <p className="mt-3 text-xs text-slate-400">{tr("Observed ")}{station.observedAtLocal.replace('T', ' ')}{tr(" (local time; time zone unspecified)")}</p>
@@ -103,7 +103,7 @@ export const AWSHoverCard: React.FC<AWSHoverCardProps> = ({ station, source, can
   }
 
   return (
-    <div onClick={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()} onWheel={event => event.stopPropagation()} className="min-w-[260px] max-w-[340px] rounded-xl border border-slate-700 bg-slate-950/95 p-4 font-sans shadow-2xl backdrop-blur-xl" style={{ borderTopColor: accentColor, borderTopWidth: 2 }}>
+    <div onClick={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()} onWheel={event => event.stopPropagation()} className="min-w-[min(260px,var(--nffis-popup-max-width,calc(100vw_-_4rem)))] max-w-[340px] rounded-xl border border-slate-700 bg-slate-950/95 p-4 font-sans shadow-2xl backdrop-blur-xl" style={{ borderTopColor: accentColor, borderTopWidth: 2 }}>
       <div className="mb-1 flex items-start justify-between gap-3">
         <div><h3 className="max-w-[210px] truncate text-sm font-black leading-tight text-white">{displayName}</h3><div className="mt-1 text-[9px] font-bold uppercase tracking-widest" style={{ color: accentColor }}>{typeLabel}{tr(" Station • FHMZ/RHMZ")}</div></div>
         {adjustment && <span title={tr("Adjusted {0}", [formatUiDateTime(new Date(adjustment.adjusted_at))])} className="rounded bg-amber-500/15 px-1.5 py-1 text-[8px] font-black uppercase text-amber-400">{tr("Adjusted")}</span>}
