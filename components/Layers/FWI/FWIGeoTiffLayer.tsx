@@ -190,7 +190,7 @@ export const FWIGeoTiffLayer = <TPoint extends FwiRasterPoint>({
     return () => {
       cancelled = true;
       if (pending) {
-        pending.layer.off();
+        pending.layer.off('load error');
         pending.layer.remove();
         pending.release();
       }

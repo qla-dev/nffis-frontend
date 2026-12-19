@@ -38,7 +38,9 @@ export function BosnianFwiImageLayer({ image, pane, visible, onReady, onError }:
     });
     layer.addTo(map);
     return () => {
-      layer.off();
+      // Preserve Leaflet's internal remove listener, which unregisters
+      // viewreset and zoom handlers when the previous image is detached.
+      layer.off('load error');
       if (active.current !== layer) layer.remove();
       URL.revokeObjectURL(url);
     };

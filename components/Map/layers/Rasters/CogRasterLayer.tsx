@@ -207,7 +207,7 @@ export function CogRasterLayer({ url, pane, style, opacity = .78, boundaryMask, 
       .catch(error => { rasterSourceCache.delete(resolveRasterUrl(url)); if (!cancelled && requestVersion === requestVersionRef.current) { console.error('Unable to render COG raster.', error); onLoadingChange?.(false); onError?.(error instanceof Error ? error.message : 'Unable to render raster'); } });
     return () => {
       cancelled = true;
-      if (pending) { pending.layer.off(); pending.layer.remove(); pending.release(); pending = null; }
+      if (pending) { pending.layer.off('load error'); pending.layer.remove(); pending.release(); pending = null; }
     };
   }, [boundaryMask, map, onError, onLoadingChange, opacity, pane, style.fullExtent, style.max, style.min, style.scale, style.smooth, url, viewVersion]);
 
