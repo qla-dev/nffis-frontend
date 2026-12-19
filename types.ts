@@ -87,7 +87,7 @@ export interface AppState {
   language: Language;
   activeLayers: Set<MapLayer>;
   incidents: IncidentReport[];
-  view: 'map' | 'reports' | 'stats' | 'fires' | 'info' | 'layers' | 'pdr' | 'admin' | 'aws-upload' | 'geoeditor';
+  view: 'map' | 'reports' | 'stats' | 'history' | 'fires' | 'info' | 'layers' | 'pdr' | 'admin' | 'aws-upload' | 'geoeditor';
   isReporting: boolean;
   isDarkMode: boolean;
 }

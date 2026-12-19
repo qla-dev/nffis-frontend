@@ -51,6 +51,7 @@ describe('role-aware navigation', () => {
     renderNavigation({ canViewReports: false, canCreateReports: false, canViewLayers: true });
     expect(screen.queryByText('Reports')).not.toBeInTheDocument();
     expect(screen.queryByText('Statistics')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'History' })).not.toBeInTheDocument();
     expect(screen.queryByTitle('Report Incident')).not.toBeInTheDocument();
     expect(screen.getAllByText('Layers').length).toBeGreaterThan(0);
   });
@@ -69,6 +70,20 @@ describe('role-aware navigation', () => {
     await interaction.click(within(mobileNav as HTMLElement).getByRole('button', { name: 'Fire monitoring' }));
     expect(props.onSetView).toHaveBeenCalledWith('fires');
     expect(props.onSetView).not.toHaveBeenCalledWith('reports');
+  });
+
+  it('opens History independently of the Statistics permission on desktop and mobile', async () => {
+    const interaction = userEvent.setup();
+    const props = renderNavigation({ canViewHistory: true, canViewReports: false, state: { ...baseState, view: 'history' } });
+    expect(screen.queryByRole('button', { name: 'Statistics' })).not.toBeInTheDocument();
+    const historyButtons = screen.getAllByRole('button', { name: 'History' });
+    expect(historyButtons).toHaveLength(2);
+    for (const button of historyButtons) {
+      expect(button).toHaveAttribute('aria-current', 'page');
+      await interaction.click(button);
+    }
+    expect(props.onSetView).toHaveBeenNthCalledWith(1, 'history');
+    expect(props.onSetView).toHaveBeenNthCalledWith(2, 'history');
   });
 
   it('shows the desktop AWS upload only for authorized roles', () => {

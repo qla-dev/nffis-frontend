@@ -1,5 +1,6 @@
 /** Shared with backend PDF/JSON exports by scripts/export-pdr-translations.mjs. */
 const rows = `
+History|Historija|履歴
 Latest FWI|Posljednji FWI|最新のFWI
 Maximum FWI|Najveći FWI|最大FWI
 Average FWI|Prosječni FWI|平均FWI

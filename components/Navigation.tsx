@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Map, ListFilter, AlertTriangle, BarChart3, ShieldCheck, Globe, Settings, LogOut, UserRound, Flame, UploadCloud, Calculator, FileSpreadsheet, PenTool } from 'lucide-react';
+import { Map, ListFilter, AlertTriangle, BarChart3, ShieldCheck, Globe, Settings, LogOut, UserRound, Flame, UploadCloud, Calculator, FileSpreadsheet, PenTool, History } from 'lucide-react';
 import { pdrText } from '../lib/pdr/i18n';
 import { Language, AppState } from '../types';
 import { TRANSLATIONS } from '../constants';
@@ -20,6 +20,7 @@ interface NavProps {
   isFwiCalculationsOpen?: boolean;
   user: AuthUser;
   canViewReports: boolean;
+  canViewHistory?: boolean;
   canCreateReports: boolean;
   canViewLayers: boolean;
   canViewFireMonitoring?: boolean;
@@ -41,6 +42,7 @@ export const Navigation: React.FC<NavProps> = ({
   isFwiCalculationsOpen = false,
   user,
   canViewReports,
+  canViewHistory = false,
   canCreateReports,
   canViewLayers,
   canViewFireMonitoring = false,
@@ -64,6 +66,7 @@ export const Navigation: React.FC<NavProps> = ({
       <button
         onClick={() => onClick ? onClick() : onSetView(id)}
         aria-label={typeof label === 'string' ? tr(label) : undefined}
+        aria-current={id === 'history' && isActive ? 'page' : undefined}
         className={`group relative flex items-center w-full h-10 transition-all duration-150 ${isActive
             ? 'bg-blue-600/10 text-blue-400'
             : 'hover:bg-slate-800/50 text-slate-400 hover:text-slate-200'}`}
@@ -102,6 +105,7 @@ export const Navigation: React.FC<NavProps> = ({
           {canViewFireMonitoring && <NavItem icon={Flame} label={"Fire monitoring"} id="fires" color="text-orange-500" />}
           {canViewPdr && <NavItem icon={FileSpreadsheet} label={pdrText(state.language).module} id="pdr" color="text-amber-500" />}
           {canViewReports && <NavItem icon={BarChart3} label={t.stats} id="stats" />}
+          {canViewHistory && <NavItem icon={History} label="History" id="history" />}
           {canViewLayers && <NavItem icon={ListFilter} label={t.layers} id="layers" onClick={onOpenLayers} />}
           {canViewGeoEditor && <NavItem icon={PenTool} label={"Geoeditor"} id="geoeditor" color="text-pink-500" />}
           {isSuperAdmin && onOpenFwiCalculations && <NavItem icon={Calculator} label={tr("FWI calculations")} id="fwi-calculations" onClick={onOpenFwiCalculations} />}
@@ -136,7 +140,7 @@ export const Navigation: React.FC<NavProps> = ({
       </nav>
 
       {/* Mobile bottom navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 grid grid-cols-5 items-center p-2 pb-[max(1rem,env(safe-area-inset-bottom))] z-[5000] shadow-[0_-10px_40px_rgba(0,0,0,0.8)]">
+      <nav className={`md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 grid ${canViewHistory ? 'grid-cols-6' : 'grid-cols-5'} items-center p-2 pb-[max(1rem,env(safe-area-inset-bottom))] z-[5000] shadow-[0_-10px_40px_rgba(0,0,0,0.8)]`}>
         <button
           onClick={() => onSetView('map')}
           className={`flex flex-col items-center justify-center gap-1 transition-colors w-full ${state.view === 'map' ? 'text-blue-500' : 'text-slate-500'}`}
@@ -178,6 +182,16 @@ export const Navigation: React.FC<NavProps> = ({
             <span className="text-[10px] font-bold uppercase tracking-widest truncate w-full text-center px-1">{t.stats}</span>
           </button>
         ) : <span />}
+        {canViewHistory && <button
+          type="button"
+          onClick={() => onSetView('history')}
+          aria-label={tr('History')}
+          aria-current={state.view === 'history' ? 'page' : undefined}
+          className={`flex w-full flex-col items-center justify-center gap-1 transition-colors ${state.view === 'history' ? 'text-blue-500' : 'text-slate-500'}`}
+        >
+          <History size={20} />
+          <span className="w-full truncate px-1 text-center text-[10px] font-bold uppercase">{tr('History')}</span>
+        </button>}
         {canViewLayers ? (
           <button
             onClick={onOpenLayers}
