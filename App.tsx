@@ -893,7 +893,9 @@ const App: React.FC = () => {
               {!(state.view === 'pdr' && pdrReportOpen) && <header className={`mb-8 flex shrink-0 items-center justify-between border-b pb-6 ${state.isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
                 <div>
                   <h1 className={`text-3xl font-bold tracking-tight ${state.isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-                    {state.view === 'reports' ? t.recentReports : state.view === 'geoeditor' ? 'Geoeditor' : state.view === 'layers' ? t.layers : state.view === 'fires' ? tr('Fire monitoring') : state.view === 'pdr' ? pdrText(state.language).module : state.view === 'admin' ? tr('User administration') : state.view === 'aws-upload' ? tr('Upload AWS data') : state.view === 'history' ? tr('History') : t.stats}
+                    {state.view === 'history' && canViewReports
+                      ? <><span className="md:hidden">{t.stats}</span><span className="hidden md:inline">{tr('History')}</span></>
+                      : state.view === 'reports' ? t.recentReports : state.view === 'geoeditor' ? 'Geoeditor' : state.view === 'layers' ? t.layers : state.view === 'fires' ? tr('Fire monitoring') : state.view === 'pdr' ? pdrText(state.language).module : state.view === 'admin' ? tr('User administration') : state.view === 'aws-upload' ? tr('Upload AWS data') : state.view === 'history' && !canViewReports ? tr('History') : t.stats}
                   </h1>
                 </div>
                 {state.view === 'fires' && <div id="fire-monitoring-header-actions" className="relative flex items-center" />}
@@ -906,20 +908,26 @@ const App: React.FC = () => {
               {state.view === 'aws-upload' && canAdjustAws && <Suspense fallback={<PdrLoader />}>
                 <AwsUploadScreen isDarkMode={state.isDarkMode} />
               </Suspense>}
-              {state.view === 'stats' && canViewReports && <Suspense fallback={<ScreenLoader label={tr("Loading statistics")} />}>
-                <StatisticsDashboard language={state.language} isDarkMode={state.isDarkMode} />
-              </Suspense>}
-              {state.view === 'history' && canViewHistory && <>
-                <div role="tablist" aria-label={tr('History')} className="mb-4 flex flex-wrap gap-2">
+              {(state.view === 'stats' || state.view === 'history') && canViewHistory &&
+                <div role="tablist" aria-label={tr('History')} className={`mb-4 flex flex-wrap gap-2 ${state.view === 'stats' ? 'md:hidden' : ''}`}>
+                  {canViewReports && <button type="button" role="tab" aria-selected={state.view === 'stats'}
+                    onClick={() => handleSetView('stats')}
+                    className="rounded-lg border border-slate-500/40 px-4 py-2 text-sm font-bold aria-selected:border-blue-600 aria-selected:bg-blue-600 aria-selected:text-white md:hidden">
+                    {t.stats}
+                  </button>}
                   {([{ id: 'history', label: 'FWI history', visible: canViewPdr },
                     { id: 'canadian', label: 'Canadian FWI', visible: canViewFwiCalculations },
                     { id: 'bosnian', label: 'Bosnian NFFIS FWI (original)', visible: canViewFwiCalculations },
                     { id: 'ANGSTROM', label: 'Angström index', visible: canViewFwiCalculations },
                     { id: 'GFDI', label: 'Grass fire index (GFDI)', visible: canViewFwiCalculations },
                     { id: 'KBDI', label: 'KBDI drought index', visible: canViewFwiCalculations }] as const).filter(tab => tab.visible).map(tab => (
-                    <button key={tab.id} type="button" role="tab" aria-selected={activeHistoryTab === tab.id} aria-pressed={activeHistoryTab === tab.id} onClick={() => { setHistoryTab(tab.id); setFwiDetailsOpen(false); }} className="rounded-lg border border-slate-500/40 px-4 py-2 text-sm font-bold aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white">{tr(tab.label)}</button>
+                    <button key={tab.id} type="button" role="tab" aria-selected={state.view === 'history' && activeHistoryTab === tab.id} onClick={() => { setHistoryTab(tab.id); setFwiDetailsOpen(false); if (state.view !== 'history') handleSetView('history'); }} className="rounded-lg border border-slate-500/40 px-4 py-2 text-sm font-bold aria-selected:border-blue-600 aria-selected:bg-blue-600 aria-selected:text-white">{tr(tab.label)}</button>
                   ))}
-                </div>
+                </div>}
+              {state.view === 'stats' && canViewReports && <Suspense fallback={<ScreenLoader label={tr("Loading statistics")} />}>
+                <StatisticsDashboard language={state.language} isDarkMode={state.isDarkMode} />
+              </Suspense>}
+              {state.view === 'history' && canViewHistory && <>
                 <Suspense fallback={<ScreenLoader label={tr("Loading")} />}>
                   {activeHistoryTab === 'history'
                     ? <FwiHistoryViewer language={state.language} isDarkMode={state.isDarkMode} onFwiTimelineSelect={isSuperAdmin ? date => {

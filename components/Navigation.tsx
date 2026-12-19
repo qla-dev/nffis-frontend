@@ -140,7 +140,7 @@ export const Navigation: React.FC<NavProps> = ({
       </nav>
 
       {/* Mobile bottom navigation */}
-      <nav className={`md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 grid ${canViewHistory ? 'grid-cols-6' : 'grid-cols-5'} items-center p-2 pb-[max(1rem,env(safe-area-inset-bottom))] z-[5000] shadow-[0_-10px_40px_rgba(0,0,0,0.8)]`}>
+      <nav className={`md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 grid grid-cols-5 items-center p-2 pb-[max(1rem,env(safe-area-inset-bottom))] z-[5000] shadow-[0_-10px_40px_rgba(0,0,0,0.8)]`}>
         <button
           onClick={() => onSetView('map')}
           className={`flex flex-col items-center justify-center gap-1 transition-colors w-full ${state.view === 'map' ? 'text-blue-500' : 'text-slate-500'}`}
@@ -176,13 +176,12 @@ export const Navigation: React.FC<NavProps> = ({
         {canViewReports ? (
           <button
             onClick={() => onSetView('stats')}
-            className={`flex flex-col items-center justify-center gap-1 transition-colors w-full ${state.view === 'stats' ? 'text-blue-500' : 'text-slate-500'}`}
+            className={`flex flex-col items-center justify-center gap-1 transition-colors w-full ${state.view === 'stats' || state.view === 'history' ? 'text-blue-500' : 'text-slate-500'}`}
           >
             <BarChart3 size={20} />
             <span className="text-[10px] font-bold uppercase tracking-widest truncate w-full text-center px-1">{t.stats}</span>
           </button>
-        ) : <span />}
-        {canViewHistory && <button
+        ) : canViewHistory ? <button
           type="button"
           onClick={() => onSetView('history')}
           aria-label={tr('History')}
@@ -191,7 +190,7 @@ export const Navigation: React.FC<NavProps> = ({
         >
           <History size={20} />
           <span className="w-full truncate px-1 text-center text-[10px] font-bold uppercase">{tr('History')}</span>
-        </button>}
+        </button> : <span />}
         {canViewLayers ? (
           <button
             onClick={onOpenLayers}
