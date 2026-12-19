@@ -196,7 +196,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
             <button
               hidden={!canViewMapLayers}
               onClick={onToggleLegend}
-              className={`p-2.5 rounded-lg transition-colors ${showLegend ? "bg-blue-600 text-white shadow-lg" : "text-slate-400 hover:bg-slate-800"}`}
+              className={`hidden md:block p-2.5 rounded-lg transition-colors ${showLegend ? "bg-blue-600 text-white shadow-lg" : "text-slate-400 hover:bg-slate-800"}`}
               title={t.gisLegend}
             >
               <Info size={18} />

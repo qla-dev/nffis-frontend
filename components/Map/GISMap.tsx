@@ -1,4 +1,5 @@
 import { formatUiDate } from '../../lib/i18n/uiText';
+import { MapLegendDock } from './MapLegendDock';
 import {tr, useTr } from '../../lib/i18n/uiText';
 
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
@@ -1912,59 +1913,53 @@ export const GISMap: React.FC<GISMapProps> = ({
         </div>
       )}
 
-      {/* Stacked Legends Container (Left) */}
-      {showLegend && (
-        <div className="absolute bottom-28 left-4 right-4 md:bottom-8 md:left-[4.5rem] md:right-auto z-[2000] flex flex-row md:flex-col gap-2 animate-in slide-in-from-left-2 duration-300">
-          {/* Existing GIS Legend */}
-          <div className="order-1 md:order-2 flex-1 md:flex-none min-w-0 md:min-w-[160px] bg-slate-950/90 backdrop-blur-md border border-slate-800 p-3 rounded-xl shadow-2xl">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="flex items-center gap-2">
-                <Info size={14} className="text-blue-500" />
-                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{t.gisLegend}</span>
-              </div>
-              <button onClick={() => setShowLegend(false)} className="text-slate-600 hover:text-slate-400 md:hidden">
-                <ChevronRight size={12} className="rotate-90" />
-              </button>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
-                <div className="w-2 h-2 rounded-full bg-red-600 shadow-[0_0_8px_rgba(220,38,38,0.5)]" /> {t.legend.activeFire}
-              </div>
-              <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
-                <div className="w-2 h-2 rounded-full bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.5)]" /> {t.legend.activeFlood}
-              </div>
-              <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
-                <div className="w-2 h-2 rounded-full border border-blue-500" /> {t.legend.sensorStation}
-              </div>
-              <div className="pt-1 mt-1 border-t border-slate-800/50">
-                 <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500" /> {t.legend.liveData}
-                </div>
-              </div>
+      <MapLegendDock label={t.gisLegend} showDesktopLegend={showLegend} desktopPosition="md:bottom-8">
+        {/* Existing GIS Legend */}
+        <div className="order-1 md:order-2 flex-1 md:flex-none min-w-0 md:min-w-[160px] bg-slate-950/90 backdrop-blur-md border border-slate-800 p-3 rounded-xl shadow-2xl">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <Info size={14} className="text-blue-500" />
+              <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{t.gisLegend}</span>
             </div>
           </div>
-
-          {/* New Classification Legend */}
-          <div className="order-2 md:order-1 flex-1 md:flex-none min-w-0 md:min-w-[160px] bg-slate-950/90 backdrop-blur-md border border-slate-800 p-3 rounded-xl shadow-2xl">
-            <div className="flex items-center gap-2 mb-3">
-              <Trees size={14} className="text-emerald-500" />
-              <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{t.classLegend}</span>
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+              <div className="w-2 h-2 rounded-full bg-red-600 shadow-[0_0_8px_rgba(220,38,38,0.5)]" /> {t.legend.activeFire}
             </div>
-            <div className="space-y-2">
-              {Object.values(RegionType).map((type) => {
-                 const style = REGION_STYLES[type];
-                 const path = ICON_PATHS[style.iconType] || ICON_PATHS.tree;
-                 return (
-                   <div key={type} className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
-                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={style.color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: path }} />
-                     {t.regionTypes[type]}
-                   </div>
-                 )
-              })}
+            <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+              <div className="w-2 h-2 rounded-full bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.5)]" /> {t.legend.activeFlood}
+            </div>
+            <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+              <div className="w-2 h-2 rounded-full border border-blue-500" /> {t.legend.sensorStation}
+            </div>
+            <div className="pt-1 mt-1 border-t border-slate-800/50">
+               <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+                <div className="w-2 h-2 rounded-full bg-emerald-500" /> {t.legend.liveData}
+              </div>
             </div>
           </div>
         </div>
-      )}
+
+        {/* New Classification Legend */}
+        <div className="order-2 md:order-1 flex-1 md:flex-none min-w-0 md:min-w-[160px] bg-slate-950/90 backdrop-blur-md border border-slate-800 p-3 rounded-xl shadow-2xl">
+          <div className="flex items-center gap-2 mb-3">
+            <Trees size={14} className="text-emerald-500" />
+            <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{t.classLegend}</span>
+          </div>
+          <div className="space-y-2">
+            {Object.values(RegionType).map((type) => {
+               const style = REGION_STYLES[type];
+               const path = ICON_PATHS[style.iconType] || ICON_PATHS.tree;
+               return (
+                 <div key={type} className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={style.color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: path }} />
+                   {t.regionTypes[type]}
+                 </div>
+               )
+            })}
+          </div>
+        </div>
+      </MapLegendDock>
 
       <div className="pointer-events-none absolute bottom-8 right-4 z-[2000] flex flex-col items-end gap-2">
         <div>
