@@ -12,17 +12,14 @@ export function ScrollTabs<T extends string | boolean = string>({ tabs, active, 
   active: T; onChange: (id: T) => void; label?: string; className?: string;
 }) {
   const tr = useTr();
-  const containerRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState({ left: false, right: false });
 
   const measure = useCallback(() => {
     const row = rowRef.current;
     if (!row) return;
-    const availableWidth = containerRef.current?.clientWidth || row.clientWidth;
-    const needsControls = row.scrollWidth > availableWidth + 1;
-    const left = needsControls && row.scrollLeft > 1;
-    const right = needsControls && row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+    const left = row.scrollLeft > 1;
+    const right = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
     setOverflow(current => (current.left === left && current.right === right ? current : { left, right }));
   }, []);
 
@@ -33,7 +30,6 @@ export function ScrollTabs<T extends string | boolean = string>({ tabs, active, 
     row.addEventListener('scroll', measure, { passive: true });
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     observer?.observe(row);
-    if (containerRef.current) observer?.observe(containerRef.current);
     window.addEventListener('resize', measure);
     // A vertical wheel scrolls the row sideways while it has hidden tabs.
     const onWheel = (event: WheelEvent) => {
@@ -65,12 +61,17 @@ export function ScrollTabs<T extends string | boolean = string>({ tabs, active, 
     else row.scrollLeft += distance;
   };
 
-  const arrow = 'flex h-9 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-500/10 hover:text-inherit disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500';
+  const arrow = 'absolute top-0 z-10 flex h-[calc(100%-0.25rem)] w-8 items-center justify-center rounded-lg border border-slate-500/30 bg-white/95 text-slate-700 shadow-sm hover:bg-slate-100 dark:bg-slate-900/95 dark:text-slate-200 dark:hover:bg-slate-800';
 
   return (
-    <div ref={containerRef} className={`flex min-w-0 shrink-0 items-center gap-2 ${className}`}>
+    <div className={`relative shrink-0 ${className}`}>
+      {overflow.left && (
+        <button type="button" onClick={() => scrollBy(-1)} aria-label={tr('Scroll tabs left')} title={tr('Scroll tabs left')} className={`${arrow} left-0`}>
+          <ChevronLeft size={16} />
+        </button>
+      )}
       <div ref={rowRef} role="tablist" aria-label={label}
-        className="flex min-w-0 flex-1 flex-nowrap gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        className={`flex flex-nowrap gap-2 overflow-x-auto pb-1 ${overflow.left ? 'pl-10' : ''} ${overflow.right ? 'pr-10' : ''}`}>
         {tabs.map(({ id, label: text, icon: Icon }) => (
           <button key={String(id)} type="button" role="tab" aria-selected={active === id} aria-pressed={active === id} onClick={() => onChange(id)}
             className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-500/30 px-4 py-2 text-sm font-bold aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white">
@@ -78,15 +79,10 @@ export function ScrollTabs<T extends string | boolean = string>({ tabs, active, 
           </button>
         ))}
       </div>
-      {(overflow.left || overflow.right) && (
-        <div className="flex shrink-0 items-center gap-0.5 rounded-lg border border-slate-500/25 bg-slate-500/5 p-0.5">
-          <button type="button" disabled={!overflow.left} onClick={() => scrollBy(-1)} aria-label={tr('Scroll tabs left')} title={tr('Scroll tabs left')} className={arrow}>
-            <ChevronLeft size={16} aria-hidden="true" />
-          </button>
-          <button type="button" disabled={!overflow.right} onClick={() => scrollBy(1)} aria-label={tr('Scroll tabs right')} title={tr('Scroll tabs right')} className={arrow}>
-            <ChevronRight size={16} aria-hidden="true" />
-          </button>
-        </div>
+      {overflow.right && (
+        <button type="button" onClick={() => scrollBy(1)} aria-label={tr('Scroll tabs right')} title={tr('Scroll tabs right')} className={`${arrow} right-0`}>
+          <ChevronRight size={16} />
+        </button>
       )}
     </div>
   );
