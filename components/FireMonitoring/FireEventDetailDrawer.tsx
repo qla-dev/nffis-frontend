@@ -1,5 +1,5 @@
 import { formatUiDateTime, formatUiNumber } from '../../lib/i18n/uiText';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, Loader2, Trees, UserCheck, X } from 'lucide-react';
 import { createFirePerimeter, fetchBurnSeverity, fetchFireDetails, fetchFireImpacts, fetchFirePerimeters, fetchFireRecovery, fetchFireScenarios, requestBurnSeverity, reviewBurnSeverity, reviewFirePerimeter, runFireScenario, updateFireIncidentCase, createFireResponsePlan, fetchFireResponsePlan, type FireResponsePlanPayload, type BurnSeverityAssessment, type FireEventDetails, type FirePerimeter, type FirePriority, type FireScenarioRun, type FireWorkflowStatus } from '../../services/fireMonitoringService';
@@ -91,7 +91,14 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
           <Info label={"Confidence"} value={event.confidence_level.replaceAll('_', ' ')} />
           <Info label={"Peak / latest FRP"} value={`${event.peak_frp ?? '-'} / ${event.latest_frp ?? '-'} MW`} />
           <Info label={"Nearest road"} value={event.nearest_road?.distance_m != null ? `${Math.round(event.nearest_road.distance_m)} m` : "Unavailable"} />
-          <Info label={"Water source"} value={event.nearest_water_source?.distance_m != null ? `${Math.round(event.nearest_water_source.distance_m)} m` : "Unavailable"} />
+          <Info label="Nearby mapped water" value={event.nearest_water_source?.distance_m != null
+            ? tr('{0} m straight-line distance', [formatUiNumber(event.nearest_water_source.distance_m, 0)]) : 'Unavailable'}>
+            {event.nearest_water_source?.distance_m != null && <>
+              {typeof event.nearest_water_source.properties?.name === 'string' && <div>{event.nearest_water_source.properties.name}</div>}
+              {event.nearest_water_source.source && <div>{event.nearest_water_source.source}</div>}
+              <div>{tr('Firefighting access and water availability are unverified.')}</div>
+            </>}
+          </Info>
           <Info label={"Forest / protected area"} value={[event.forest_type, event.protected_area].filter(Boolean).join(' / ') || "Unavailable"} />
           <Info label={"Sources"} value={(event.sources || []).join(', ') || "Unknown"} />
         </section>
@@ -139,8 +146,8 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
   </div>, document.body);
 }
 
-function Info({ label, value }: { label: string; value: string }) {
-  const tr = useTr(); return <div className="rounded-lg bg-slate-500/5 p-3"><div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{tr(label)}</div><div className="mt-1 break-words font-semibold">{value}</div></div>; }
+function Info({ label, value, children }: { label: string; value: string; children?: ReactNode }) {
+  const tr = useTr(); return <div className="rounded-lg bg-slate-500/5 p-3"><div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{tr(label)}</div><div className="mt-1 break-words font-semibold">{tr(value)}</div>{children && <div className="mt-1 space-y-1 text-xs text-slate-500">{children}</div>}</div>; }
 function InitialExposure({ exposure }: { exposure: FireEventDetails['initial_exposure'] }) {
   const tr = useTr();
   if (!exposure) return <section className="rounded-xl border border-slate-700/40 p-4"><h3 className="flex items-center gap-2 font-bold"><Trees size={18} /> {tr('Potential exposure')}</h3><p className="mt-2 text-sm text-slate-500">{tr('Assessment pending. Run the fire GIS enrichment backfill for older events.')}</p></section>;
