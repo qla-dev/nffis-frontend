@@ -24,12 +24,12 @@ describe('ScrollTabs', () => {
     overflowingRow(row);
     act(() => { window.dispatchEvent(new Event('resize')); });
     const right = screen.getByRole('button', { name: 'Scroll tabs right' });
-    expect(screen.queryByRole('button', { name: 'Scroll tabs left' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Scroll tabs left' })).toBeDisabled();
 
     row.scrollBy = vi.fn(({ left }: ScrollToOptions) => { row.scrollLeft += Number(left); fireEvent.scroll(row); }) as never;
     fireEvent.click(right);
     expect(row.scrollLeft).toBe(140);
-    expect(screen.getByRole('button', { name: 'Scroll tabs left' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Scroll tabs left' })).toBeEnabled();
 
     const wheel = new WheelEvent('wheel', { deltaY: 60, bubbles: true, cancelable: true });
     act(() => { row.dispatchEvent(wheel); });
