@@ -85,6 +85,21 @@ describe('ResponseReadinessPanel', () => {
     expect(screen.queryByRole('button', { name: 'Save new plan snapshot' })).not.toBeInTheDocument();
   });
 
+  it('labels current mapped water separately from an approved snapshot without water', async () => {
+    const savedPlan = { ...preview, access: { ...preview.access, nearest_water_source: null } };
+    const approved = { id: 9, fire_event_id: 4, version: 1, status: 'approved' as const, plan: savedPlan, created_at: preview.generated_at };
+    const current = { ...preview, access: { ...preview.access, nearest_water_source: {
+      distance_m: 331, source: 'OpenStreetMap', properties: { name: 'Test reservoir' },
+    } } };
+    vi.mocked(fireService.fetchFireResponsePlan).mockResolvedValueOnce({ data: approved, preview: current, versions: [approved] });
+    render(<ResponseReadinessPanel eventId={4} canManage />);
+    expect(await screen.findByText('Nearby mapped water (current lookup)')).toBeVisible();
+    expect(screen.getByText('Test reservoir')).toBeVisible();
+    expect(screen.getByText('331 m straight-line distance')).toBeVisible();
+    expect(screen.getByText('OpenStreetMap')).toBeVisible();
+    expect(screen.getByText('Firefighting access and water availability are unverified.')).toBeVisible();
+  });
+
   it('shows a failed preview request instead of loading indefinitely', async () => {
     vi.mocked(fireService.fetchFireResponsePlan).mockRejectedValueOnce(new Error('Server error (500)'));
     render(<ResponseReadinessPanel eventId={4} canManage />);

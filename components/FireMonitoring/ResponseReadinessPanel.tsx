@@ -75,6 +75,11 @@ export function ResponseReadinessPanel({ eventId, canManage }: { eventId: number
   const plan = snapshot?.plan ?? preview;
   if (!plan) return <section className="rounded-xl border border-slate-700/40 p-4">{error ? <span role="alert" className="text-red-500">{tr("Unable to build response-readiness preview: ")}{tr(error)}</span> : <><Loader2 className="mr-2 inline animate-spin" size={16} /> {tr('Building response-readiness preview...')}</>}</section>;
   const isLatest = !snapshot || versions[0]?.id === snapshot.id;
+  const previewWater = snapshot && isLatest && !plan.access.nearest_water_source
+    ? preview?.access.nearest_water_source
+    : null;
+  const water = previewWater ?? plan.access.nearest_water_source;
+  const waterName = water?.properties?.name ?? water?.properties?.naziv;
   const canSave = canManage && isLatest && snapshot?.status !== 'draft';
   const canReview = canManage && snapshot?.status === 'draft';
   const stations = preview?.ranked_stations ?? plan.ranked_stations;
@@ -117,7 +122,15 @@ export function ResponseReadinessPanel({ eventId, canManage }: { eventId: number
     <p className="mt-3 text-xs leading-5 text-slate-500">{tr(plan.decision_support_notice)}</p>
     <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
       <Fact icon={<MapPinned size={15} />} label={"Mapped road"} value={plan.access.nearest_road?.distance_m != null ? `${Math.round(plan.access.nearest_road.distance_m)} m` : "Unavailable"} />
-      <Fact icon={<Droplets size={15} />} label={"Water source"} value={plan.access.nearest_water_source?.distance_m != null ? `${Math.round(plan.access.nearest_water_source.distance_m)} m` : "Unavailable"} />
+      <Fact icon={<Droplets size={15} />} label={previewWater ? 'Nearby mapped water (current lookup)' : 'Nearby mapped water'}
+        value={water?.distance_m != null ? tr('{0} m straight-line distance', [formatUiNumber(water.distance_m, 0)]) : 'Unavailable'}>
+        {water && <>
+          {(typeof waterName === 'string' && waterName.trim()) && <div className="font-semibold">{waterName}</div>}
+          {water.source && <div>{water.source}</div>}
+          <p>{tr('Firefighting access and water availability are unverified.')}</p>
+          {previewWater && <p>{tr('Save a new version to include this result in the plan.')}</p>}
+        </>}
+      </Fact>
     </div>
     <div className="mt-4"><div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{tr('Ranked stations')}</div>{plan.ranked_stations.length ? <div className="mt-2 space-y-2">{plan.ranked_stations.slice(0, 3).map(station => <div key={station.id} className="rounded-lg bg-slate-500/5 p-3 text-sm"><div className="flex justify-between gap-3"><strong className="flex items-center gap-2"><Truck size={14} />{station.name}</strong><span>{station.straight_line_distance_km.toFixed(1)} km</span></div><div className="mt-1 text-xs text-slate-500">{station.municipality}{tr(" · capacity ")}{station.capacity || tr("unknown")} ({station.capacity_source}) · {station.verification_status}</div></div>)}</div> : <p className="mt-2 text-sm text-slate-500">{tr('No verified station coordinates available.')}</p>}</div>
     {canSave && stations.length > 0 ? <label className="mt-4 block text-sm font-bold">
@@ -155,7 +168,7 @@ export function ResponseReadinessPanel({ eventId, canManage }: { eventId: number
   </section>;
 }
 
-function Fact({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+function Fact({ icon, label, value, children }: { icon: ReactNode; label: string; value: string; children?: ReactNode }) {
   const tr = useTr();
-  return <div className="rounded-lg bg-slate-500/5 p-3"><div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">{icon}{tr(label)}</div><div className="mt-1 font-semibold">{value}</div></div>;
+  return <div className="rounded-lg bg-slate-500/5 p-3"><div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">{icon}{tr(label)}</div><div className="mt-1 font-semibold">{tr(value)}</div>{children && <div className="mt-1 space-y-1 text-xs text-slate-500">{children}</div>}</div>;
 }

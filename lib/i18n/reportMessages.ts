@@ -1,5 +1,10 @@
 /** Shared with backend PDF/JSON exports by scripts/export-pdr-translations.mjs. */
 const rows = `
+Nearby mapped water|Obližnja evidentirana voda|近くの地図上の水域
+Nearby mapped water (current lookup)|Obližnja evidentirana voda (trenutna pretraga)|近くの地図上の水域（現在の検索結果）
+Save a new version to include this result in the plan.|Sačuvaj novu verziju da uključiš ovaj rezultat u plan.|この結果を計画に含めるには、新しい版を保存してください。
+{0} m straight-line distance|{0} m zračne udaljenosti|直線距離 {0} m
+Firefighting access and water availability are unverified.|Pristup za gašenje požara i dostupnost vode nisu potvrđeni.|消防隊の進入可否と取水の可否は未確認です。
 Plan snapshot saved|Verzija plana je sačuvana|計画版を保存しました
 Response plan|Plan odgovora|対応計画
 Saved plan versions|Sačuvane verzije plana|保存済みの計画版
