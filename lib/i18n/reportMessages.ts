@@ -1,5 +1,10 @@
 /** Shared with backend PDF/JSON exports by scripts/export-pdr-translations.mjs. */
 const rows = `
+Point calculation from weather inputs for the selected date and location. Results may differ from the saved raster.|Proračun za tačku koristi meteorološke podatke za odabrani datum i lokaciju. Rezultat se može razlikovati od sačuvanog rastera.|選択した日付と地点の気象データから計算します。結果は保存済みラスターと異なる場合があります。
+Unable to load index calculations.|Učitavanje proračuna indeksa nije uspjelo.|指数の計算結果を読み込めませんでした。
+Index inputs and intermediate values|Ulazni podaci i međuvrijednosti indeksa|指数の入力値と中間値
+The selected location and date have incomplete inputs for this index.|Za odabranu lokaciju i datum nedostaju ulazni podaci za ovaj indeks.|選択した地点と日付では、この指数の入力データが不足しています。
+KBDI (mm)|KBDI (mm)|KBDI（mm）
 Minimum zoom|Minimalni nivo zumiranja|最小ズームレベル
 Stroke pattern|Uzorak obruba|輪郭線のパターン
 Solid stroke|Puna linija|実線

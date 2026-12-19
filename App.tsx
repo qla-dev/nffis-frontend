@@ -34,6 +34,7 @@ import { installExternalApiUsageTracker } from './services/apiUsageService';
 import { parsePdrHash } from './components/Pdr/pdrRoute';
 import { PdrLoader } from './components/Pdr/PdrLoader';
 import { pdrText } from './lib/pdr/i18n';
+import type { FwiStatisticsIndex } from './components/Statistics/FwiIndexStatistics';
 import { savedLanguage, setUiLanguage, tr, translate } from './lib/i18n/uiText';
 
 const mapEnvironment = (import.meta as ImportMeta & { env: Record<string, string | boolean | undefined> }).env;
@@ -53,7 +54,7 @@ const mapRenderers = {
 };
 const DatasetLayerOverlay = lazy(() => import('./components/Layers/DatasetLayerOverlay').then(module => ({ default: module.DatasetLayerOverlay })));
 const StatisticsDashboard = lazy(() => import('./components/Statistics/StatisticsDashboard'));
-const CanadianFwiStatistics = lazy(() => import('./components/Statistics/CanadianFwiStatistics'));
+const FwiIndexStatistics = lazy(() => import('./components/Statistics/FwiIndexStatistics'));
 const FwiHistoryViewer = lazy(() => import('./components/Pdr/HistoryViewer').then(({ HistoryViewer }) => ({ default: HistoryViewer })));
 const AwsUploadScreen = lazy(() => import('./components/AwsUploadPanel').then(({ AwsUploadPanel }) => ({ default: AwsUploadPanel })));
 const FireMonitoringDashboard = lazy(() => import('./components/FireMonitoring/OperationalFireDashboard'));
@@ -183,7 +184,7 @@ const App: React.FC = () => {
   const [fwiDetailsOpen, setFwiDetailsOpen] = useState(false);
   // A PDR report shows its own header (back link, reference and title) instead of the module title.
   const [pdrReportOpen, setPdrReportOpen] = useState(() => parsePdrHash(window.location.hash)?.page === 'report');
-  const [statisticsTab, setStatisticsTab] = useState<'statistics' | 'history' | 'canadian'>(() => parsePdrHash(window.location.hash)?.page === 'history' ? 'history' : 'statistics');
+  const [statisticsTab, setStatisticsTab] = useState<'statistics' | 'history' | FwiStatisticsIndex>(() => parsePdrHash(window.location.hash)?.page === 'history' ? 'history' : 'statistics');
   const statisticsHistoryOpen = statisticsTab === 'history';
   const [nationalOverviewRequest, setNationalOverviewRequest] = useState(0);
   const [fwiCalculationDate, setFwiCalculationDate] = useState(sarajevoDate);
@@ -903,7 +904,11 @@ const App: React.FC = () => {
                 {(canViewPdr || (isSuperAdmin && canViewFwi)) && <div role="tablist" className="mb-4 flex flex-wrap gap-2">
                   {([{ id: 'statistics', label: 'Statistics', visible: true },
                     { id: 'history', label: 'FWI history', visible: canViewPdr },
-                    { id: 'canadian', label: 'Canadian FWI', visible: isSuperAdmin && canViewFwi }] as const).filter(tab => tab.visible).map(tab => (
+                    { id: 'canadian', label: 'Canadian FWI', visible: isSuperAdmin && canViewFwi },
+                    { id: 'bosnian', label: 'Bosnian NFFIS FWI (original)', visible: isSuperAdmin && canViewFwi },
+                    { id: 'ANGSTROM', label: 'Angström index', visible: isSuperAdmin && canViewFwi },
+                    { id: 'GFDI', label: 'Grass fire index (GFDI)', visible: isSuperAdmin && canViewFwi },
+                    { id: 'KBDI', label: 'KBDI drought index', visible: isSuperAdmin && canViewFwi }] as const).filter(tab => tab.visible).map(tab => (
                     <button key={tab.id} type="button" role="tab" aria-selected={statisticsTab === tab.id} aria-pressed={statisticsTab === tab.id} onClick={() => { setStatisticsTab(tab.id); setFwiDetailsOpen(false); }} className="rounded-lg border border-slate-500/40 px-4 py-2 text-sm font-bold aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white">{tr(tab.label)}</button>
                   ))}
                 </div>}
@@ -914,8 +919,8 @@ const App: React.FC = () => {
                       setNationalOverviewRequest(value => value + 1);
                       changeFwiDate(date, true);
                     } : undefined} />
-                    : statisticsTab === 'canadian' && isSuperAdmin && canViewFwi
-                      ? <CanadianFwiStatistics language={state.language} isDarkMode={state.isDarkMode} initialDate={fwiCalculationDate} location={fwiLocation} />
+                    : statisticsTab !== 'statistics' && statisticsTab !== 'history' && isSuperAdmin && canViewFwi
+                      ? <FwiIndexStatistics calculation={statisticsTab} language={state.language} isDarkMode={state.isDarkMode} initialDate={fwiCalculationDate} location={fwiLocation} />
                     : <StatisticsDashboard language={state.language} isDarkMode={state.isDarkMode} />}
                 </Suspense>
               </>}
