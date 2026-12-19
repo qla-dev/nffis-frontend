@@ -14,6 +14,7 @@ function themed(options: SweetAlertOptions): SweetAlertOptions {
     buttonsStyling: false,
     reverseButtons: true,
     customClass: {
+      container: '!z-[7500]',
       popup: `!rounded-2xl !border !p-6 !shadow-2xl ${dark ? '!border-slate-700 !bg-slate-900 !text-slate-100' : '!border-slate-200 !bg-white !text-slate-900'}`,
       title: '!text-lg !font-bold !p-0 !mb-2',
       htmlContainer: `!m-0 !text-sm ${dark ? '!text-slate-300' : '!text-slate-600'}`,
