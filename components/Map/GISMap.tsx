@@ -1961,7 +1961,7 @@ export const GISMap: React.FC<GISMapProps> = ({
         </div>
       </MapLegendDock>
 
-      <div className="pointer-events-none absolute bottom-8 right-4 z-[2000] flex flex-col items-end gap-2">
+      <div className="pointer-events-none absolute bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] right-4 md:bottom-8 z-[2000] flex flex-col items-end gap-2">
         <div>
           <FwiMapNavigation language={language} disabled={fwiMapLoading || !map} locating={isLocating}
             onLocate={handleLocateMe} onZoomIn={() => map?.zoomIn()} onZoomOut={() => map?.zoomOut()} />
@@ -2097,7 +2097,7 @@ export const GISMap: React.FC<GISMapProps> = ({
 
       {fwiMapLoading && <FwiLoadingOverlay map={map} label={requestedFwi === 'bosnian' ? t.dashboard.loadingFwi : t.dashboard.loadingFwiRaster} />}
       {bosnianVisible && bosnianFwiError && (
-        <p role="alert" className="pointer-events-none absolute bottom-6 left-1/2 z-[1900] -translate-x-1/2 rounded-lg bg-slate-950/90 px-4 py-2 text-center text-sm text-amber-200">
+        <p role="alert" className="pointer-events-none absolute bottom-[calc(env(safe-area-inset-bottom)+8rem)] left-1/2 z-[1900] md:bottom-6 -translate-x-1/2 rounded-lg bg-slate-950/90 px-4 py-2 text-center text-sm text-amber-200">
           {tr(bosnianFwiError)}
         </p>
       )}

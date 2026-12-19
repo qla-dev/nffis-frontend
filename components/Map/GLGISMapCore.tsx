@@ -992,7 +992,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
         </div>
       </MapLegendDock>
 
-      <div className="pointer-events-none absolute bottom-8 right-4 z-[1900] flex flex-col items-end gap-2">
+      <div className="pointer-events-none absolute bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] right-4 md:bottom-8 z-[1900] flex flex-col items-end gap-2">
         <FwiMapNavigation language={language} disabled={fwiMapLoading || !mapReady}
           onLocate={() => navigator.geolocation?.getCurrentPosition(position => {
             const location: [number, number] = [position.coords.longitude, position.coords.latitude];

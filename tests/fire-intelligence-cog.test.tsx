@@ -33,7 +33,7 @@ describe('COG download', () => {
     vi.unstubAllGlobals();
   });
 
-  it('downloads a TIFF via the authenticated application request', async () => {
+  it('downloads the EFFIS-coloured TIFF via the authenticated application request', async () => {
     const fetchMock = vi.fn().mockImplementation(async () => tiffResponse());
     vi.stubGlobal('fetch', fetchMock);
     const BaseUrl = URL;
@@ -44,11 +44,11 @@ describe('COG download', () => {
     render(<FireIntelligenceOverview isDarkMode={false} canRun={false} canReview={false} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Download COG' }));
     await waitFor(() => expect(click).toHaveBeenCalledOnce());
-    expect(fetchMock).toHaveBeenLastCalledWith(expect.stringMatching(/\/products\/42\/artifact\/cog$/), expect.objectContaining({
+    expect(fetchMock).toHaveBeenLastCalledWith(expect.stringMatching(/\/products\/42\/artifact\/cog-colour$/), expect.objectContaining({
       credentials: 'include', headers: expect.objectContaining({ 'X-Requested-With': 'XMLHttpRequest' }),
     }));
     expect(createObjectURL.mock.calls).toHaveLength(1);
-    expect(filename).toBe('fwi-42.tif');
+    expect(filename).toBe('fwi-42-effis.tif');
   });
 
   it.each([

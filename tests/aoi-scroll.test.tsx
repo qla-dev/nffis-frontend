@@ -24,6 +24,6 @@ describe('AOI statistics', () => {
     const calculate = screen.getAllByRole('button').find(button => button.className.includes('bg-orange-600'))!;
     fireEvent.click(calculate);
     await waitFor(() => expect(screen.getByTestId('aoi-results')).toBeInTheDocument());
-    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' }));
   });
 });
