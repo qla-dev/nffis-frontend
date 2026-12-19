@@ -126,8 +126,6 @@ export function ResponseReadinessPanel({ eventId, canManage }: { eventId: number
         value={water?.distance_m != null ? tr('{0} m straight-line distance', [formatUiNumber(water.distance_m, 0)]) : 'Unavailable'}>
         {water && <>
           {(typeof waterName === 'string' && waterName.trim()) && <div className="font-semibold">{waterName}</div>}
-          {water.source && <div>{water.source}</div>}
-          <p>{tr('Firefighting access and water availability are unverified.')}</p>
           {previewWater && <p>{tr('Save a new version to include this result in the plan.')}</p>}
         </>}
       </Fact>

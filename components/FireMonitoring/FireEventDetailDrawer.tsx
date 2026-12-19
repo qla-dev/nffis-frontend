@@ -94,11 +94,7 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
           <Info label={"Nearest road"} value={event.nearest_road?.distance_m != null ? `${Math.round(event.nearest_road.distance_m)} m` : "Unavailable"} />
           <Info label="Nearby mapped water" value={event.nearest_water_source?.distance_m != null
             ? tr('{0} m straight-line distance', [formatUiNumber(event.nearest_water_source.distance_m, 0)]) : 'Unavailable'}>
-            {event.nearest_water_source?.distance_m != null && <>
-              {typeof event.nearest_water_source.properties?.name === 'string' && <div>{event.nearest_water_source.properties.name}</div>}
-              {event.nearest_water_source.source && <div>{event.nearest_water_source.source}</div>}
-              <div>{tr('Firefighting access and water availability are unverified.')}</div>
-            </>}
+            {typeof event.nearest_water_source?.properties?.name === 'string' && event.nearest_water_source.properties.name.trim() && <div>{event.nearest_water_source.properties.name}</div>}
           </Info>
           <Info label={"Forest / protected area"} value={[event.forest_type, event.protected_area].filter(Boolean).join(' / ') || "Unavailable"} />
           <Info label={"Sources"} value={(event.sources || []).join(', ') || "Unknown"} />

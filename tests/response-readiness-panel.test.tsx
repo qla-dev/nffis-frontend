@@ -96,8 +96,8 @@ describe('ResponseReadinessPanel', () => {
     expect(await screen.findByText('Nearby mapped water (current lookup)')).toBeVisible();
     expect(screen.getByText('Test reservoir')).toBeVisible();
     expect(screen.getByText('331 m straight-line distance')).toBeVisible();
-    expect(screen.getByText('OpenStreetMap')).toBeVisible();
-    expect(screen.getByText('Firefighting access and water availability are unverified.')).toBeVisible();
+    expect(screen.queryByText('OpenStreetMap')).not.toBeInTheDocument();
+    expect(screen.queryByText('Firefighting access and water availability are unverified.')).not.toBeInTheDocument();
   });
 
   it('shows a failed preview request instead of loading indefinitely', async () => {
