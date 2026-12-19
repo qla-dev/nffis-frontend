@@ -62,6 +62,26 @@
         html[data-nffis-theme="dark"] {
             --scrollbar-thumb: #94a3b8;
             --scrollbar-track: #1e293b;
+            scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+        }
+
+        /* Fixed-theme panels and nested surfaces may differ from the app theme.
+           Set the colors on each surface so its scrollers inherit that palette. */
+        :where([class~="bg-slate-950"], [class~="bg-slate-950/95"], [class~="bg-slate-950/90"],
+               [class~="bg-slate-900"], [class~="bg-slate-900/95"], [class~="bg-slate-900/90"]) {
+            --scrollbar-thumb: #94a3b8;
+            --scrollbar-track: #1e293b;
+            scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+        }
+        :where([class~="bg-white"], [class~="bg-white/95"], [class~="bg-slate-50"], [class~="bg-slate-100"]) {
+            --scrollbar-thumb: #64748b;
+            --scrollbar-track: #e2e8f0;
+            scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+        }
+        html[data-nffis-theme="dark"] :where([class~="dark:bg-slate-900"], [class~="dark:bg-slate-950"]) {
+            --scrollbar-thumb: #94a3b8;
+            --scrollbar-track: #1e293b;
+            scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
         }
         ::-webkit-scrollbar {
             width: 12px;
@@ -76,10 +96,10 @@
             border-radius: 8px;
         }
         @media (forced-colors: active) {
-            html, html[data-nffis-theme="dark"] {
-                --scrollbar-thumb: CanvasText;
-                --scrollbar-track: Canvas;
-                scrollbar-color: auto;
+            *, html[data-nffis-theme="dark"] {
+                --scrollbar-thumb: CanvasText !important;
+                --scrollbar-track: Canvas !important;
+                scrollbar-color: auto !important;
             }
         }
 
