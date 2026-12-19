@@ -28,7 +28,20 @@ export interface DatasetLayerCategorizedStyle {
   categories: DatasetLayerCategoryStyle[];
 }
 
+export const datasetStrokePatterns = {
+  solid: undefined,
+  dashed: [4, 3],
+  dotted: [1, 3],
+} as const;
+
+export type DatasetStrokePattern = keyof typeof datasetStrokePatterns;
+
+export function datasetStrokeDashArray(pattern: DatasetStrokePattern | undefined, weight: number): string | undefined {
+  return datasetStrokePatterns[pattern ?? 'solid']?.map(length => length * weight).join(' ');
+}
+
 export interface DatasetLayerStyle {
+  strokePattern?: DatasetStrokePattern;
   renderer?: DatasetLayerRenderer;
   color?: string;
   fillColor?: string;
@@ -321,6 +334,7 @@ export async function updateDatasetLayerMetadata(
     subcategory: string | null;
     nearest_road_enabled?: boolean;
     road_status?: DatasetLayer['road_status'];
+    min_zoom?: number;
   }
 ): Promise<DatasetLayer> {
   const data = await requestJson<{ layer: DatasetLayer }>(`/dataset-layers/${layerId}`, {

@@ -6,7 +6,7 @@ import type {
   DatasetLayerCategoryStyle,
   DatasetLayerFilterState,
 } from '../../../../services/datasetService';
-import { fetchDatasetLayerFeatures } from '../../../../services/datasetService';
+import { datasetStrokeDashArray, fetchDatasetLayerFeatures } from '../../../../services/datasetService';
 import { scheduleGeoJsonRequest } from '../../../../lib/gis/datasetLayerLoading';
 
 interface DatasetGeoJsonLayerProps {
@@ -109,6 +109,7 @@ function pathStyleForFeature(layer: DatasetLayer, feature: GeoJSON.Feature, pane
 
   const categoryColor = category?.color || category?.fillColor;
   const categoryFill = category?.fillColor || category?.color;
+  const weight = category?.weight ?? style.weight ?? (layer.geometry_family === 'line' ? 2 : 1.4);
 
   return {
     pane,
@@ -116,7 +117,8 @@ function pathStyleForFeature(layer: DatasetLayer, feature: GeoJSON.Feature, pane
     fillColor: categoryFill || style.fillColor || style.color || '#93c5fd',
     fillOpacity: category?.fillOpacity ?? style.fillOpacity ?? (layer.geometry_family === 'polygon' ? 0.22 : 0),
     opacity: category?.opacity ?? style.opacity ?? 0.86,
-    weight: category?.weight ?? style.weight ?? (layer.geometry_family === 'line' ? 2 : 1.4),
+    weight,
+    dashArray: datasetStrokeDashArray(style.strokePattern, weight),
   };
 }
 

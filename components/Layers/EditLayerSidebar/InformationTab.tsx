@@ -20,6 +20,8 @@ export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, 
   const [isEditing, setIsEditing] = useState(false);
   const [displayName, setDisplayName] = useState(layer.display_name);
   const [category, setCategory] = useState(layer.category);
+  const [minimumZoom, setMinimumZoom] = useState(String(layer.min_zoom ?? 0));
+  const canManageMinimumZoom = canManageDataDelivery && layer.layer_kind !== 'raster';
   const [subcategory, setSubcategory] = useState(layer.subcategory || '');
   const [nearestRoadEnabled, setNearestRoadEnabled] = useState(layer.nearest_road_enabled);
   const [roadStatus, setRoadStatus] = useState<NonNullable<DatasetLayer['road_status']>>(layer.road_status || 'unknown');
@@ -35,10 +37,14 @@ export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, 
     setSubcategory(layer.subcategory || '');
     setNearestRoadEnabled(layer.nearest_road_enabled);
     setRoadStatus(layer.road_status || 'unknown');
+    setMinimumZoom(String(layer.min_zoom ?? 0));
     setError(null);
-  }, [layer.id, layer.display_name, layer.category, layer.subcategory, layer.nearest_road_enabled, layer.road_status]);
+  }, [layer.id, layer.display_name, layer.category, layer.subcategory, layer.nearest_road_enabled, layer.road_status, layer.min_zoom]);
 
-  const canSave = displayName.trim() !== '' && category.trim() !== '' && !isSaving;
+  const zoom = Number(minimumZoom);
+  const zoomIsValid = minimumZoom !== '' && Number.isInteger(zoom) && zoom >= 0 && zoom <= 22;
+  const canSave = displayName.trim() !== '' && category.trim() !== '' && !isSaving
+    && (!canManageMinimumZoom || zoomIsValid);
 
   const handleSave = async () => {
     if (!canSave) return;
@@ -53,6 +59,7 @@ export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, 
         subcategory: subcategory.trim() === '' ? null : subcategory.trim(),
         nearest_road_enabled: layer.geometry_family === 'line' ? nearestRoadEnabled : false,
         road_status: layer.geometry_family === 'line' && nearestRoadEnabled ? roadStatus : null,
+        ...(canManageMinimumZoom && zoom !== (layer.min_zoom ?? 0) ? { min_zoom: zoom } : {}),
       });
       onLayerUpdated?.(updated);
       setIsEditing(false);
@@ -69,6 +76,7 @@ export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, 
     setSubcategory(layer.subcategory || '');
     setNearestRoadEnabled(layer.nearest_road_enabled);
     setRoadStatus(layer.road_status || 'unknown');
+    setMinimumZoom(String(layer.min_zoom ?? 0));
     setError(null);
     setIsEditing(false);
   };
@@ -119,6 +127,22 @@ export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, 
               onChange={setSubcategory}
               placeholder={tr("Optional")}
             />
+
+            {canManageMinimumZoom && (
+              <label className="flex flex-col gap-1.5 text-xs font-bold text-slate-400">
+                {tr("Minimum zoom")}
+                <input
+                  type="number"
+                  min={0}
+                  max={22}
+                  step={1}
+                  value={minimumZoom}
+                  aria-invalid={!zoomIsValid}
+                  onChange={(event) => setMinimumZoom(event.target.value)}
+                  className="h-9 rounded-md border border-slate-800 bg-slate-950 px-2 text-xs font-bold text-white outline-none focus:border-blue-500/70"
+                />
+              </label>
+            )}
 
             {layer.geometry_family === 'line' && (
               <div className="space-y-2 rounded-md border border-slate-800 bg-slate-900/60 p-3">
@@ -193,6 +217,7 @@ export const InformationTab: React.FC<InformationTabProps> = ({ layer, canEdit, 
                 <InfoRow label={tr("Road status")} value={layer.road_status || "None"} />
               </>
             )}
+            {layer.min_zoom != null && <InfoRow label={tr("Minimum zoom")} value={String(layer.min_zoom)} />}
             <InfoRow label={tr("Layer ID")} value={String(layer.id)} />
             <InfoRow label={layer.layer_kind === 'raster' ? "Dataset" : "Features"} value={layer.layer_kind === 'raster' ? "Cloud Optimized GeoTIFF" : layer.feature_count.toLocaleString()} />
             {layer.layer_kind === 'raster' && <InfoRow label={tr("Map resolution")} value={formatResolution(bounds?.resolution_m)} />}

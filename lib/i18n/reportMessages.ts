@@ -1,5 +1,22 @@
 /** Shared with backend PDF/JSON exports by scripts/export-pdr-translations.mjs. */
 const rows = `
+Minimum zoom|Minimalni nivo zumiranja|最小ズームレベル
+Stroke pattern|Uzorak obruba|輪郭線のパターン
+Solid stroke|Puna linija|実線
+Dashed stroke|Isprekidana linija|破線
+Dotted stroke|Tačkasta linija|点線
+Forest stands|Šumske sastojine|林分
+Forest management boundaries|Granice gazdovanja šumama|森林管理区域の境界
+Forest roads|Šumski putevi|林道
+Ownership & encroachment|Vlasništvo i uzurpacija|所有権と不法占有
+Soils & site typology|Tla i tipologija staništa|土壌と立地類型
+Fire protection|Zaštita od požara|防火
+Water protection zones|Zone zaštite voda|水源保護区域
+Map labels|Oznake na karti|地図ラベル
+Map sheets & frames|Listovi i okviri karte|図郭と地図シート
+Power lines|Dalekovodi|送電線
+Mine areas|Minirana područja|地雷区域
+Erosion|Erozija|侵食
 Rain|Kiša|雨
 Open-Meteo model weather|Open-Meteo modelski vremenski podaci|Open-Meteoモデル気象データ
 Loading map|Učitavanje karte|地図を読み込み中

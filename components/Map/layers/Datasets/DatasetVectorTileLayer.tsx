@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { API_BASE_URL } from '../../../../services/api';
-import type { DatasetLayer, DatasetLayerFilterState } from '../../../../services/datasetService';
+import { datasetStrokeDashArray, type DatasetLayer, type DatasetLayerFilterState } from '../../../../services/datasetService';
 
 interface DatasetVectorTileLayerProps {
   layer: DatasetLayer;
@@ -63,12 +63,14 @@ export function DatasetVectorTileLayer({ layer, filters, pane, onPolygonClick, o
         const categorized = style.renderer === 'categorized' ? style.categorized : undefined;
         const category = categorized?.categories.find((item) => String(item.value) === String(properties[categorized.field] ?? ''));
         const hidden = style.renderer === 'none' || category?.enabled === false;
+        const weight = hidden ? 0 : category?.weight ?? style.weight ?? 1;
         return {
           color: category?.color || style.color || style.markerColor || '#d97706',
           fillColor: category?.fillColor || category?.color || style.fillColor || style.color || '#fcd34d',
           fillOpacity: hidden ? 0 : category?.fillOpacity ?? style.fillOpacity ?? 0.24,
           opacity: hidden ? 0 : category?.opacity ?? style.opacity ?? 0.88,
-          weight: hidden ? 0 : category?.weight ?? style.weight ?? 1,
+          weight,
+          dashArray: datasetStrokeDashArray(style.strokePattern, weight),
         };
       };
       const query = tileQuery(layer.tile_version || '1', filters);

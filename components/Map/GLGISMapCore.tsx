@@ -11,7 +11,7 @@ import {
 import { ChevronRight, Info, Trees } from 'lucide-react';
 import { REGION_STYLES, TRANSLATIONS } from '../../constants';
 import { Language, MapLayer, RegionType, type OpenMeteoResponse } from '../../types';
-import { fetchDatasetLayerEditFeatures, fetchDatasetLayerFeatures, type DatasetLayer } from '../../services/datasetService';
+import { datasetStrokePatterns, fetchDatasetLayerEditFeatures, fetchDatasetLayerFeatures, type DatasetLayer } from '../../services/datasetService';
 import {
   EXTERNAL_BASE_LAYERS,
   NASA_FIRMS_LAYER,
@@ -26,6 +26,7 @@ import { API_BASE_URL } from '../../services/api';
 import { shouldUseVectorTiles } from '../../lib/gis/datasetLayerLoading';
 import type { GISMapProps } from './GISMap';
 import { MapControls } from './MapControls';
+import { BOSNIA_MAP_BOUNDS, BOSNIA_MAP_PADDING } from '../../lib/gis/bosniaMapViewport';
 import { MapboxOperationalLayers } from './MapboxOperationalLayers';
 import { GLMapScaleControl } from './GLMapScaleControl';
 import { BosnianFwiDateControls, archiveFwiDateRange, defaultFwiDateRange, filterFwiProducts, FwiDateRangePicker, FwiDateTimeline, type FwiDateRange } from './FwiDateTimeline';
@@ -179,6 +180,8 @@ function addDatasetStyleLayers(
   if (layer.style.renderer === 'none') return [];
 
   const ids = renderedLayerIds(layer.id);
+  const dashArray = datasetStrokePatterns[layer.style.strokePattern ?? 'solid'];
+  const strokePaint = dashArray ? { 'line-dasharray': [...dashArray] } : {};
   const common = { ...(vectorSourceLayer ? { source, 'source-layer': vectorSourceLayer } : { source }), minzoom: layer.min_zoom ?? 0 };
   const color = categoryExpression(layer, 'color', layer.style.color || layer.style.markerColor || '#2563eb');
   const fillColor = categoryExpression(layer, 'fillColor', layer.style.fillColor || layer.style.color || '#60a5fa');
@@ -197,6 +200,7 @@ function addDatasetStyleLayers(
         'line-color': color as never,
         'line-opacity': categoryOpacityExpression(layer, 'opacity', layer.style.opacity ?? 0.88) as never,
         'line-width': layer.style.weight ?? 1.4,
+        ...strokePaint,
       },
     });
   } else if (layer.geometry_family === 'line') {
@@ -206,6 +210,7 @@ function addDatasetStyleLayers(
         'line-color': color as never,
         'line-opacity': categoryOpacityExpression(layer, 'opacity', layer.style.opacity ?? 0.88) as never,
         'line-width': layer.style.weight ?? 2,
+        ...strokePaint,
       },
     });
   }
@@ -515,8 +520,8 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
         container: containerRef.current,
         style: baseStyle(activeLayers),
         // Open on the whole of BiH, clear of the top bar and the FWI card.
-        bounds: [[15.7, 42.5], [19.7, 45.4]],
-        fitBoundsOptions: { padding: { top: 80, bottom: 90, left: 90, right: 60 } },
+        bounds: BOSNIA_MAP_BOUNDS,
+        fitBoundsOptions: { padding: BOSNIA_MAP_PADDING },
         dragRotate: false,
         pitchWithRotate: false,
         touchPitch: false,
@@ -704,7 +709,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
         ? [layer.bounds.minx!, layer.bounds.miny!, layer.bounds.maxx!, layer.bounds.maxy!] as [number, number, number, number]
         : undefined;
       map.addSource(source, {
-        type: 'raster', tiles: [`/api/dataset-layers/${layer.id}/raster-tiles/{z}/{x}/{y}.png?v=${encodeURIComponent(layer.tile_version || '1')}`],
+        type: 'raster', tiles: [`${API_BASE_URL}/dataset-layers/${layer.id}/raster-tiles/{z}/{x}/{y}.png?v=${encodeURIComponent(layer.tile_version || '1')}`],
         tileSize: 256, minzoom: layer.min_zoom ?? 0, maxzoom: 11,
         ...(rasterBounds ? { bounds: rasterBounds } : {}),
       });
@@ -959,7 +964,7 @@ export const GLGISMapCore: React.FC<GLGISMapProps> = (allProps) => {
         onToggleLegend={() => setShowLegend(value => !value)}
         language={language}
         onStartPickingLocation={() => setIsPickingWeather(true)}
-        onFitBosnia={() => { if (!fwiMapLoading) mapRef.current?.fitBounds([[15.7, 42.5], [19.7, 45.4]], { padding: 36, duration: 700 }); }}
+        onFitBosnia={() => { if (!fwiMapLoading) mapRef.current?.fitBounds(BOSNIA_MAP_BOUNDS, { padding: BOSNIA_MAP_PADDING, duration: 700 }); }}
         fwiLoading={fwiMapLoading}
         canViewMapLayers={canViewMapLayers}
         canViewFwi={canViewFwi}

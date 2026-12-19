@@ -8,8 +8,10 @@ import type {
   DatasetLayerField,
   DatasetLayerRenderer,
   DatasetLayerStyle,
+  DatasetStrokePattern,
 } from '../../../services/datasetService';
 import {
+  datasetStrokeDashArray,
   fetchDatasetLayerFields,
   fetchDatasetLayerFieldValues,
 } from '../../../services/datasetService';
@@ -67,6 +69,7 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
   const [symbolColor, setSymbolColor] = useState(initialStyle.fillColor || initialStyle.color || '#8b5cf6');
   const [strokeColor, setStrokeColor] = useState(initialStyle.color || '#334155');
   const [fillOpacity, setFillOpacity] = useState(initialStyle.fillOpacity ?? 0.5);
+  const [strokePattern, setStrokePattern] = useState<DatasetStrokePattern>(initialStyle.strokePattern ?? 'solid');
   const [weight, setWeight] = useState(initialStyle.weight ?? 1.2);
   const [colorRamp, setColorRamp] = useState(initialStyle.categorized?.colorRamp || 'random');
   const [categories, setCategories] = useState<DatasetLayerCategoryStyle[]>(initialCategories);
@@ -110,6 +113,7 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
       markerColor: symbolColor,
       fillOpacity,
       weight,
+      strokePattern,
     };
 
     if (renderer === 'categorized') {
@@ -123,7 +127,7 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
     }
 
     return next;
-  }, [categories, colorRamp, field, fillOpacity, initialStyle, renderer, strokeColor, symbolColor, weight]);
+  }, [categories, colorRamp, field, fillOpacity, initialStyle, renderer, strokeColor, strokePattern, symbolColor, weight]);
 
   const classify = async () => {
     if (!field) {
@@ -336,19 +340,39 @@ export const AdvancedSymbologyModal: React.FC<AdvancedSymbologyModalProps> = ({
               <RangeRow label={tr("Fill opacity")} value={fillOpacity} min={0} max={1} step={0.05} onChange={setFillOpacity} />
               <RangeRow label={tr("Line weight")} value={weight} min={0.5} max={8} step={0.5} onChange={setWeight} />
               <ColorRow label={tr("Stroke")} value={strokeColor} onChange={setStrokeColor} />
+              {layer.geometry_family !== 'point' && (
+                <label className="mt-2 flex items-center justify-between gap-2 text-xs font-semibold text-slate-700">
+                  {tr("Stroke pattern")}
+                  <select
+                    value={strokePattern}
+                    onChange={(event) => setStrokePattern(event.target.value as DatasetStrokePattern)}
+                    className="rounded border border-slate-300 bg-white px-2 py-1"
+                  >
+                    <option value="solid">{tr("Solid stroke")}</option>
+                    <option value="dashed">{tr("Dashed stroke")}</option>
+                    <option value="dotted">{tr("Dotted stroke")}</option>
+                  </select>
+                </label>
+              )}
             </div>
 
             <div className="mt-3 rounded border border-slate-300 bg-white p-3">
               <div className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">{tr("Preview")}</div>
               <div className="flex h-28 items-center justify-center rounded border border-slate-200 bg-[linear-gradient(45deg,#f8fafc_25%,transparent_25%),linear-gradient(-45deg,#f8fafc_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#f8fafc_75%),linear-gradient(-45deg,transparent_75%,#f8fafc_75%)] bg-[length:20px_20px] bg-[position:0_0,0_10px,10px_-10px,-10px_0px]">
-                <div
-                  className="h-16 w-28 border"
-                  style={{
-                    borderColor: strokeColor,
-                    borderWidth: weight,
-                    backgroundColor: hexToRgba(symbolColor, fillOpacity),
-                  }}
-                />
+                <svg aria-hidden="true" width="120" height="72" viewBox="0 0 120 72">
+                  {layer.geometry_family === 'point' ? (
+                    <circle cx="60" cy="36" r={initialStyle.radius ?? 5} fill={symbolColor} stroke={strokeColor} strokeWidth={weight} />
+                  ) : (
+                    <path
+                      d={layer.geometry_family === 'line' ? 'M 6 36 H 114' : 'M 6 6 H 114 V 66 H 6 Z'}
+                      fill={layer.geometry_family === 'line' ? 'none' : hexToRgba(symbolColor, fillOpacity)}
+                      stroke={strokeColor}
+                      strokeWidth={weight}
+                      strokeLinecap="round"
+                      strokeDasharray={datasetStrokeDashArray(strokePattern, weight)}
+                    />
+                  )}
+                </svg>
               </div>
             </div>
 

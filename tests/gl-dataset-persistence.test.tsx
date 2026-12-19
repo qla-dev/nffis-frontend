@@ -77,6 +77,33 @@ describe('GL dataset persistence', () => {
     view.unmount();
   });
 
+  it('keeps the fill and adds dashes to the polygon outline', async () => {
+    const h = harness('vector_tile');
+    h.props.datasetLayers[0].style.strokePattern = 'dashed';
+    render(<GLGISMapCore {...h.props} />);
+    await act(async () => h.emit('load'));
+    expect(h.map.addLayer).toHaveBeenCalledWith(expect.objectContaining({ type: 'fill' }));
+    expect(h.map.addLayer).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'line',
+      paint: expect.objectContaining({ 'line-dasharray': [4, 3] }),
+    }));
+  });
+
+  it('loads vegetation raster tiles from the configured API with credentials', async () => {
+    const h = harness('geojson');
+    Object.assign(h.props.datasetLayers[0], {
+      layer_kind: 'raster',
+      geometry_family: 'raster',
+      style: { raster_scale: 'ndii' },
+    });
+    render(<GLGISMapCore {...h.props} />);
+    await act(async () => h.emit('load'));
+    const tileUrl = 'https://api.nffis.com:81/api/dataset-layers/7/raster-tiles/{z}/{x}/{y}.png?v=1';
+    expect(h.sources.get('poc-dataset-7-source').tiles).toEqual([tileUrl]);
+    const transform = h.createMap.mock.calls[0][0].transformRequest as (url: string) => object;
+    expect(transform(tileUrl)).toEqual({ url: tileUrl, credentials: 'include' });
+  });
+
   it('keeps old GeoJSON borders visible during viewport requests and updates the existing source', async () => {
     vi.useFakeTimers();
     const collection = { type: 'FeatureCollection', features: [] };

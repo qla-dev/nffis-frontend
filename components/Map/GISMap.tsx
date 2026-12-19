@@ -6,11 +6,12 @@ import { MapContainer, Marker, LayerGroup, GeoJSON, Popup, useMap, useMapEvents 
 import L from 'leaflet';
 import 'leaflet.heat';
 import { Layers, Waves, Flame, Globe2, Sun, Moon, Wind, Thermometer, Loader2, Navigation as NavIcon, Settings2, Info, ChevronRight, Check, Settings, Map as MapIcon, Satellite, Mountain, Leaf, X, Trash2, Trees, ShieldCheck, LandPlot, ThermometerSun, CloudRain, Droplets, Zap, Umbrella, Cloud, Eye, ArrowUp, Calendar, Clock, AlertTriangle, Sunrise, Sunset, Gauge, Navigation, Fan, Layers as LayersIcon, Sprout, SunDim, MoveUp, Radar, MapPin } from 'lucide-react';
-import { BIH_CENTER, MOCK_FORESTS, TRANSLATIONS, REGION_STYLES } from '../../constants';
+import { MOCK_FORESTS, TRANSLATIONS, REGION_STYLES } from '../../constants';
 import { PROTECTED_AREA_COLOR, protectedAreaCollection, protectedAreaLabel } from '../../lib/gis/protectedAreas';
 import { IncidentReport, IncidentType, MapLayer, Language, RegionType, OpenMeteoResponse, ForestRegion } from '../../types';
 import type { FirefighterStationType } from '../../firefighterData';
 import { MapControls } from './MapControls';
+import { BOSNIA_MAP_BOUNDS, BOSNIA_MAP_PADDING } from '../../lib/gis/bosniaMapViewport';
 import { MapScaleControl } from './MapScaleControl';
 import { BosnianFwiDateControls, archiveFwiDateRange, defaultFwiDateRange, filterFwiProducts, FwiDateRangePicker, FwiDateTimeline, type FwiDateRange } from './FwiDateTimeline';
 import { OperationalBaseLayers } from './OperationalBaseLayers';
@@ -72,6 +73,11 @@ const FLOOD_HEAT_GRADIENT = {
 const FWI_OVERLAY_PANE = 'fwi-overlay-pane';
 const METEOBLUE_OVERLAY_PANE = 'meteoblue-overlay-pane';
 const DATASET_LAYER_PANE = 'dataset-layer-pane';
+const BOSNIA_LEAFLET_BOUNDS = L.latLngBounds(BOSNIA_MAP_BOUNDS.map(([lng, lat]) => L.latLng(lat, lng)));
+const BOSNIA_LEAFLET_PADDING: L.FitBoundsOptions = {
+  paddingTopLeft: [BOSNIA_MAP_PADDING.left, BOSNIA_MAP_PADDING.top],
+  paddingBottomRight: [BOSNIA_MAP_PADDING.right, BOSNIA_MAP_PADDING.bottom],
+};
 const FOREST_RASTER_PANE = 'forest-raster-pane';
 
 /**
@@ -538,23 +544,11 @@ export const GISMap: React.FC<GISMapProps> = ({
   };
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const hasAppliedInitialViewportRef = useRef(false);
   const administrativeLayer = useMemo(
     () => datasetLayers.find((layer) => layer.table_name === 'bih_administrative_boundaries') ?? null,
     [datasetLayers]
   );
   const [administrativeBoundaryData, setAdministrativeBoundaryData] = useState<GeoJSON.FeatureCollection | null>(null);
-  const bihBounds = useMemo(
-    () => administrativeBoundaryData?.features.length
-      ? GlobalLeaflet.geoJSON(administrativeBoundaryData as any).getBounds()
-      : GlobalLeaflet.latLngBounds([[42.5, 15.7], [45.4, 19.7]]),
-    [administrativeBoundaryData]
-  );
-  const statusPanelRef = useRef<HTMLDivElement | null>(null);
-  const mapControlsRef = useRef<HTMLDivElement | null>(null);
-  const legendPanelRef = useRef<HTMLDivElement | null>(null);
-  const gpsFabRef = useRef<HTMLDivElement | null>(null);
-  const reportingBannerRef = useRef<HTMLDivElement | null>(null);
   const [userPos, setUserPos] = useState<[number, number] | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [showLegend, setShowLegend] = useState(true);
@@ -953,142 +947,18 @@ export const GISMap: React.FC<GISMapProps> = ({
 
   const fitBosnia = useCallback(() => {
     if (!map) return;
-
     map.invalidateSize({ animate: false });
-    map.fitBounds(bihBounds, {
-      padding: [36, 36],
-      // Zoom 8 is approximately the requested 20–50 km scale on a desktop map
-      // while always keeping the complete national border in view.
-      maxZoom: 8,
-      animate: true,
-    });
-  }, [bihBounds, map]);
+    map.fitBounds(BOSNIA_LEAFLET_BOUNDS, { ...BOSNIA_LEAFLET_PADDING, animate: true });
+  }, [map]);
 
   useEffect(() => {
-    if (!map) return;
+    const container = mapContainerRef.current;
+    if (!map || !container || typeof ResizeObserver === 'undefined') return;
 
-    const syncMapSize = () => {
-      map.invalidateSize({ animate: false });
-    };
-
-    const applyInitialViewport = () => {
-      if (hasAppliedInitialViewportRef.current) return;
-      if (!mapContainerRef.current) return;
-
-      const containerRect = mapContainerRef.current.getBoundingClientRect();
-      const isMobile = window.innerWidth < 768;
-      const edgeGap = isMobile ? 10 : 8;
-      const padding = {
-        top: edgeGap,
-        right: edgeGap,
-        bottom: edgeGap,
-        left: edgeGap,
-      };
-
-      const applyOverlayPadding = (
-        element: HTMLDivElement | null,
-        edges: Array<'top' | 'right' | 'bottom' | 'left'>,
-        multiplier = 1
-      ) => {
-        if (!element) return;
-
-        const rect = element.getBoundingClientRect();
-
-        if (edges.includes('top')) {
-          padding.top = Math.max(padding.top, (Math.max(0, rect.bottom - containerRect.top) * multiplier) + edgeGap);
-        }
-        if (edges.includes('right')) {
-          padding.right = Math.max(padding.right, (Math.max(0, containerRect.right - rect.left) * multiplier) + edgeGap);
-        }
-        if (edges.includes('bottom')) {
-          padding.bottom = Math.max(padding.bottom, (Math.max(0, containerRect.bottom - rect.top) * multiplier) + edgeGap);
-        }
-        if (edges.includes('left')) {
-          padding.left = Math.max(padding.left, (Math.max(0, rect.right - containerRect.left) * multiplier) + edgeGap);
-        }
-      };
-
-      if (isMobile) {
-        // On narrow screens, horizontal overlay padding over-constrains the fit and
-        // shifts BiH off screen. Keep mobile padding vertical-only.
-        applyOverlayPadding(statusPanelRef.current, ['top']);
-        applyOverlayPadding(mapControlsRef.current, ['top']);
-        applyOverlayPadding(legendPanelRef.current, ['bottom']);
-        applyOverlayPadding(gpsFabRef.current, ['bottom']);
-        // Bias the mobile first frame downward so BiH sits lower under the top UI.
-        padding.top += 64;
-      } else {
-        applyOverlayPadding(statusPanelRef.current, ['top']);
-        applyOverlayPadding(mapControlsRef.current, ['top']);
-        applyOverlayPadding(legendPanelRef.current, ['left'], 0.4);
-        // The map buttons sit above the FWI timeline card on desktop. Reserve
-        // only the buttons' own strip at the bottom; measuring their top edge
-        // would also reserve the card's height and push BiH towards the top.
-        const gpsFab = gpsFabRef.current?.getBoundingClientRect();
-        if (gpsFab) padding.bottom = Math.max(padding.bottom, gpsFab.height + 32 + edgeGap);
-      }
-      applyOverlayPadding(reportingBannerRef.current, ['top']);
-
-      map.fitBounds(bihBounds, {
-        paddingTopLeft: [padding.left, padding.top],
-        paddingBottomRight: [padding.right, padding.bottom],
-        maxZoom: isMobile ? 9 : 10,
-        animate: false
-      });
-
-      // Keep the fitted zoom so the whole of BiH stays in view.
-
-      hasAppliedInitialViewportRef.current = true;
-    };
-
-    let scheduledFrame = 0;
-    const scheduleInitialViewport = () => {
-      window.cancelAnimationFrame(scheduledFrame);
-      scheduledFrame = window.requestAnimationFrame(() => {
-        syncMapSize();
-        applyInitialViewport();
-      });
-    };
-
-    let firstFrame = 0;
-    let secondFrame = 0;
-    const timeoutId = window.setTimeout(() => {
-      scheduleInitialViewport();
-    }, 250);
-    const settleTimeoutId = window.setTimeout(() => {
-      scheduleInitialViewport();
-    }, 700);
-
-    firstFrame = window.requestAnimationFrame(() => {
-      scheduleInitialViewport();
-      secondFrame = window.requestAnimationFrame(() => {
-        scheduleInitialViewport();
-      });
-    });
-
-    const resizeObserver =
-      typeof ResizeObserver !== 'undefined' && mapContainerRef.current
-        ? new ResizeObserver(() => {
-            scheduleInitialViewport();
-          })
-        : null;
-
-    if (resizeObserver && mapContainerRef.current) {
-      resizeObserver.observe(mapContainerRef.current);
-    }
-
-    window.addEventListener('resize', scheduleInitialViewport);
-
-    return () => {
-      window.cancelAnimationFrame(scheduledFrame);
-      window.cancelAnimationFrame(firstFrame);
-      window.cancelAnimationFrame(secondFrame);
-      window.clearTimeout(timeoutId);
-      window.clearTimeout(settleTimeoutId);
-      window.removeEventListener('resize', scheduleInitialViewport);
-      resizeObserver?.disconnect();
-    };
-  }, [bihBounds, map]);
+    const observer = new ResizeObserver(() => map.invalidateSize({ animate: false }));
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
 
   const activeFwiLayers = useMemo(
     () => [MapLayer.FWI_BOSNIAN].filter((layer) => activeLayers.has(layer)),
@@ -1292,14 +1162,14 @@ export const GISMap: React.FC<GISMapProps> = ({
       
       {/* MAP CONTAINER */}
       <MapContainer
-        center={BIH_CENTER}
-        zoom={8}
+        bounds={BOSNIA_LEAFLET_BOUNDS}
+        boundsOptions={BOSNIA_LEAFLET_PADDING}
         crs={L.CRS.EPSG3857}
         className="w-full h-full"
         style={{ background: isDarkMode ? '#0f172a' : '#f8fafc' }}
         ref={handleMapRef}
         zoomControl={false}
-        zoomSnap={1}
+        zoomSnap={0}
         zoomDelta={1}
       >
         <ReportLocationPicker />
@@ -1986,7 +1856,7 @@ export const GISMap: React.FC<GISMapProps> = ({
 
       {/* Floating Operations Header (Aesthetic) - Hides when interaction banners are active */}
       {!isPickingLocation && !isReporting && (
-        <div ref={statusPanelRef} className="absolute top-[calc(env(safe-area-inset-top)+4.5rem)] left-4 right-4 md:top-4 md:left-20 md:right-auto z-[2000] pointer-events-none animate-in fade-in zoom-in-95 duration-300">
+        <div className="absolute top-[calc(env(safe-area-inset-top)+4.5rem)] left-4 right-4 md:top-4 md:left-20 md:right-auto z-[2000] pointer-events-none animate-in fade-in zoom-in-95 duration-300">
           <div className="bg-slate-950/90 backdrop-blur-md border border-slate-800 px-4 py-2 rounded-lg shadow-2xl flex items-center gap-4 md:w-auto">
             <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <div className="flex flex-col">
@@ -1999,7 +1869,6 @@ export const GISMap: React.FC<GISMapProps> = ({
 
       {/* Map Controls */}
       <MapControls 
-        containerRef={mapControlsRef}
         activeLayers={activeLayers} 
         onToggleLayer={onToggleLayer} 
         onSetBaseLayer={onSetBaseLayer}
@@ -2045,7 +1914,7 @@ export const GISMap: React.FC<GISMapProps> = ({
 
       {/* Stacked Legends Container (Left) */}
       {showLegend && (
-        <div ref={legendPanelRef} className="absolute bottom-28 left-4 right-4 md:bottom-8 md:left-[4.5rem] md:right-auto z-[2000] flex flex-row md:flex-col gap-2 animate-in slide-in-from-left-2 duration-300">
+        <div className="absolute bottom-28 left-4 right-4 md:bottom-8 md:left-[4.5rem] md:right-auto z-[2000] flex flex-row md:flex-col gap-2 animate-in slide-in-from-left-2 duration-300">
           {/* Existing GIS Legend */}
           <div className="order-1 md:order-2 flex-1 md:flex-none min-w-0 md:min-w-[160px] bg-slate-950/90 backdrop-blur-md border border-slate-800 p-3 rounded-xl shadow-2xl">
             <div className="flex items-center justify-between gap-2 mb-3">
@@ -2098,7 +1967,7 @@ export const GISMap: React.FC<GISMapProps> = ({
       )}
 
       <div className="pointer-events-none absolute bottom-8 right-4 z-[2000] flex flex-col items-end gap-2">
-        <div ref={gpsFabRef}>
+        <div>
           <FwiMapNavigation language={language} disabled={fwiMapLoading || !map} locating={isLocating}
             onLocate={handleLocateMe} onZoomIn={() => map?.zoomIn()} onZoomOut={() => map?.zoomOut()} />
         </div>

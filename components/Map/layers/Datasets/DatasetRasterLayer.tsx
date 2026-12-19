@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { TileLayer } from 'react-leaflet';
+import { API_BASE_URL } from '../../../../services/api';
 import type { DatasetLayer } from '../../../../services/datasetService';
 import { isEsaWorldCoverLayer } from '../../../../lib/gis/worldCoverLegend';
 import { CogRasterLayer, type CogRasterStyle } from '../Rasters/CogRasterLayer';
@@ -38,7 +39,7 @@ export function DatasetRasterLayer({ layer, pane, boundaryMask, onLoadingChange 
   }, [layer.id, onLoadingChange]);
   if (vegetationScale) {
     return <TileLayer
-      url={`/api/dataset-layers/${layer.id}/raster-tiles/{z}/{x}/{y}.png?v=${encodeURIComponent(layer.tile_version || '1')}`}
+      url={`${API_BASE_URL}/dataset-layers/${layer.id}/raster-tiles/{z}/{x}/{y}.png?v=${encodeURIComponent(layer.tile_version || '1')}`}
       pane={pane}
       opacity={layer.style?.opacity ?? .82}
       eventHandlers={tileEvents}
@@ -47,5 +48,5 @@ export function DatasetRasterLayer({ layer, pane, boundaryMask, onLoadingChange 
       maxNativeZoom={14}
     />;
   }
-  return <CogRasterLayer url={`/api/dataset-layers/${layer.id}/raster`} pane={pane} style={style} opacity={layer.style?.opacity ?? .78} boundaryMask={isWorldCover ? boundaryMask : undefined} onLoadingChange={handleLoadingChange} />;
+  return <CogRasterLayer url={`${API_BASE_URL}/dataset-layers/${layer.id}/raster`} pane={pane} style={style} opacity={layer.style?.opacity ?? .78} boundaryMask={isWorldCover ? boundaryMask : undefined} onLoadingChange={handleLoadingChange} />;
 }

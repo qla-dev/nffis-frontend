@@ -1,7 +1,8 @@
 import type { DatasetLayerFilterState } from '../../services/datasetService';
 
 export type MapRendererName = 'leaflet' | 'maplibre' | 'mapbox';
-export const MAP_RENDERER_STORAGE_KEY = 'nffis.mapRenderer';
+// Let existing browsers inherit the Mapbox default once. New choices persist.
+export const MAP_RENDERER_STORAGE_KEY = 'nffis.mapRenderer.v2';
 
 export interface MapPerformanceMetrics {
   renderer: MapRendererName;
