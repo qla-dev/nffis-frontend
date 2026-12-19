@@ -194,7 +194,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
       <div className="flex-1 overflow-visible lg:overflow-hidden flex flex-col lg:flex-row">
         
         {/* LEFT PANE: Weather Dashboard */}
-        <div className="flex-none lg:flex-1 overflow-visible lg:overflow-y-auto p-4 lg:p-6 bg-slate-950/50 scrollbar-thin scrollbar-thumb-slate-800">
+        <div className="flex-none lg:flex-1 overflow-visible lg:overflow-y-auto p-4 lg:p-6 bg-slate-950/50">
             
             {loading ? (
                 <div className="h-full flex items-center justify-center flex-col gap-6">
@@ -297,7 +297,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ language, location, on
                     <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 overflow-hidden">
                         <h3 className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
                             <Clock size={14} />{tr(" 24-Hour Trend ")}</h3>
-                        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-thin scrollbar-track-slate-950 scrollbar-thumb-slate-700">
+                        <div className="flex gap-4 overflow-x-auto pb-4">
                              {(() => {
                                 const startIdx = getCurrentHourIndex(weather);
                                 if (startIdx === -1) return null;

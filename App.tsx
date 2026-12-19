@@ -131,6 +131,10 @@ const App: React.FC = () => {
     isDarkMode: false,
   });
 
+  useEffect(() => {
+    document.documentElement.dataset.nffisTheme = state.isDarkMode ? 'dark' : 'light';
+  }, [state.isDarkMode]);
+
   const [reportLocation, setReportLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [isDatasetLayerPanelOpen, setIsDatasetLayerPanelOpen] = useState(false);

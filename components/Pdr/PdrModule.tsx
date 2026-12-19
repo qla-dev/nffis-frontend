@@ -39,7 +39,7 @@ export default function PdrModule({ language, isDarkMode, canCreate, canReview, 
   };
 
   return (
-    <div className={`pdr-module flex min-h-0 flex-1 flex-col ${isDarkMode ? "pdr-dark text-slate-100" : "text-slate-900"}`} data-testid="pdr-module">
+    <div className={`flex min-h-0 flex-1 flex-col ${isDarkMode ? "pdr-dark text-slate-100" : "text-slate-900"}`} data-testid="pdr-module">
       <style>{`
         /* color-scheme must match the background: the app root is dark, so a white
            input was getting Chrome's dark calendar and spinner widgets — a white
@@ -52,23 +52,6 @@ export default function PdrModule({ language, isDarkMode, canCreate, canReview, 
         /* Make the native picker button an obvious target. */
         .pdr-input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.65; padding: 0.15rem; margin-left: 0.25rem; }
         .pdr-input::-webkit-calendar-picker-indicator:hover { opacity: 1; }
-
-        .pdr-module {
-          --pdr-scrollbar-thumb: #64748b;
-          --pdr-scrollbar-track: #e2e8f0;
-          scrollbar-color: var(--pdr-scrollbar-thumb) var(--pdr-scrollbar-track);
-        }
-        .pdr-module.pdr-dark {
-          --pdr-scrollbar-thumb: #94a3b8;
-          --pdr-scrollbar-track: #1e293b;
-        }
-        .pdr-module ::-webkit-scrollbar { width: 12px; height: 12px; }
-        .pdr-module ::-webkit-scrollbar-track { background: var(--pdr-scrollbar-track); }
-        .pdr-module ::-webkit-scrollbar-thumb {
-          background: var(--pdr-scrollbar-thumb);
-          border: 2px solid var(--pdr-scrollbar-track);
-          border-radius: 8px;
-        }
       `}</style>
       {route.page !== 'report' && <>
       <p className="-mt-6 mb-5 text-sm text-slate-500">{t.subtitle}</p>

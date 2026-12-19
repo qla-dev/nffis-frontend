@@ -100,7 +100,7 @@ export const FirefighterStationModal: React.FC<FirefighterStationModalProps> = (
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:p-8 scrollbar-thin scrollbar-thumb-slate-700">
+      <div className="flex-1 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:p-8">
         <div className="max-w-[1200px] mx-auto space-y-6">
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
             <div className="bg-gradient-to-br from-orange-950/40 to-slate-900 border border-slate-800 rounded-3xl p-8">

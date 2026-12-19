@@ -1385,7 +1385,7 @@ export const GISMap: React.FC<GISMapProps> = ({
            </div>
 
            {/* Content */}
-           <div className="flex-1 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:p-8 scrollbar-thin scrollbar-thumb-slate-700">
+           <div className="flex-1 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:p-8">
               {weatherError ? (
                   <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 gap-4 px-6">
                     <AlertTriangle size={48} className="text-amber-400" />
@@ -1476,7 +1476,7 @@ export const GISMap: React.FC<GISMapProps> = ({
                                     </div>
                                 </div>
                                 
-                                <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
+                                <div className="flex gap-3 overflow-x-auto pb-4">
                                     {forecastMode === 'daily' ? (
                                         // DAILY FORECAST CARDS (SQUARE)
                                         (() => {
