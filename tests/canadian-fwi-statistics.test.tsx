@@ -81,6 +81,19 @@ it('uses the Flatpickr date range to show one result per day for every index', a
     await screen.findByText(/^2026-10-08/);
     expect(screen.getByText(/^2026-10-09/)).toBeVisible();
     expect(screen.getAllByRole('row')).toHaveLength(3);
+    if (calculation === 'canadian') {
+      const rows = [...screen.getByRole('table').querySelectorAll('tbody tr')];
+      const values = rows.map(row => Number(row.lastElementChild!.textContent));
+      const latest = screen.getByText('Latest FWI').nextElementSibling!;
+      const maximum = screen.getByText('Maximum FWI').nextElementSibling!;
+      const average = screen.getByText('Average FWI').nextElementSibling!;
+      expect(Number(latest.textContent)).toBe(values[1]);
+      expect(Number(maximum.querySelector('strong')!.textContent)).toBe(Math.max(...values));
+      const maxDate = values[0] > values[1] ? '2026-10-08' : '2026-10-09';
+      expect(maximum.querySelector('time')).toHaveAttribute('datetime', maxDate);
+      expect(Number(average.textContent)).toBeCloseTo((values[0] + values[1]) / 2, 2);
+      expect(screen.queryByText(/Independent replay/)).not.toBeInTheDocument();
+    }
   }
 });
 

@@ -1,5 +1,8 @@
 /** Shared with backend PDF/JSON exports by scripts/export-pdr-translations.mjs. */
 const rows = `
+Latest FWI|Posljednji FWI|最新のFWI
+Maximum FWI|Najveći FWI|最大FWI
+Average FWI|Prosječni FWI|平均FWI
 Date from|Datum od|開始日
 Date to|Datum do|終了日
 Select a range of up to 366 days.|Odaberi raspon do 366 dana.|366日以内の期間を選択してください。

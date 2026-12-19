@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { LocalizedDateInput } from '../LocalizedDateInput';
 import { Language } from '../../types';
-import { formatUiNumber, useTr } from '../../lib/i18n/uiText';
+import { formatUiDate, formatUiNumber, useTr } from '../../lib/i18n/uiText';
 import { calculateCanadianFwi, deriveFwi, type CanadianFwiResult } from '../../lib/fwi/canadianFwi';
 import { fetchFwiWeather, inspectFwiWeather, FWI_SAMPLE_LOCATIONS, sarajevoDate, type FwiLocation, type FwiWeatherResponse } from '../../services/fwiCalculationService';
 
@@ -15,11 +15,11 @@ const canadianColumns = ['Observation', 'Temperature (°C)', 'Humidity (%)', 'Wi
 export type FwiStatisticsIndex = 'canadian' | 'bosnian' | SupplementaryIndexType;
 
 type Cell = number | string | null;
-type CalculationTable = { value: number; columns: string[]; rows: Cell[][]; observationCount?: number };
+type CalculationTable = { value: number; columns: string[]; rows: Cell[][] };
 
 function canadianTable(result: CanadianFwiResult): CalculationTable {
   return {
-    value: result.fwi, columns: canadianColumns, observationCount: result.observationCount,
+    value: result.fwi, columns: canadianColumns,
     rows: result.steps.map(step => {
       const d = deriveFwi(step.ffmc, step.dmc, step.dc, step.windKmh);
       return [step.time, step.temperatureC, step.humidityPct, step.windKmh, step.rainMm, step.month,
@@ -178,17 +178,24 @@ export default function FwiIndexStatistics({ calculation = 'canadian', language,
 
   const canadian = calculation === 'canadian';
   const singleDay = range.from === range.to;
-  const { result, missingDays } = useMemo(() => {
-    const tables = days.map(day => calculateTable(calculation, day));
-    const available = tables.filter((table): table is CalculationTable => table !== null);
-    const latest = available.at(-1);
+  const { result, missingDays, summary } = useMemo(() => {
+    const available = days.flatMap(day => {
+      const table = calculateTable(calculation, day);
+      return table ? [{ date: day.date, table }] : [];
+    });
+    const latest = available.at(-1)?.table;
     const result = !latest || singleDay ? latest : {
       ...latest,
-      observationCount: undefined,
-      rows: available.flatMap(table => table.rows.slice(-1)),
+      rows: available.flatMap(({ table }) => table.rows.slice(-1)),
     };
-    return { result, missingDays: unavailable + tables.length - available.length };
-  }, [calculation, days, singleDay, unavailable]);
+    let summary = null;
+    if (canadian && available.length > 0) {
+      const maximum = available.reduce((max, day) => day.table.value >= max.table.value ? day : max);
+      const average = available.reduce((total, day) => total + day.table.value, 0) / available.length;
+      summary = { maximum, average };
+    }
+    return { result, summary, missingDays: unavailable + days.length - available.length };
+  }, [calculation, canadian, days, singleDay, unavailable]);
   const resultLabel = calculation === 'ANGSTROM' ? tr('Angström index') : calculation === 'GFDI' ? 'GFDI' : calculation === 'KBDI' ? tr('KBDI (mm)') : 'FWI';
 
   return <section className={`space-y-4 rounded-xl border p-4 ${panel}`}>
@@ -215,15 +222,29 @@ export default function FwiIndexStatistics({ calculation = 'canadian', language,
       </button>
     </form>
     {rangeTooLong && <p role="alert" className="text-sm text-red-500">{tr('Select a range of up to 366 days.')}</p>}
-    <p className="text-xs text-slate-500">{canadian
-      ? tr("Independent replay of the available local-noon weather observations, initialized with FFMC 85, DMC 6 and DC 15. This is not the saved COG value; its weather window and initial state can differ.")
-      : tr("Point calculation from weather inputs for the selected date range and location. Results may differ from the saved raster.")}</p>
+    {!canadian && <p className="text-xs text-slate-500">{tr("Point calculation from weather inputs for the selected date range and location. Results may differ from the saved raster.")}</p>}
     {loading ? <p role="status" className="py-6 text-sm">{tr("Loading calculation inputs…")}</p>
       : failed ? <p role="alert" className="py-6 text-sm text-red-500">{canadian ? tr("Unable to load Canadian FWI calculations.") : tr("Unable to load index calculations.")}</p>
       : result ? <>
-        <div className="flex flex-wrap items-baseline gap-3"><strong className="text-xl">{!singleDay && tr("Latest available value") + " ? "}{resultLabel} {formatUiNumber(result.value)}</strong>
-          {result.observationCount != null && <span className="text-xs text-slate-500">{result.observationCount} {tr("daily updates. FFMC → DMC → DC → ISI → BUI → FWI.")}</span>}
-        </div>
+        {summary ? <dl className="flex flex-wrap gap-x-8 gap-y-3 tabular-nums">
+          <div>
+            <dt className="text-xs font-semibold">{tr('Latest FWI')}</dt>
+            <dd className="text-xl font-bold">{formatUiNumber(result.value)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold">{tr('Maximum FWI')}</dt>
+            <dd className="flex flex-wrap items-baseline gap-x-2">
+              <strong className="text-xl">{formatUiNumber(summary.maximum.table.value)}</strong>
+              <time className="text-sm" dateTime={summary.maximum.date}>
+                {formatUiDate(new Date(summary.maximum.date + 'T00:00:00Z'), language, { timeZone: 'UTC' })}
+              </time>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold">{tr('Average FWI')}</dt>
+            <dd className="text-xl font-bold">{formatUiNumber(summary.average)}</dd>
+          </div>
+        </dl> : <strong className="text-xl">{!singleDay && tr("Latest available value") + " · "}{resultLabel} {formatUiNumber(result.value)}</strong>}
         {missingDays > 0 && <p role="status" className="text-sm">{tr('Some days in the selected range have no results.')}</p>}
         <div className="overflow-x-auto rounded-lg border border-slate-500/30">
           <table aria-label={canadian ? tr("Canadian inputs and intermediate values") : tr("Index inputs and intermediate values")} className="w-full whitespace-nowrap text-xs">
