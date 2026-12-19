@@ -47,6 +47,7 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
   useEffect(load, [eventId]);
   const options = useMemo(() => [status, ...NEXT[status]], [status]);
   useEffect(() => {
+    if (activeTab !== 'workflow') return;
     // Ranked stations for the workflow tab; the three nearest are always listed first.
     const controller = new AbortController();
     fetchFireResponsePlan(eventId, controller.signal).then(response => {
@@ -56,7 +57,7 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
       setStationId(response.data?.plan.selected_station_id);
     }).catch(() => setStations([]));
     return () => controller.abort();
-  }, [eventId]);
+  }, [eventId, activeTab]);
 
   const save = async (assignToMe = false) => {
     setSaving(true); setError('');
@@ -123,7 +124,7 @@ export function FireEventDetailDrawer({ eventId, canManage, canViewIntelligence,
         </section>
         </>}
         {activeTab === 'intelligence' && <FireIntelligenceTab event={event} canRun={canRunIntelligence} canReview={canReviewIntelligence} reload={load} />}
-        {activeTab === 'readiness' && <ResponseReadinessPanel eventId={event.id} canManage={canManage} />}
+        {activeTab === 'readiness' && <ResponseReadinessPanel key={event.id} eventId={event.id} canManage={canManage} />}
         {activeTab === 'observations' && <section aria-label={tr('Observations')}>
           {event.observations.length === 0 ? <p className="text-sm text-slate-500">{tr('No observations are available for this incident.')}</p> :
             <ul className="divide-y divide-slate-500/20 rounded-xl border border-slate-500/20">

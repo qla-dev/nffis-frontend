@@ -108,6 +108,8 @@ export interface FireResponsePlanPayload {
 }
 export interface FireResponsePlan { id: number; fire_event_id: number; version: number; status: 'draft' | 'approved' | 'rejected'; plan: FireResponsePlanPayload; reviewed_by_name?: string | null; review_note?: string | null; reviewed_at?: string | null; created_at: string; }
 
+export type FireResponsePlanVersion = Pick<FireResponsePlan, 'id' | 'version' | 'status' | 'created_at'>;
+
 export type FireFeature = GeoJSON.Feature<GeoJSON.Point, FireEventProperties>;
 export type FireFeatureCollection = GeoJSON.FeatureCollection<GeoJSON.Point, FireEventProperties>;
 
@@ -145,8 +147,16 @@ export function updateFireIncidentCase(id: number, payload: { workflow_status?: 
   return apiRequest(`/fires/${id}/case`, { method: 'PATCH', body: JSON.stringify(payload) });
 }
 
-export function fetchFireResponsePlan(id: number, signal?: AbortSignal): Promise<{ data: FireResponsePlan | null; preview: FireResponsePlanPayload }> {
+export function fetchFireResponsePlan(id: number, signal?: AbortSignal): Promise<{ data: FireResponsePlan | null; preview: FireResponsePlanPayload; versions?: FireResponsePlanVersion[] }> {
   return apiRequest(`/fires/${id}/response-plan`, { signal });
+}
+
+export function fetchFireResponsePlanVersion(eventId: number, planId: number): Promise<{ data: FireResponsePlan }> {
+  return apiRequest(`/fires/${eventId}/response-plan/${planId}`);
+}
+
+export function fireResponsePlanPdfUrl(eventId: number, planId: number, language: string): string {
+  return `${API_BASE_URL}/fires/${eventId}/response-plan/${planId}/pdf?lang=${encodeURIComponent(language)}`;
 }
 
 export function createFireResponsePlan(id: number, stationId?: number): Promise<{ data: FireResponsePlan }> {

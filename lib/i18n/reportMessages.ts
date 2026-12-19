@@ -1,5 +1,27 @@
 /** Shared with backend PDF/JSON exports by scripts/export-pdr-translations.mjs. */
 const rows = `
+Plan snapshot saved|Verzija plana je sačuvana|計画版を保存しました
+Response plan|Plan odgovora|対応計画
+Saved plan versions|Sačuvane verzije plana|保存済みの計画版
+Unable to open the selected plan version.|Odabranu verziju plana nije moguće otvoriti.|選択した計画版を開けませんでした。
+Download PDF|Preuzmi PDF|PDFをダウンロード
+Saved at|Vrijeme čuvanja|保存日時
+Reviewed at|Vrijeme pregleda|確認日時
+Review note|Napomena pregleda|確認メモ
+Warnings|Upozorenja|警告
+This version has already been reviewed.|Ova verzija je već pregledana.|この版はすでに確認済みです。
+Operator review is required. This plan does not dispatch resources or replace incident command.|Potreban je pregled operatera. Plan ne aktivira resurse niti zamjenjuje komandu incidenta.|担当者による確認が必要です。この計画は出動を指示したり、現場指揮に代わったりするものではありません。
+No verified firefighter station coordinates are available for this event.|Za ovaj događaj nema potvrđenih koordinata vatrogasnih stanica.|この事案で確認済みの消防署の座標はありません。
+No eligible mapped access road is available.|Nema odgovarajućeg evidentiranog pristupnog puta.|利用条件を満たす地図上の進入路はありません。
+No mapped water source is available.|Nema evidentiranog izvora vode.|地図上に水源がありません。
+Preliminary exposure screening has not completed.|Preliminarna procjena izloženosti još nije završena.|予備的な曝露評価はまだ完了していません。
+Station distances are straight-line screening estimates, not routable travel times.|Udaljenosti do stanica su okvirne procjene po pravoj liniji, bez vremena putovanja cestom.|消防署までの距離は概算の直線距離であり、道路での所要時間ではありません。
+Not checked for road access, ownership, terrain, smoke, live fire position, or field safety.|Nisu provjereni pristup cestom, vlasništvo, teren, dim, trenutni položaj požara ni sigurnost na terenu.|道路からの進入、所有権、地形、煙、火災の現位置、現場の安全性は未確認です。
+Approximately upwind using reported wind-from direction {0}°.|Približno uz vjetar prema prijavljenom smjeru iz kojeg vjetar puše ({0}°).|報告された風向（{0}°）に基づくおおよその風上地点です。
+Plan version {0} saved as a draft. Add a review note, then approve or reject it.|Verzija {0} plana sačuvana je kao nacrt. Dodaj napomenu, pa odobri ili odbij plan.|計画の第{0}版を下書きとして保存しました。レビューコメントを入力し、承認または却下してください。
+Plan version {0} approved.|Verzija {0} plana je odobrena.|計画の第{0}版を承認しました。
+Plan version {0} rejected.|Verzija {0} plana je odbijena.|計画の第{0}版を却下しました。
+The plan change could not be saved.|Izmjenu plana nije bilo moguće sačuvati.|計画の変更を保存できませんでした。
 History|Historija|履歴
 Latest FWI|Posljednji FWI|最新のFWI
 Maximum FWI|Najveći FWI|最大FWI
